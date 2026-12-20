@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tema 2 · Descripción general de las aeronaves</title>
+<meta name="claude:search" content="Presentación interactiva en HTML del Tema 2 de Introducción a la Ingeniería Aeroespacial: principios del vuelo, partes del avión, estructura, sistemas, instrumentos y helicópteros. Se navega con flechas o deslizando, e incluye visualizadores con deslizadores, esquemas clicables y preguntas de repaso, sobre fondo claro.">
+<!--
+  Tema 2 como presentación HTML interactiva (escenario de 1280 x 720).
+  Teclas: flechas / RePág / AvPág / espacio = avanzar o retroceder; Inicio / Fin; f = pantalla completa; número + Intro = ir a la diapositiva.
+  Las imágenes están en img/. Las fórmulas usan KaTeX (cdnjs); sin red se ven como texto.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Saira+Semi+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{
+  --bg:#f3f6f8; --panel:#ffffff; --ink:#14202a; --muted:#5a6976; --line:#d4dce2; --soft:#e6edf2;
+  --accent:#1c5d85; --hot:#b3261e; --ok:#17794a;
+  --veh:#1c5d85; --pro:#d9661f; --inf:#1f8a4c; --atc:#b0408f; --ind:#6b4fb3;
+  --f-display:"Saira Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#dfe6ec;overflow:hidden}
+body{font:400 25px/1.32 var(--f-body);color:var(--ink)}
+.stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0;background:var(--bg);overflow:hidden;box-shadow:0 6px 30px rgba(20,32,42,.18)}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:30px 56px 46px;--sc:var(--accent)}
+.slide.on{display:flex}
+.slide[data-s="veh"]{--sc:var(--veh)} .slide[data-s="pro"]{--sc:var(--pro)} .slide[data-s="inf"]{--sc:var(--inf)} .slide[data-s="atc"]{--sc:var(--atc)} .slide[data-s="ind"]{--sc:var(--ind)}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;margin:0;letter-spacing:.005em;text-wrap:balance}
+h2{font-size:42px;line-height:1.08;margin-bottom:18px}
+h2 small{display:block;font:500 16px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--sc);margin-bottom:9px}
+h3{font-size:27px;margin:0 0 8px;color:var(--sc)}
+p{margin:0 0 12px}
+ul{margin:0;padding-left:1.05em}
+li{margin:0 0 10px}
+li::marker{color:var(--sc)}
+b,strong{font-weight:600}
+em.k{font-style:normal;color:var(--hot);font-weight:500}
+.muted{color:var(--muted)} .small{font-size:19px;line-height:1.3} .mono{font-family:var(--f-mono)}
+.cols{display:flex;gap:32px;flex:1;min-height:0}
+.cols>*{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+.cols .narrow{flex:0 0 420px} .cols .wide{flex:1.6}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 20px}
+.formula{background:var(--panel);border:2px solid var(--sc);border-radius:14px;padding:8px 20px;display:inline-block;font-size:26px}
+.take{margin-top:auto;padding-top:10px;font-size:22px;border-top:1px solid var(--line);color:var(--ink)}
+.take b{color:var(--sc)}
+figure{margin:0;display:flex;flex-direction:column;min-width:0;min-height:0;flex:1}
+.frame{position:relative;flex:1;min-height:0;background:#fff;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.frame>img{position:absolute;left:6px;top:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:contain}
+.frame.cover>img{left:0;top:0;width:100%;height:100%;object-fit:cover}
+figcaption{font-size:16.5px;color:var(--muted);margin-top:5px;line-height:1.2}
+.gal{display:grid;gap:12px;flex:1;min-height:0}
+.gal>figure{min-height:0}
+.gal .frame,.cols>figure .frame,.cols>div>figure .frame{background:none;border:0;border-radius:0}
+.gal .frame>img,.cols .frame>img{left:0;top:0;width:100%;height:100%}
+.gal:not(.r2)>figure{justify-content:center}
+.gal:not(.r2) .frame{flex:0 1 auto}
+.gal:not(.r2) .frame>img{position:static;display:block;width:100%;height:auto;max-height:430px}
+/* image mosaics */
+.mos{display:grid;gap:10px;flex:1;min-height:0;min-width:0}
+.mos>figure{position:relative;min-height:0;min-width:0;border-radius:10px;overflow:hidden;background:#fff;border:1px solid var(--line);display:block}
+.mos .frame{position:absolute;inset:0;border:0;border-radius:0;background:none}
+.mos .frame>img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;max-height:none}
+.mos>figure.soft .frame{inset:5px 5px 30px 5px}
+.mos>figure.soft .frame>img{object-fit:contain}
+.mos figcaption{position:absolute;left:0;right:0;bottom:0;margin:0;padding:18px 10px 6px;color:#fff;font-size:15px;line-height:1.2;background:linear-gradient(transparent,rgba(12,24,34,.78))}
+.mos>figure.soft figcaption{background:none;color:var(--muted);padding:4px 10px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m2{grid-template-columns:repeat(2,minmax(0,1fr))} .m2v{grid-template-rows:repeat(2,minmax(0,1fr))}
+.m3{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))} .m3>figure:first-child{grid-row:span 2}
+.m3r{grid-template-columns:repeat(3,minmax(0,1fr))}
+.m4{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.m6{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.m8{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.m4r{grid-template-columns:repeat(4,minmax(0,1fr))}
+/* text columns beside image mosaics: vertical rhythm */
+.cols:has(>.mos)>div:not(.mos){justify-content:flex-start}
+.cols:has(>.mos)>div:not(.mos)>ul{line-height:1.36;display:flex;flex-direction:column;gap:20px;padding-top:6px}
+.cols:has(>.mos)>div:not(.mos)>ul>li{margin:0}
+.cols:has(>.mos)>div:not(.mos)>ul ul{margin-top:10px}
+.cols:has(>.mos)>div:not(.mos)>ul ul li{margin-bottom:8px}
+.cols:has(>.mos)>div:not(.mos)>.info{margin-bottom:16px!important}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))} .g3{grid-template-columns:repeat(3,minmax(0,1fr))} .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.r2{grid-template-rows:repeat(2,minmax(0,1fr))}
+.src{margin-top:auto;padding-top:6px;border-top:1px solid var(--line);font-size:15.5px;color:var(--muted)}
+/* title, contents and section slides */
+.slide.title{justify-content:center;padding-left:90px;background:linear-gradient(90deg,var(--bg) 0 58%,transparent 58%)}
+.slide.title .hero{position:absolute;right:0;top:0;bottom:0;width:42%;background:#fff}
+.slide.title .hero img{width:100%;height:100%;object-fit:cover}
+.slide.title h1{font-size:66px;line-height:1.02;max-width:640px;position:relative}
+.slide.title .sub{font:500 18px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:20px}
+.slide.title .who{margin-top:38px;font-size:20px;color:var(--muted);max-width:620px}
+.slide.sec{justify-content:center;padding:0 90px;background:var(--panel)}
+.slide.sec::before{content:"";position:absolute;left:0;top:0;bottom:0;width:22px;background:var(--sc)}
+.slide.sec .num{font:700 150px/1 var(--f-display);color:var(--sc);opacity:.18;position:absolute;right:80px;top:60px}
+.slide.sec h2{font-size:68px;margin-bottom:22px;max-width:900px}
+.slide.sec p{font-size:27px;max-width:860px;color:var(--muted)}
+.slide.sec .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.chip{font:500 18px/1 var(--f-body);padding:9px 14px;border-radius:30px;background:var(--soft);color:var(--ink);border:0;cursor:pointer}
+.chip:hover{background:var(--sc);color:#fff}
+.toc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;flex:1;min-height:0;margin-top:6px}
+.toc button{all:unset;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-top:8px solid var(--c);border-radius:12px;padding:16px 16px;display:flex;flex-direction:column;gap:8px;font-size:18px;line-height:1.3;color:var(--muted)}
+.toc button:hover{box-shadow:0 4px 14px rgba(0,0,0,.1)}
+.toc b{font:600 26px/1.1 var(--f-display);color:var(--ink)}
+.toc .n{font:700 40px/1 var(--f-display);color:var(--c)}
+.toc img{width:100%;flex:1;min-height:0;object-fit:cover;border-radius:8px;margin-top:6px}
+/* cards */
+.cards{display:grid;gap:12px;flex:1;min-height:0}
+.card{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--sc);border-radius:10px;padding:10px 14px;font-size:19px;line-height:1.28;display:flex;flex-direction:column;min-height:0}
+.card b.t{font:600 24px/1.1 var(--f-display);margin-bottom:4px}
+.card img{width:100%;flex:1;min-height:0;object-fit:cover;border-radius:6px;margin-top:8px}
+.card.ic img{object-fit:contain;background:#fff}
+/* tables */
+table.t{border-collapse:collapse;width:100%;font-size:21px}
+table.t td,table.t th{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+table.t th{font:500 15px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+table.t tr.hl td{background:color-mix(in srgb,var(--sc) 12%,white)}
+table.t tbody tr{cursor:pointer}
+.yes{color:var(--ok);font-weight:600} .no{color:var(--hot);font-weight:600}
+/* interactive widgets */
+.viz{flex:1;min-height:0;display:flex;gap:22px}
+.viz .pane{background:var(--panel);border:1px solid var(--line);border-radius:14px;position:relative;overflow:hidden;min-width:0}
+.viz .ctl{flex:0 0 360px;display:flex;flex-direction:column;gap:12px;font-size:19px}
+.viz svg{display:block;width:100%;height:100%}
+.ctl label{display:flex;justify-content:space-between;font-size:17px;color:var(--muted)}
+.ctl label output{font-family:var(--f-mono);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--sc);height:28px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.btn{font:500 16px/1 var(--f-body);padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.seg button.on,.btn.on{background:var(--sc);border-color:var(--sc);color:#fff}
+.readout{background:var(--soft);border-radius:10px;padding:10px 14px;font-size:18px;line-height:1.35}
+.readout .big{font:600 30px/1.1 var(--f-display);color:var(--sc)}
+.hint{font-size:15.5px;color:var(--muted)}
+.info{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--sc);border-radius:10px;padding:12px 16px;font-size:19px;line-height:1.32;display:flex;flex-direction:column;gap:6px;min-height:0}
+.info h3{margin:0}
+.info img{width:100%;max-height:220px;object-fit:contain;border-radius:6px;background:#fff}
+/* quiz */
+.quiz{display:flex;gap:24px;flex:1;min-height:0}
+.quiz .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quiz .opts button{font:500 20px/1.2 var(--f-body);padding:14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;text-align:left;color:var(--ink)}
+.quiz .opts button.right{background:#dff3e8;border-color:var(--ok)}
+.quiz .opts button.wrong{background:#fbe4e2;border-color:var(--hot)}
+.quiz .fb{min-height:56px;font-size:19px}
+/* timeline */
+.tl{position:relative;height:150px;margin:6px 0 10px}
+.tl .axis{position:absolute;left:0;right:0;top:70px;height:4px;background:var(--line);border-radius:2px}
+.tl button{position:absolute;top:58px;width:28px;height:28px;margin-left:-14px;border-radius:50%;border:4px solid var(--panel);background:var(--sc);cursor:pointer;box-shadow:0 0 0 1px var(--line)}
+.tl button.on{background:var(--hot);transform:scale(1.25)}
+.tl span{position:absolute;font:500 15px/1.1 var(--f-mono);color:var(--muted);transform:translateX(-50%);white-space:nowrap}
+/* chrome */
+.foot{position:absolute;left:56px;right:56px;bottom:13px;display:flex;justify-content:space-between;font:500 13px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);pointer-events:none}
+.bar{position:absolute;left:0;bottom:0;height:4px;background:var(--accent);transition:width .25s}
+.navb{position:absolute;bottom:6px;display:flex;gap:6px;left:50%;transform:translateX(-50%)}
+.navb button{width:34px;height:26px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font:500 16px/1 var(--f-body);cursor:pointer;padding:0}
+.katex{font-size:1.05em}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.pkb{display:flex;flex-wrap:wrap;gap:6px}
+.pk{cursor:pointer;transition:opacity .15s}
+.bars{display:grid;grid-template-columns:230px 1fr;gap:8px 14px;align-items:center;font-size:19px}
+.bars .b{height:26px;border-radius:6px;display:flex;align-items:center;padding-left:8px;color:#fff;font:500 15px var(--f-mono)}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+<svg width="0" height="0" style="position:absolute"><defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker>
+  <marker id="ar-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#14202a"/></marker>
+  <marker id="ar-hot" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker>
+  <marker id="ar-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#17794a"/></marker>
+  <marker id="ar-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c5d85"/></marker>
+  <marker id="ar-pro" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9661f"/></marker>
+</defs></svg>
+
+<!-- ===================== PORTADA Y MAPA ===================== -->
+<section class="slide title on" data-title="Portada">
+  <div class="hero"><img src="img/a400m_corte.jpg" alt="Corte de un A400M" style="object-fit:contain"></div>
+  <div class="sub">Introducción a la Ingeniería Aeroespacial · Tema 2</div>
+  <h1>Descripción general de las aeronaves</h1>
+  <div class="who">Sergio Esteban Roncero · Francisco Gavilán Jiménez · Guillermo Pacheco Ramos<br>Departamento de Ingeniería Aeroespacial y Mecánica de Fluidos · Escuela Técnica Superior de Ingeniería · Universidad de Sevilla</div>
+  <div class="who small" style="margin-top:20px">Flechas o deslizar para avanzar · las diapositivas marcadas con ▶ son interactivas</div>
+</section>
+
+<section class="slide" data-title="Contenido">
+  <h2><small>Mapa del tema</small>Cinco preguntas sobre una aeronave</h2>
+  <div class="toc">
+    <button style="--c:var(--veh)" data-go="sec-1"><span class="n">1</span><b>¿Por qué vuela?</b>Fuerzas y momentos, equilibrio en vuelo y actuaciones.<img src="img/ejes.jpg" alt="" style="object-fit:contain;background:#fff"></button>
+    <button style="--c:var(--pro)" data-go="sec-2"><span class="n">2</span><b>¿Qué partes tiene un avión?</b>Fuselaje, ala, estabilizadores, superficies de control, motores y tren.<img src="img/a330_tren.jpg" alt=""></button>
+    <button style="--c:var(--inf)" data-go="sec-3"><span class="n">3</span><b>¿Cómo está construido?</b>Estructura del fuselaje, del ala y de la cola.<img src="img/fal_secc.jpg" alt=""></button>
+    <button style="--c:var(--atc)" data-go="sec-4"><span class="n">4</span><b>¿Qué lleva dentro?</b>Sistemas, equipos e instrumentos de a bordo.<img src="img/c_a320.jpg" alt=""></button>
+    <button style="--c:var(--ind)" data-go="sec-5"><span class="n">5</span><b>¿Y un helicóptero?</b>Rotores, transmisión y mandos de vuelo.<img src="img/bell206.jpg" alt=""></button>
+  </div>
+  <div class="take" style="font-size:20px">El tema trata dos aeronaves: el <b>avión propulsado de ala fija</b> (bloques 1 a 4) y el <b>helicóptero</b> (bloque 5). Entre los dos cubren la gran mayoría de las aeronaves en servicio.</div>
+</section>
+
+<!-- ===================== 1. PRINCIPIOS ===================== -->
+<section class="slide sec" data-s="veh" id="sec-1" data-title="Principios del vuelo">
+  <div class="num">1</div>
+  <h2>Principios básicos del vuelo</h2>
+  <p>Una aeronave es un vehículo capaz de <b>sustentarse</b> en el aire y de <b>desplazarse</b> en él de forma <b>controlada</b>. Todo el tema cuelga de esas dos necesidades.</p>
+  <p>Nos centramos en dos aeronaves, que cubren la gran mayoría de las que vuelan: el <b>avión propulsado de ala fija</b> y el <b>helicóptero</b>.</p>
+  <div class="chips"><button class="chip" data-go="Fuerzas y momentos">Fuerzas y momentos</button><button class="chip" data-go="Equilibrio interactivo">Equilibrio en vuelo</button><button class="chip" data-go="Helicóptero y autogiro">Helicóptero y autogiro</button><button class="chip" data-go="Alcance y autonomía">Actuaciones</button></div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Quién sostiene el peso">
+  <h2><small>Introducción</small>¿Qué compensa el peso? Depende del tipo de aeronave</h2>
+  <div class="cards" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="card"><b class="t">Aerostatos</b><div>El <b>empuje de Arquímedes</b>: flotan porque pesan menos que el aire que desplazan (Tema 1).</div><img src="img/globo.jpg" alt=""></div>
+    <div class="card"><b class="t">Aviones y ala giratoria</b><div>Las <b>fuerzas aerodinámicas</b> que el aire ejerce sobre alas fijas o palas en movimiento. Son el objeto de este tema.</div><img src="img/f_avion.jpg" alt="" style="object-fit:contain;background:#fff"></div>
+    <div class="card"><b class="t">Aerodeslizadores</b><div>La <b>sobrepresión del colchón de aire</b> que se forma bajo el vehículo.</div><img src="img/hovercraft.jpg" alt=""></div>
+  </div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Dos necesidades">
+  <h2><small>Principios básicos</small>Dos necesidades: sustentarse y controlarse</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li>Sustentación y control los producen <b>fuerzas aerodinámicas</b>: fuerzas que el aire ejerce sobre la aeronave.</li>
+        <li>Para que existan hace falta una <b>velocidad relativa</b> respecto al aire.</li>
+        <li>El aire produce <b>fuerzas</b> y <b>momentos</b>, y hay que equilibrar ambos.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="info" style="margin-bottom:14px"><h3>Equilibrio de fuerzas</h3><div>Suma de fuerzas nula: el centro de masas vuela a <b>velocidad constante</b>.</div></div>
+      <div class="info"><h3>Equilibrio de momentos</h3><div>Suma de momentos nula alrededor del centro de gravedad: la aeronave mantiene su <b>actitud</b> (hacia dónde apunta).</div></div>
+    </div>
+  </div>
+  <div class="take">Las fuerzas se describen en <b>ejes viento</b> (ligados a la velocidad) y los momentos en <b>ejes cuerpo</b> (ligados al avión).</div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Fuerzas y momentos">
+  <h2><small>Sistemas de referencia</small>Tres fuerzas y tres momentos</h2>
+  <div class="cols">
+    <div>
+      <h3>Ejes viento: fuerzas</h3>
+      <table class="t" style="font-size:20px"><tbody>
+        <tr><td><b>Sustentación</b> (L, lift)</td><td>perpendicular a la velocidad</td></tr>
+        <tr><td><b>Resistencia</b> (D, drag)</td><td>paralela a la velocidad, opuesta al avance</td></tr>
+        <tr><td><b>Fuerza lateral</b> (Q)</td><td>perpendicular al plano de las otras dos</td></tr>
+      </tbody></table>
+      <figure><div class="frame"><img src="img/ejes_viento.jpg" alt="Ejes viento y fuerzas aerodinámicas" loading="lazy"></div><figcaption>Ejes viento y fuerzas aerodinámicas</figcaption></figure>
+    </div>
+    <div>
+      <h3>Ejes cuerpo: momentos</h3>
+      <table class="t" style="font-size:20px"><tbody>
+        <tr><td><b>Cabeceo</b> (pitch)</td><td>morro arriba o abajo, eje transversal</td></tr>
+        <tr><td><b>Balance</b> (roll)</td><td>un ala sube y la otra baja, eje longitudinal</td></tr>
+        <tr><td><b>Guiñada</b> (yaw)</td><td>morro a izquierda o derecha, eje vertical</td></tr>
+      </tbody></table>
+      <figure><div class="frame"><img src="img/ejes.jpg" alt="Ejes cuerpo y momentos" loading="lazy"></div><figcaption>Ejes cuerpo y momentos</figcaption></figure>
+    </div>
+  </div>
+  <div class="take" style="font-size:20px">Los dos sistemas se relacionan con dos ángulos: el <b>ángulo de ataque</b> α y el <b>ángulo de resbalamiento</b> β.</div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Equilibrio del avión">
+  <h2><small>Avión</small>Vuelo horizontal, rectilíneo y uniforme</h2>
+  <div class="cols">
+    <div>
+      <p>Cuatro fuerzas aplicadas en el centro de gravedad, equilibradas dos a dos, y momentos nulos:</p>
+      <p class="c" style="text-align:center"><span class="formula">$L = W \qquad T = D$</span></p>
+      <ul class="small">
+        <li><b>T</b>, empuje: lo genera el motor.</li>
+        <li><b>L</b>, sustentación: la generan casi por completo las superficies aerodinámicas (el ala).</li>
+        <li><b>D</b>, resistencia: la genera todo el avión.</li>
+        <li><b>W</b>, peso.</li>
+      </ul>
+    </div>
+    <div><figure><div class="frame"><img src="img/f_avion.jpg" alt="Fuerzas sobre un avión en vuelo horizontal" loading="lazy"></div><figcaption>Fuerzas sobre un avión en vuelo horizontal</figcaption></figure></div>
+  </div>
+  <div class="take">En un buen avión $L \gg D$. El cociente <b>L/D</b> es la <b>eficiencia aerodinámica</b>: como $T = W/(L/D)$, cuanto mayor es, menos empuje hace falta para sostener el mismo peso.</div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Equilibrio interactivo">
+  <h2><small>▶ Interactivo · concepto clave</small>¿Cuánto empuje hace falta para volar nivelado?</h2>
+  <div class="viz">
+    <div class="pane" style="flex:1"><svg id="eqsvg" viewBox="0 0 720 470"></svg></div>
+    <div class="ctl">
+      <label>Velocidad <output id="eqVo"></output></label><input type="range" id="eqV" min="180" max="950" step="5" value="450">
+      <label>Peso <output id="eqWo"></output></label><input type="range" id="eqW" min="45" max="78" step="1" value="65">
+      <div class="seg" id="eqH"><button data-r="1.225" class="on">Nivel del mar</button><button data-r="0.364">11 000 m</button></div>
+      <div class="readout" id="eqout"></div>
+      <div class="hint">Avión tipo A320 con ala limpia: S = 122,6 m², polar parabólica $C_D = 0{,}022 + 0{,}038\,C_L^2$, $C_{L\,máx}$ = 1,5.</div>
+    </div>
+  </div>
+  <div class="take" style="font-size:20px">Para cada velocidad el ala debe dar $L = W$. Volar despacio exige mucho $C_L$ (resistencia inducida alta); volar rápido aumenta la resistencia parásita. Entre ambas hay una velocidad de <b>resistencia mínima</b>.</div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Helicóptero y autogiro">
+  <h2><small>Ala giratoria</small>Helicóptero y autogiro: quién sustenta y quién empuja</h2>
+  <div class="cols">
+    <div>
+      <h3>Helicóptero</h3>
+      <ul class="small">
+        <li>El <b>rotor</b>, movido por el motor, es a la vez sistema <b>sustentador y propulsor</b>.</li>
+        <li>La tracción es perpendicular al plano del rotor. Inclinándolo: $T_V = W$, $T_H = D$.</li>
+        <li>El motor produce un <b>par de reacción</b> sobre el fuselaje: lo equilibra el <b>rotor antipar</b>.</li>
+        <li>Puede volar a <b>punto fijo</b> y despegar y aterrizar en vertical.</li>
+      </ul>
+      <div class="mos m2"><figure><div class="frame"><img src="img/f_heli.jpg" alt="Fuerzas en un helicóptero" loading="lazy"></div><figcaption>Fuerzas en un helicóptero</figcaption></figure><figure><div class="frame"><img src="img/bell206.jpg" alt="Bell 206B Jet Ranger III" loading="lazy"></div><figcaption>Bell 206B Jet Ranger III</figcaption></figure></div>
+    </div>
+    <div>
+      <h3>Autogiro</h3>
+      <ul class="small">
+        <li>Empuje y sustentación se generan <b>por separado</b>.</li>
+        <li>El empuje lo da una <b>hélice</b> con motor.</li>
+        <li>La sustentación la da un <b>rotor sin motor</b>, que gira por el propio avance de la aeronave (autorrotación).</li>
+      </ul>
+      <div class="mos m2"><figure><div class="frame"><img src="img/f_autogiro.jpg" alt="Fuerzas en un autogiro" loading="lazy"></div><figcaption>Fuerzas en un autogiro</figcaption></figure><figure><div class="frame"><img src="img/cierva.jpg" alt="La Cierva C.19" loading="lazy"></div><figcaption>La Cierva C.19</figcaption></figure></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Actuaciones">
+  <h2><small>Actuaciones de una aeronave</small>¿Qué puede hacer el avión? Actuaciones</h2>
+  <div class="cols">
+    <div class="box">
+      <h3>Actuaciones de punto</h3>
+      <p class="small">Estudian el movimiento del centro de masas <b>en un instante</b> de la trayectoria.</p>
+      <ul class="small"><li>Vuelo horizontal</li><li>Subida y descenso</li><li>Planeo</li><li>Viraje</li><li>Despegue y aterrizaje</li></ul>
+      <p class="hint">Preguntas tipo: ¿a qué velocidad máxima vuela?, ¿con qué ángulo sube?, ¿cuánta pista necesita?</p>
+    </div>
+    <div class="box">
+      <h3>Actuaciones integrales</h3>
+      <p class="small">Estudian el movimiento <b>entre el punto inicial y el final</b> para una carga de combustible dada.</p>
+      <ul class="small"><li><b>Alcance:</b> distancia recorrida respecto a tierra.</li><li><b>Autonomía:</b> tiempo que la aeronave puede mantenerse en vuelo.</li></ul>
+      <p class="hint">Preguntas tipo: ¿hasta dónde llega?, ¿cuántas horas aguanta en el aire?</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Alcance y autonomía">
+  <h2><small>▶ Interactivo · actuaciones integrales</small>Alcance y autonomía no son lo mismo</h2>
+  <div class="viz">
+    <div class="pane" style="flex:1"><svg id="rasvg" viewBox="0 0 720 420"></svg></div>
+    <div class="ctl">
+      <label>Combustible <output id="raFo"></output></label><input type="range" id="raF" min="2" max="19" step="0.5" value="12">
+      <label>Velocidad respecto al aire <output id="raVo"></output></label><input type="range" id="raV" min="500" max="900" step="10" value="830">
+      <label>Viento (− en cara, + en cola) <output id="raWo"></output></label><input type="range" id="raW" min="-200" max="200" step="10" value="0">
+      <div class="readout" id="raout"></div>
+      <div class="hint">Modelo didáctico: consumo de 2,4 t/h a 830 km/h, proporcional al empuje necesario del visualizador anterior. Sin reservas.</div>
+    </div>
+  </div>
+  <div class="take" style="font-size:20px">El <b>viento</b> cambia el alcance (distancia sobre el suelo) pero <b>no la autonomía</b> (tiempo en el aire). Y la velocidad que da más horas de vuelo no es la que lleva más lejos.</div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Repaso 1">
+  <h2><small>▶ Repaso</small>Principios del vuelo</h2>
+  <div class="quiz" id="quiz1"></div>
+</section>
+
+<!-- ===================== 2. CONFIGURACIÓN ===================== -->
+<section class="slide sec" data-s="pro" id="sec-2" data-title="Configuración del avión">
+  <div class="num">2</div>
+  <h2>Configuración general del avión</h2>
+  <p>Cada parte del avión responde a una de las necesidades anteriores: <b>sustentar</b>, <b>estabilizar</b>, <b>controlar</b>, <b>propulsar</b>, <b>alojar la carga</b> y <b>apoyarse en el suelo</b>.</p>
+  <div class="chips"><button class="chip" data-go="Mapa de partes">Mapa de partes</button><button class="chip" data-go="Geometría del ala">Ala</button><button class="chip" data-go="Hipersustentadores interactivo">Flaps y slats</button><button class="chip" data-go="Mandos interactivo">Mandos de vuelo</button><button class="chip" data-go="Tren interactivo">Tren de aterrizaje</button></div>
+</section>
+
+<section class="slide" data-s="pro" data-title="Mapa de partes">
+  <h2><small>▶ Interactivo · configuración general</small>Las partes de un avión y para qué sirve cada una</h2>
+  <div class="viz">
+    <div class="pane" id="part3d" style="flex:1.35;touch-action:none;cursor:grab"></div>
+    <div class="ctl" style="flex:0 0 400px">
+      <div class="seg" id="partbtn"></div>
+      <div class="info" id="partinfo" style="flex:1"></div>
+      <div class="seg"><button class="btn" id="partall">▶ Mover todas las partes móviles</button></div>
+    </div>
+  </div>
+  <div class="hint" style="margin-top:6px">Arrastra para girar el avión, rueda para acercar. Pulsa una parte en la lista o sobre el modelo.</div>
+</section>
+
+<section class="slide" data-s="pro" data-title="A400M">
+  <h2><small>Configuración general</small>Las mismas partes en un avión real: Airbus A400M</h2>
+  <div class="cols">
+    <div class="wide" style="flex:1.7"><figure><div class="frame"><img src="img/a400m_corte.jpg" alt="Airbus A400M · © Airbus Military" loading="lazy"></div><figcaption>Airbus A400M · © Airbus Military</figcaption></figure></div>
+    <div class="small">
+      <div class="info" style="margin-bottom:8px"><h3>Alojar</h3><div>Fuselaje</div></div>
+      <div class="info" style="margin-bottom:8px"><h3>Sustentar</h3><div>Ala y dispositivos hipersustentadores (flaps, slats)</div></div>
+      <div class="info" style="margin-bottom:8px"><h3>Estabilizar</h3><div>Estabilizador horizontal y vertical (deriva)</div></div>
+      <div class="info" style="margin-bottom:8px"><h3>Controlar</h3><div>Timón de profundidad, timón de dirección, alerones y spoilers</div></div>
+      <div class="info"><h3>Propulsar y rodar</h3><div>Grupo motopropulsor y tren de aterrizaje</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="pro" data-title="Fuselaje">
+  <h2><small>Fuselaje</small>El cuerpo central: aloja la carga y une todo lo demás</h2>
+  <div class="cols">
+    <div class="narrow">
+      <ul>
+        <li>Receptáculo y protección de la <b>carga de pago</b>.</li>
+        <li>Alojamiento de la <b>cabina de tripulación</b>.</li>
+        <li><b>Estructura central</b> a la que se acoplan ala, cola y tren.</li>
+        <li>Alojamiento de sistemas y equipos.</li>
+      </ul>
+      <p class="hint">Se fabrica por secciones (morro, frontal, central con la unión al ala, trasera y cono de cola) que después se unen.</p>
+    </div>
+    <div class="mos m2v"><figure><div class="frame"><img src="img/fus_render.jpg" alt="Fuselaje del A400M" loading="lazy"></div><figcaption>Fuselaje del A400M</figcaption></figure><figure><div class="frame"><img src="img/fus_secciones.jpg" alt="Secciones del fuselaje" loading="lazy"></div><figcaption>Secciones del fuselaje</figcaption></figure></div>
+  </div>
+</section>
+
+<section class="slide" data-s="pro" data-title="Ala y perfil">
+  <h2><small>Superficies sustentadoras</small>El ala: forma en planta y perfil</h2>
+  <div class="cols">
+    <div>
+      <ul class="small">
+        <li>Genera la <b>mayor parte de la sustentación</b>.</li>
+        <li>Puede alojar los <b>depósitos de combustible</b>, el tren y los motores.</li>
+        <li>En planta: <b>raíz</b> y <b>punta</b>, <b>borde de ataque</b> y <b>borde de salida</b>.</li>
+        <li>En el perfil: <b>extradós</b> (cara superior) e <b>intradós</b> (cara inferior), <b>cuerda</b>, espesor y línea de curvatura media.</li>
+      </ul>
+      <figure><div class="frame"><img src="img/planta.jpg" alt="Geometría en planta del ala" loading="lazy"></div><figcaption>Geometría en planta del ala</figcaption></figure>
+    </div>
+    <div><figure><div class="frame"><img src="img/perfil.jpg" alt="Nomenclatura de un perfil aerodinámico" loading="lazy"></div><figcaption>Nomenclatura de un perfil aerodinámico</figcaption></figure></div>
+  </div>
+</section>
+
+<section class="slide" data-s="pro" data-title="Geometría del ala">
+  <h2><small>▶ Interactivo · ala</small>Dibuja un ala: envergadura, superficie y alargamiento</h2>
+  <div class="viz">
+    <div class="pane" style="flex:1"><svg id="wingsvg" viewBox="0 0 700 470"></svg></div>
+    <div class="ctl">
+      <div class="seg" id="wingpre"></div>
+      <label>Envergadura b <output id="wbo"></output></label><input type="range" id="wb" min="8" max="80" step="0.5" value="34">
+      <label>Cuerda en la raíz <output id="wco"></output></label><input type="range" id="wc" min="0.8" max="14" step="0.1" value="5.7">
+      <label>Estrechamiento (punta/raíz) <output id="wlo"></output></label><input type="range" id="wl" min="0.1" max="1" step="0.05" value="0.25">
+      <label>Flecha del borde de ataque <output id="wso"></output></label><input type="range" id="ws" min="0" max="50" step="1" value="27">
+      <div class="readout" id="wingout"></div>
+    </div>
+  </div>
+  <div class="take" style="font-size:20px">Alargamiento: $\Lambda = b^2/S = b/\bar c$. Un ala <b>larga y estrecha</b> (Λ alto) tiene menos resistencia inducida; una <b>corta</b> es más ligera, rígida y maniobrable.</div>
+</section>
+
+<section class="slide" data-s="pro" data-title="Dispositivos del ala">
+  <h2><small>Superficies sustentadoras</small>Lo que lleva el ala: un ala no es una pieza fija</h2>
+  <div class="cols">
+    <div>
+      <table class="t" style="font-size:19px"><tbody>
+        <tr><td>1</td><td><b>Winglet</b></td><td>Reduce la resistencia inducida al dificultar el paso de aire del intradós al extradós por la punta.</td></tr>
+        <tr><td>2, 3</td><td><b>Alerones</b> de baja y de alta velocidad</td><td>Control de balance.</td></tr>
+        <tr><td>5, 6</td><td><b>Flap de borde de ataque</b> y <b>slats</b></td><td>Hipersustentadores delanteros.</td></tr>
+        <tr><td>7, 8</td><td><b>Flaps</b> de borde de salida</td><td>Hipersustentadores traseros.</td></tr>
+        <tr><td>9, 10</td><td><b>Spoilers</b></td><td>Destruyen sustentación y frenan.</td></tr>
+      </tbody></table>
+      <p class="hint" style="margin-top:10px">El ala puede ir en posición baja, media o alta respecto al fuselaje.</p>
+    </div>
+    <div class="mos m2v"><figure><div class="frame"><img src="img/ala_disp.jpg" alt="Dispositivos de un ala de transporte" loading="lazy"></div><figcaption>Dispositivos de un ala de transporte</figcaption></figure><figure><div class="frame"><img src="img/ala_pos.jpg" alt="Ala baja, alta y media" loading="lazy"></div><figcaption>Ala baja, alta y media</figcaption></figure></div>
+  </div>
+</section>
+
+<section class="slide" data-s="pro" data-title="Hipersustentadores">
+  <h2><small>Superficies sustentadoras</small>Dispositivos hipersustentadores: volar despacio sin caerse</h2>
+  <div class="cols">
+    <div class="narrow">
+      <ul>
+        <li>Dan la sustentación necesaria a <b>baja velocidad</b>, cuando el ala limpia no basta.</li>
+        <li>Se usan en <b>despegue</b>, <b>aproximación</b> y <b>aterrizaje</b>.</li>
+        <li>Aumentan la curvatura del perfil, y algunos también la superficie del ala.</li>
+        <li>En crucero se recogen: desplegados generan mucha resistencia.</li>
+      </ul>
+    </div>
+    <div class="mos m2v"><figure><div class="frame"><img src="img/flaps_ba.jpg" alt="De borde de ataque: ranura, flap, Krueger, slat" loading="lazy"></div><figcaption>De borde de ataque: ranura, flap, Krueger, slat</figcaption></figure><figure><div class="frame"><img src="img/flaps_bs.jpg" alt="De borde de salida: simple, partido, ranurado, Fowler" loading="lazy"></div><figcaption>De borde de salida: simple, partido, ranurado, Fowler</figcaption></figure></div>
+  </div>
+</section>
+
+<section class="slide" data-s="pro" data-title="Hipersustentadores interactivo">
+  <h2><small>▶ Interactivo · hipersustentadores</small>Qué hacen flaps y slats con la curva de sustentación</h2>
+  <div class="viz">
+    <div class="pane" style="flex:1"><svg id="clsvg" viewBox="0 0 720 470"></svg></div>
+    <div class="ctl">
+      <div class="seg"><button id="clF">Flaps</button><button id="clS">Slats</button></div>
+      <label>Ángulo de ataque α <output id="clAo"></output></label><input type="range" id="clA" min="-4" max="24" step="0.5" value="6">
+      <div class="readout" id="clout"></div>
+      <div class="hint">Curvas orientativas de un ala de transporte. Velocidad de pérdida a nivel del mar con carga alar de 600 kg/m².</div>
+    </div>
+  </div>
+  <div class="take" style="font-size:20px">Los <b>flaps</b> desplazan la curva hacia arriba (más $C_L$ al mismo ángulo). Los <b>slats</b> la prolongan (el ala aguanta más ángulo antes de entrar en pérdida). Ambos suben $C_{L\,máx}$ y bajan la velocidad de pérdida.</div>
+</section>
+
+<section class="slide" data-s="pro" data-title="Estabilizadores">
+  <h2><small>Superficies estabilizadoras</small>La cola: mantener el avión apuntando donde debe</h2>
+  <div class="cols">
+    <div>
+      <div class="info" style="margin-bottom:12px"><h3>Estabilizador horizontal</h3><div>Da estabilidad en <b>cabeceo</b>. Equilibra el avión y contribuye a la sustentación total. Suele ir detrás del ala; si va delante se llama <b>canard</b>, y en un ala delta forma parte de la propia ala.</div></div>
+      <div class="info"><h3>Estabilizador vertical (deriva)</h3><div>Da estabilidad en <b>guiñada</b>. Va detrás del ala, con un plano o dos, rectos o en V.</div></div>
+      <p class="hint" style="margin-top:10px">La posición del ala y de los motores condiciona mucho el diseño de la cola.</p>
+    </div>
+    <div><figure><div class="frame"><img src="img/colas.jpg" alt="Configuraciones de cola" loading="lazy"></div><figcaption>Configuraciones de cola</figcaption></figure></div>
+  </div>
+</section>
+
+<section class="slide" data-s="pro" data-title="Configuraciones de cola">
+  <h2><small>▶ Interactivo · estabilizadores</small>Configuraciones de cola en aviones reales</h2>
+  <div class="cols">
+    <div class="narrow" style="flex:0 0 380px"><div class="seg" id="tailbtn" style="flex-direction:column;align-items:stretch"></div><div class="info" id="tailinfo" style="margin-top:12px"></div></div>
+    <figure><div class="frame"><img id="tailimg" src="img/cola_conv.jpg" alt=""></div><figcaption id="tailcap"></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide" data-s="pro" data-title="Superficies de control">
+  <h2><small>Superficies de control y mandos de vuelo</small>Tres ejes, tres superficies, tres mandos</h2>
+  <div class="cols">
+    <div class="wide">
+      <table class="t" style="font-size:20px">
+        <thead><tr><th>Superficie</th><th>Dónde está</th><th>Movimiento</th><th>Mando en cabina</th></tr></thead>
+        <tbody>
+          <tr><td><b>Timón de profundidad</b><br><span class="muted">elevator</span></td><td>Estabilizador horizontal</td><td>Cabeceo</td><td>Palanca adelante/atrás</td></tr>
+          <tr><td><b>Alerones</b><br><span class="muted">ailerons</span></td><td>Extremos del ala</td><td>Balance</td><td>Palanca a izquierda/derecha</td></tr>
+          <tr><td><b>Timón de dirección</b><br><span class="muted">rudder</span></td><td>Estabilizador vertical</td><td>Guiñada</td><td>Pedales</td></tr>
+          <tr><td><b>Motores</b></td><td>Ala o fuselaje</td><td>Empuje</td><td>Palanca de gases</td></tr>
+        </tbody>
+      </table>
+      <p class="small" style="margin-top:12px">Todas funcionan igual: al deflectarse cambian la sustentación de la superficie en la que están, y esa fuerza, lejos del centro de gravedad, crea un <b>momento</b>. Los alerones se mueven de forma <b>antisimétrica</b>: uno sube y el otro baja.</p>
+    </div>
+    <div><figure><div class="frame"><img src="img/ctl_esq.jpg" alt="Timón de profundidad, alerones y timón de dirección" loading="lazy"></div><figcaption>Timón de profundidad, alerones y timón de dirección</figcaption></figure></div>
+  </div>
+</section>
+
+<section class="slide" data-s="pro" data-title="Mandos interactivo">
+  <h2><small>▶ Interactivo · mandos de vuelo</small>Mueve la palanca y los pedales</h2>
+  <div class="viz">
+    <div class="pane" style="flex:1"><svg id="ctlsvg" viewBox="0 0 760 440"></svg></div>
+    <div class="ctl">
+      <label>Palanca atrás / adelante <output id="ctPo"></output></label><input type="range" id="ctP" min="-1" max="1" step="0.05" value="0">
+      <label>Palanca izquierda / derecha <output id="ctRo"></output></label><input type="range" id="ctR" min="-1" max="1" step="0.05" value="0">
+      <label>Pedal izquierdo / derecho <output id="ctYo"></output></label><input type="range" id="ctY" min="-1" max="1" step="0.05" value="0">
+      <button class="btn" id="ct0">Centrar mandos</button>
+      <div class="readout" id="ctout"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="pro" data-title="Spoilers y transmisión">
+  <h2><small>Superficies de control y mandos de vuelo</small>Spoilers, y cómo llega la orden a la superficie</h2>
+  <div class="cols">
+    <div>
+      <h3>Spoilers</h3>
+      <ul class="small">
+        <li>Son <b>destructores de sustentación</b>: placas que se levantan sobre el extradós.</li>
+        <li>En el <b>aterrizaje</b> evitan el rebote y ayudan a frenar (ponen el peso sobre las ruedas).</li>
+        <li>En vuelo aceleran el <b>descenso</b> y ayudan a los alerones en los <b>virajes</b>.</li>
+      </ul>
+      <h3 style="margin-top:10px">Acoplamiento entre mandos</h3>
+      <p class="small">Un mando no produce un único efecto: al alabear aparece guiñada, al cambiar gases aparece cabeceo… El piloto (o el ordenador de vuelo) coordina varios mandos a la vez.</p>
+    </div>
+    <div class="mos m2v"><figure><div class="frame"><img src="img/mandos_cables.jpg" alt="Transmisión mecánica por cables y poleas" loading="lazy"></div><figcaption>Transmisión mecánica por cables y poleas</figcaption></figure><figure><div class="frame"><img src="img/cab_avioneta.jpg" alt="Palanca y pedales en una avioneta" loading="lazy"></div><figcaption>Palanca y pedales en una avioneta</figcaption></figure></div>
+  </div>
+</section>
+
+<section class="slide" data-s="pro" data-title="Grupo motopropulsor">
+  <h2><small>Grupo motopropulsor</small>Motores: empuje para volar y potencia para los sistemas</h2>
+  <div class="cols">
+    <div class="narrow" style="flex:0 0 360px">
+      <ul>
+        <li>Da el <b>empuje</b> necesario para el vuelo.</li>
+        <li>Da la <b>potencia</b> (eléctrica, hidráulica, neumática) que piden los sistemas de a bordo.</li>
+        <li>Puede ir <b>en las alas</b> o <b>en el fuselaje</b>.</li>
+        <li>Tipos: motores alternativos, turbohélices, turbofanes y turborreactores (Tema 1).</li>
+      </ul>
+    </div>
+    <div class="mos m4"><figure><div class="frame"><img src="img/mot_ala.jpg" alt="Turbofanes bajo el ala (A380)" loading="lazy"></div><figcaption>Turbofanes bajo el ala (A380)</figcaption></figure><figure><div class="frame"><img src="img/mot_fus.jpg" alt="Motores en la cola del fuselaje (B727)" loading="lazy"></div><figcaption>Motores en la cola del fuselaje (B727)</figcaption></figure><figure><div class="frame"><img src="img/c295.jpg" alt="Turbohélices en ala alta (C-295)" loading="lazy"></div><figcaption>Turbohélices en ala alta (C-295)</figcaption></figure><figure><div class="frame"><img src="img/mot_alt.jpg" alt="Motor alternativo en el morro" loading="lazy"></div><figcaption>Motor alternativo en el morro</figcaption></figure></div>
+  </div>
+</section>
+
+<section class="slide" data-s="pro" data-title="Tren interactivo">
+  <h2><small>▶ Interactivo · tren de aterrizaje</small>Rueda de cola, triciclo o tándem</h2>
+  <div class="viz">
+    <div class="pane" style="flex:1"><svg id="gearsvg" viewBox="0 0 720 400"></svg></div>
+    <div class="ctl" style="flex:0 0 420px">
+      <div class="seg" id="gearbtn"><button data-k="cola" class="on">Rueda de cola</button><button data-k="tri">Triciclo</button><button data-k="tan">Tándem</button></div>
+      <div class="info" id="gearinfo" style="flex:1"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="pro" data-title="Tren en fotos">
+  <h2><small>Tren de aterrizaje</small>Cuanto más pesa el avión, más ruedas</h2>
+  <div class="mos m6">
+    <figure><div class="frame"><img src="img/cessna_cola.jpg" alt="Cessna 150 con rueda de cola" loading="lazy"></div><figcaption>Cessna 150 con rueda de cola</figcaption></figure><figure><div class="frame"><img src="img/mooney.jpg" alt="Mooney M20J, triciclo" loading="lazy"></div><figcaption>Mooney M20J, triciclo</figcaption></figure><figure><div class="frame"><img src="img/a380_tren.jpg" alt="Airbus A380: 22 ruedas" loading="lazy"></div><figcaption>Airbus A380: 22 ruedas</figcaption></figure>
+    <figure><div class="frame"><img src="img/b747_tren.jpg" alt="Boeing 747: cuatro patas principales" loading="lazy"></div><figcaption>Boeing 747: cuatro patas principales</figcaption></figure><figure><div class="frame"><img src="img/an225_tren.jpg" alt="Antonov An-225: 32 ruedas" loading="lazy"></div><figcaption>Antonov An-225: 32 ruedas</figcaption></figure><figure><div class="frame"><img src="img/b52.jpg" alt="B-52: tren en tándem y paracaídas de frenado" loading="lazy"></div><figcaption>B-52: tren en tándem y paracaídas de frenado</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide" data-s="pro" data-title="Repaso 2">
+  <h2><small>▶ Repaso</small>Las partes del avión</h2>
+  <div class="quiz" id="quiz2"></div>
+</section>
+
+<!-- ===================== 3. ESTRUCTURA ===================== -->
+<section class="slide sec" data-s="inf" id="sec-3" data-title="Estructura">
+  <div class="num">3</div>
+  <h2>Estructura del avión</h2>
+  <p>Una estructura aeronáutica debe ser <b>resistente, rígida y muy ligera</b>. La solución habitual es una <b>piel fina reforzada</b> por dentro, en la que el propio revestimiento soporta carga.</p>
+  <div class="chips"><button class="chip" data-go="Fuselaje interactivo">Fuselaje</button><button class="chip" data-go="Ala interactivo">Ala</button><button class="chip" data-go="Estructura de la cola">Estabilizadores</button></div>
+</section>
+
+<section class="slide" data-s="inf" data-title="Fuselaje interactivo">
+  <h2><small>▶ Interactivo · fuselaje</small>Fuselaje semimonocasco: quién soporta cada carga</h2>
+  <div class="viz">
+    <div class="pane" id="fus3d" style="flex:1.35"></div>
+    <div class="ctl" style="flex:0 0 400px">
+      <div class="seg" id="fusbtn"></div>
+      <div class="info" id="fusinfo" style="flex:1"></div>
+      <div class="seg"><button class="btn" id="fusskin">Quitar el revestimiento</button></div>
+    </div>
+  </div>
+  <div class="hint" style="margin-top:6px">Tramo de fuselaje con un cuarto del revestimiento retirado. Arrastra para girar, rueda para acercar, pulsa una pieza.</div>
+</section>
+
+<section class="slide" data-s="inf" data-title="Fuselaje: elementos">
+  <h2><small>Estructura del fuselaje</small>Los mismos elementos en un fuselaje real</h2>
+  <div class="cols">
+    <div class="narrow" style="flex:0 0 380px">
+      <ul class="small">
+        <li><b>Cuadernas</b> (frames): anillos que dan la forma.</li>
+        <li><b>Revestimiento</b> (skin): torsión y presión de cabina.</li>
+        <li><b>Largueros</b> (longerons) y <b>larguerillos</b> (stringers): cargas axiales debidas a la flexión.</li>
+        <li><b>Mamparas de presión</b> (pressure bulkheads): cierran la zona presurizada.</li>
+        <li><b>Zonas reforzadas</b>: tren de aterrizaje y unión con el ala y la cola.</li>
+        <li><b>Vigas y paneles de suelo</b>: separan cabina y bodega.</li>
+      </ul>
+    </div>
+    <div class="mos m2v"><figure><div class="frame"><img src="img/fus_estr.jpg" alt="Sección de fuselaje: cuadernas, largueros y larguerillos" loading="lazy"></div><figcaption>Sección de fuselaje: cuadernas, largueros y larguerillos</figcaption></figure><figure><div class="frame"><img src="img/fus_despiece.jpg" alt="Despiece por secciones y mamparas" loading="lazy"></div><figcaption>Despiece por secciones y mamparas</figcaption></figure></div>
+  </div>
+</section>
+
+<section class="slide" data-s="inf" data-title="Fuselaje A400M">
+  <h2><small>Estructura del fuselaje</small>Así se ve en la línea de montaje del A400M</h2>
+  <div class="mos m6">
+    <figure><div class="frame"><img src="img/fal_secc.jpg" alt="Sección central delantera del fuselaje" loading="lazy"></div><figcaption>Sección central delantera del fuselaje</figcaption></figure><figure><div class="frame"><img src="img/fal_cuad.jpg" alt="Sección 17, fuselaje trasero" loading="lazy"></div><figcaption>Sección 17, fuselaje trasero</figcaption></figure><figure><div class="frame"><img src="img/fal_fus1.jpg" alt="Fuselaje completo" loading="lazy"></div><figcaption>Fuselaje completo</figcaption></figure>
+    <figure><div class="frame"><img src="img/fal_mampara.jpg" alt="Mampara de presión" loading="lazy"></div><figcaption>Mampara de presión</figcaption></figure><figure><div class="frame"><img src="img/fal_panel.jpg" alt="Sección del cono de cola" loading="lazy"></div><figcaption>Sección del cono de cola</figcaption></figure><figure><div class="frame"><img src="img/mampara_esq.jpg" alt="Mampara de presión trasera (esquema)" loading="lazy"></div><figcaption>Mampara de presión trasera (esquema)</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide" data-s="inf" data-title="Ala interactivo">
+  <h2><small>▶ Interactivo · ala</small>El cajón de torsión: el esqueleto del ala</h2>
+  <div class="viz">
+    <div class="pane" id="box3d" style="flex:1.35"></div>
+    <div class="ctl" style="flex:0 0 400px">
+      <div class="seg" id="boxbtn"></div>
+      <div class="info" id="boxinfo" style="flex:1"></div>
+      <div class="seg"><button class="btn" id="boxskin">Quitar el revestimiento superior</button></div>
+    </div>
+  </div>
+  <div class="hint" style="margin-top:6px">Tramo de semiala. Arrastra para girar, rueda para acercar, pulsa una pieza.</div>
+</section>
+
+<section class="slide" data-s="inf" data-title="Largueros y costillas">
+  <h2><small>Estructura del ala</small>Largueros y costillas</h2>
+  <div class="cols">
+    <div>
+      <h3>Largueros (spars)</h3>
+      <ul class="small"><li>Recorren el ala <b>de la raíz a la punta</b>.</li><li>Normalmente dos, que forman el <b>cajón del ala</b> (wingbox).</li><li>Soportan sobre todo la <b>flexión</b> debida a las cargas aerodinámicas, y cargas concentradas del tren y los motores.</li><li>Partes: alma, alas (cordones) y montantes.</li></ul>
+      <figure><div class="frame"><img src="img/largueros.jpg" alt="Tipos de larguero" loading="lazy"></div><figcaption>Tipos de larguero</figcaption></figure>
+    </div>
+    <div>
+      <h3>Costillas (ribs)</h3>
+      <ul class="small"><li>Mantienen la <b>forma del perfil</b> y evitan el aplastamiento.</li><li><b>Transfieren</b> las cargas aerodinámicas a los largueros.</li><li>Reparten cargas concentradas (góndola, tren) y dan apoyo a los larguerillos.</li><li>Sus <b>orificios</b> aligeran y dejan pasar conducciones hidráulicas y eléctricas.</li></ul>
+      <div class="mos m2"><figure><div class="frame"><img src="img/costillas_foto.jpg" alt="Costillas de un ala real" loading="lazy"></div><figcaption>Costillas de un ala real</figcaption></figure><figure><div class="frame"><img src="img/ala_despiece.jpg" alt="Costillas y largueros en un ala" loading="lazy"></div><figcaption>Costillas y largueros en un ala</figcaption></figure></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="inf" data-title="Revestimiento y tanques">
+  <h2><small>Estructura del ala</small>Revestimiento y tanques de combustible</h2>
+  <div class="cols">
+    <div>
+      <h3>Revestimiento</h3>
+      <ul class="small"><li>Lleva <b>larguerillos</b> para evitar el pandeo.</li><li>Tiene compuertas de servicio (<i>hand-hole</i>, <i>man-hole</i>) para inspección.</li></ul>
+      <h3 style="margin-top:8px">Tanques integrados</h3>
+      <ul class="small"><li>El combustible va <b>dentro del cajón del ala</b>, sellado con compuestos resistentes al combustible.</li><li>El peso del combustible <b>alivia la flexión</b> del ala: tira hacia abajo donde la sustentación tira hacia arriba.</li><li>Libera espacio en la cabina.</li><li>Todas las paredes deben ser accesibles para detectar y reparar fugas.</li></ul>
+    </div>
+    <div class="mos m2v"><figure><div class="frame"><img src="img/revest.jpg" alt="Paneles de revestimiento con larguerillos" loading="lazy"></div><figcaption>Paneles de revestimiento con larguerillos</figcaption></figure><figure><div class="frame"><img src="img/tanques.jpg" alt="Tanques en un avión de transporte" loading="lazy"></div><figcaption>Tanques en un avión de transporte</figcaption></figure></div>
+  </div>
+  <div class="take" style="font-size:20px">Por eso los tanques exteriores del ala se vacían los últimos: mantienen el alivio de flexión durante más tiempo.</div>
+</section>
+
+<section class="slide" data-s="inf" data-title="Ala A400M">
+  <h2><small>Estructura del ala</small>El ala del A400M en fabricación</h2>
+  <div class="mos m6">
+    <figure><div class="frame"><img src="img/fal_ala3.jpg" alt="Sección central del ala" loading="lazy"></div><figcaption>Sección central del ala</figcaption></figure><figure><div class="frame"><img src="img/fal_ala2.jpg" alt="Revestimiento con registros de acceso" loading="lazy"></div><figcaption>Revestimiento con registros de acceso</figcaption></figure><figure><div class="frame"><img src="img/fal_ala1.jpg" alt="Superficies móviles (spoilers y alerones)" loading="lazy"></div><figcaption>Superficies móviles (spoilers y alerones)</figcaption></figure>
+    <figure><div class="frame"><img src="img/fal_ala4.jpg" alt="Ala completa en el útil de montaje" loading="lazy"></div><figcaption>Ala completa en el útil de montaje</figcaption></figure><figure><div class="frame"><img src="img/fal_ala5.jpg" alt="Slat de borde de ataque" loading="lazy"></div><figcaption>Slat de borde de ataque</figcaption></figure><figure><div class="frame"><img src="img/ala_cajon.jpg" alt="Cajón de torsión (esquema)" loading="lazy"></div><figcaption>Cajón de torsión (esquema)</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide" data-s="inf" data-title="Estructura de la cola">
+  <h2><small>Estructura de los estabilizadores</small>La cola es un ala pequeña</h2>
+  <div class="cols">
+    <div class="narrow" style="flex:0 0 330px">
+      <p class="small">Estabilizador horizontal y vertical repiten la estructura del ala:</p>
+      <ul class="small"><li><b>Cajón de torsión</b> con largueros delantero y trasero.</li><li><b>Costillas</b> y revestimiento con larguerillos.</li><li><b>Borde de ataque</b> y <b>borde de salida</b>.</li><li>La superficie móvil (timón de profundidad o de dirección) se articula en el larguero trasero.</li></ul>
+    </div>
+    <div class="mos m3"><figure><div class="frame"><img src="img/eh_estr.jpg" alt="Estabilizador horizontal" loading="lazy"></div><figcaption>Estabilizador horizontal</figcaption></figure><figure><div class="frame"><img src="img/ev_estr.jpg" alt="Deriva" loading="lazy"></div><figcaption>Deriva</figcaption></figure><figure><div class="frame"><img src="img/cola_corte.jpg" alt="Deriva y timón de dirección" loading="lazy"></div><figcaption>Deriva y timón de dirección</figcaption></figure></div>
+  </div>
+</section>
+
+<!-- ===================== 4. SISTEMAS E INSTRUMENTOS ===================== -->
+<section class="slide sec" data-s="atc" id="sec-4" data-title="Sistemas e instrumentos">
+  <div class="num">4</div>
+  <h2>Sistemas, equipos e instrumentos de a bordo</h2>
+  <p>La estructura es el esqueleto; los <b>sistemas</b> son lo que la hace funcionar, y los <b>instrumentos</b> son la forma en que los sistemas hablan con la tripulación.</p>
+  <div class="chips"><button class="chip" data-go="Sistemas interactivo">Sistemas</button><button class="chip" data-go="Panel interactivo">Panel de instrumentos</button><button class="chip" data-go="Evolución de las cabinas">Evolución de las cabinas</button></div>
+</section>
+
+<section class="slide" data-s="atc" data-title="Flying 101">
+  <h2><small>Sistemas y equipos de a bordo</small>Un avión con las instrucciones pintadas: «Flying 101»</h2>
+  <div class="mos m6">
+    <figure><div class="frame"><img src="img/kulula1.jpg" alt="Boeing 737 de Kulula con la librea «Flying 101»" loading="lazy"></div><figcaption>Boeing 737 de Kulula con la librea «Flying 101»</figcaption></figure><figure><div class="frame"><img src="img/kulula3.jpg" alt="Morro: radar, puerta delantera, comandante" loading="lazy"></div><figcaption>Morro: radar, puerta delantera, comandante</figcaption></figure><figure><div class="frame"><img src="img/kulula2.jpg" alt="Cola: timón, APU, estabilizador" loading="lazy"></div><figcaption>Cola: timón, APU, estabilizador</figcaption></figure>
+    <figure><div class="frame"><img src="img/kulula4.jpg" alt="Fuselaje trasero: caja negra, bodega" loading="lazy"></div><figcaption>Fuselaje trasero: caja negra, bodega</figcaption></figure><figure><div class="frame"><img src="img/kulula5.jpg" alt="Ala y motor" loading="lazy"></div><figcaption>Ala y motor</figcaption></figure><figure><div class="frame"><img src="img/sis_perfil2.jpg" alt="Lo mismo en un plano de sistemas" loading="lazy"></div><figcaption>Lo mismo en un plano de sistemas</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide" data-s="atc" data-title="Sistemas interactivo">
+  <h2><small>▶ Interactivo · sistemas</small>Los sistemas de un avión, uno a uno</h2>
+  <div class="cols">
+    <div class="narrow" style="flex:0 0 400px"><div class="seg" id="sysbtn" style="flex-direction:column;align-items:stretch"></div><div class="info" id="sysinfo" style="margin-top:10px;font-size:17.5px"></div></div>
+    <figure><div class="frame"><img id="sysimg" src="img/s_mandos.jpg" alt=""></div><figcaption id="syscap"></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide" data-s="atc" data-title="Instrumentos">
+  <h2><small>Instrumentos de a bordo</small>Los instrumentos: cómo se comunican los sistemas con la tripulación</h2>
+  <div class="cols">
+    <div class="narrow" style="flex:0 0 400px">
+      <div class="info" style="margin-bottom:10px"><h3>De vuelo</h3><div class="small">Anemómetro e indicador de Mach, altímetro barométrico, indicador de velocidad vertical, indicador de actitud, ángulo de ataque, acelerómetro.</div></div>
+      <div class="info" style="margin-bottom:10px"><h3>De navegación</h3><div class="small">Indicador de situación horizontal: brújula, distancia y rumbo al punto, aguja de dirección e ILS. Reloj.</div></div>
+      <div class="info"><h3>De motor y sistemas</h3><div class="small">Tacómetros, temperaturas, flujo y cantidad de combustible, presión de cabina, presión hidráulica.</div></div>
+    </div>
+    <div class="mos m2v"><figure><div class="frame"><img src="img/inst1.jpg" alt="Panel analógico: motor y sistemas" loading="lazy"></div><figcaption>Panel analógico: motor y sistemas</figcaption></figure><figure><div class="frame"><img src="img/inst2.jpg" alt="Panel analógico: actitud y navegación" loading="lazy"></div><figcaption>Panel analógico: actitud y navegación</figcaption></figure></div>
+  </div>
+</section>
+
+<section class="slide" data-s="atc" data-title="Panel interactivo">
+  <h2><small>▶ Interactivo · instrumentos de vuelo</small>Lee el panel: cinco instrumentos básicos</h2>
+  <div class="viz">
+    <div class="pane" style="flex:1"><svg id="pansvg" viewBox="0 0 760 460"></svg></div>
+    <div class="ctl" style="gap:6px;flex:0 0 330px">
+      <label>Velocidad indicada <output id="pnVo"></output></label><input type="range" id="pnV" min="0" max="350" step="5" value="250">
+      <label>Altitud <output id="pnHo"></output></label><input type="range" id="pnH" min="0" max="40000" step="100" value="12500">
+      <label>Velocidad vertical <output id="pnZo"></output></label><input type="range" id="pnZ" min="-3000" max="3000" step="100" value="500">
+      <label>Cabeceo <output id="pnPo"></output></label><input type="range" id="pnP" min="-20" max="20" step="1" value="5">
+      <label>Alabeo <output id="pnRo"></output></label><input type="range" id="pnR" min="-60" max="60" step="1" value="-15">
+      <label>Rumbo <output id="pnYo"></output></label><input type="range" id="pnY" min="0" max="359" step="1" value="70">
+      <div class="readout" id="pnout" style="font-size:16.5px"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="atc" data-title="Cabina A400M">
+  <h2><small>Instrumentos de a bordo</small>Hoy: pantallas en lugar de relojes (A400M)</h2>
+  <div class="mos m3r"><figure><div class="frame"><img src="img/cab_a400m.jpg" alt="Cabina del A400M" loading="lazy"></div><figcaption>Cabina del A400M</figcaption></figure><figure><div class="frame"><img src="img/cab_a400m2.jpg" alt="Pantallas multifunción y palanca lateral" loading="lazy"></div><figcaption>Pantallas multifunción y palanca lateral</figcaption></figure><figure><div class="frame"><img src="img/cab_a400m3.jpg" alt="Tripulación del primer vuelo, 2009 · © Airbus Military" loading="lazy"></div><figcaption>Tripulación del primer vuelo, 2009 · © Airbus Military</figcaption></figure></div>
+  <div class="take">Una <b>cabina de cristal</b> (glass cockpit) agrupa en unas pocas pantallas lo que antes ocupaba decenas de instrumentos, y solo muestra lo que hace falta en cada fase.</div>
+</section>
+
+<section class="slide" data-s="atc" data-title="Evolución de las cabinas">
+  <h2><small>▶ Interactivo · historia</small>Evolución de las cabinas: de ninguna a la de cristal</h2>
+  <div class="tl" id="cabtl" style="height:96px"><div class="axis" style="top:46px"></div></div>
+  <div class="cols" style="gap:24px">
+    <div class="narrow" id="cabinfo" style="flex:0 0 430px"></div>
+    <figure><div class="frame"><img id="cabimg" src="img/c_wright.jpg" alt=""></div></figure>
+    <figure style="flex:.6"><div class="frame"><img id="cabimg2" src="img/c_wright.jpg" alt=""></div></figure>
+  </div>
+</section>
+
+<section class="slide" data-s="atc" data-title="747-300 a 747-400">
+  <h2><small>Automatización de la cabina</small>Del 747-300 al 747-400: menos relojes, un tripulante menos</h2>
+  <div class="cols">
+    <div class="wide">
+      <div class="bars" id="b747"></div>
+      <p class="hint" style="margin-top:12px">Barras a escala dentro de cada fila: gris, 747-300 (analógico, tres tripulantes); color, 747-400 (digital, dos tripulantes). Cifras de la versión original del tema.</p>
+    </div>
+    <div class="mos m2v"><figure><div class="frame"><img src="img/c_747300.jpg" alt="Boeing 747-300" loading="lazy"></div><figcaption>Boeing 747-300</figcaption></figure><figure><div class="frame"><img src="img/c_747400.jpg" alt="Boeing 747-400" loading="lazy"></div><figcaption>Boeing 747-400</figcaption></figure></div>
+  </div>
+  <div class="take" style="font-size:20px">La automatización eliminó primero al navegante y al radiotelegrafista, y después al mecánico de vuelo. Bien diseñada, también <b>mejora la seguridad</b>.</div>
+</section>
+
+<!-- ===================== 5. HELICÓPTEROS ===================== -->
+<section class="slide sec" data-s="ind" id="sec-5" data-title="Helicópteros">
+  <div class="num">5</div>
+  <h2>Descripción general de los helicópteros</h2>
+  <p>El rotor hace de ala, de hélice y de superficie de control a la vez. Eso simplifica la configuración y complica mucho la mecánica.</p>
+  <div class="chips"><button class="chip" data-go="Buje interactivo">Rotor principal</button><button class="chip" data-go="Antipar interactivo">Rotor antipar</button><button class="chip" data-go="Mandos helicóptero">Mandos de vuelo</button></div>
+</section>
+
+<section class="slide" data-s="ind" data-title="Elementos del helicóptero">
+  <h2><small>Configuración general</small>Elementos constitutivos de un helicóptero</h2>
+  <div class="cols">
+    <div class="narrow" style="flex:0 0 400px">
+      <ul class="small">
+        <li><b>Fuselaje</b>: estructura y tren de aterrizaje.</li>
+        <li><b>Rotor principal</b>.</li>
+        <li><b>Rotor antipar</b>.</li>
+        <li><b>Grupo motor</b>.</li>
+        <li><b>Sistema dinámico</b>: transmisión de potencia.</li>
+        <li>Instalaciones de <b>energía</b>: eléctrica, hidráulica, combustible…</li>
+        <li><b>Mandos de vuelo</b>.</li>
+        <li>Sistemas de control de vuelo, navegación y comunicaciones.</li>
+        <li><b>Instrumentos</b> de a bordo.</li>
+      </ul>
+    </div>
+    <div class="mos m2v"><figure><div class="frame"><img src="img/h_partes.jpg" alt="Carenados, fuselaje, puro de cola y tren" loading="lazy"></div><figcaption>Carenados, fuselaje, puro de cola y tren</figcaption></figure><figure><div class="frame"><img src="img/h_despiece.jpg" alt="Despiece de un helicóptero ligero" loading="lazy"></div><figcaption>Despiece de un helicóptero ligero</figcaption></figure></div>
+  </div>
+</section>
+
+<section class="slide" data-s="ind" data-title="Fuselaje del helicóptero">
+  <h2><small>Fuselaje</small>Fuselaje, puro de cola y tren</h2>
+  <div class="cols">
+    <div class="narrow" style="flex:0 0 360px">
+      <ul class="small">
+        <li>Función y estructura <b>análogas a las del avión</b>: cuadernas, larguerillos y revestimiento.</li>
+        <li><b>Fuselaje principal</b>: sección delantera e intermedia.</li>
+        <li><b>Puro de cola</b>: sostiene el rotor de cola lo más lejos posible del eje del rotor principal (más brazo, menos fuerza). Lleva estabilizadores horizontal y vertical y la transmisión al rotor de cola.</li>
+        <li><b>Tren de aterrizaje</b>: patines o ruedas.</li>
+      </ul>
+    </div>
+    <div class="mos m3"><figure><div class="frame"><img src="img/h_estr.jpg" alt="Estructura de la cabina" loading="lazy"></div><figcaption>Estructura de la cabina</figcaption></figure><figure><div class="frame"><img src="img/h_fus.jpg" alt="Fuselaje principal" loading="lazy"></div><figcaption>Fuselaje principal</figcaption></figure><figure><div class="frame"><img src="img/h_cola.jpg" alt="Puro de cola" loading="lazy"></div><figcaption>Puro de cola</figcaption></figure></div>
+  </div>
+</section>
+
+<section class="slide" data-s="ind" data-title="Rotor principal">
+  <h2><small>Rotor principal</small>Un rotor, cuatro tareas</h2>
+  <div class="cols">
+    <div class="narrow" style="flex:0 0 380px">
+      <p class="small">Una <b>cabeza</b> (buje) unida al eje y varias <b>palas</b>, que son alas de gran alargamiento.</p>
+      <div class="cards" style="grid-template-columns:1fr 1fr;flex:0 0 auto">
+        <div class="card"><b class="t">Sustentación</b></div><div class="card"><b class="t">Propulsión</b></div>
+        <div class="card"><b class="t">Control de cabeceo</b></div><div class="card"><b class="t">Control de balance</b></div>
+      </div>
+      <p class="small" style="margin-top:10px">Elementos: <b>cabeza del rotor</b> (articulada o flexible, para no transmitir momentos desestabilizantes), <b>plato oscilante</b> y <b>palas</b>.</p>
+    </div>
+    <div class="mos m3"><figure><div class="frame"><img src="img/buje_foto.jpg" alt="Cabeza de rotor" loading="lazy"></div><figcaption>Cabeza de rotor</figcaption></figure><figure><div class="frame"><img src="img/buje_esq.jpg" alt="Despiece de la cabeza" loading="lazy"></div><figcaption>Despiece de la cabeza</figcaption></figure><figure><div class="frame"><img src="img/pala.jpg" alt="Pala: unión, larguero y perfil" loading="lazy"></div><figcaption>Pala: unión, larguero y perfil</figcaption></figure></div>
+  </div>
+</section>
+
+<section class="slide" data-s="ind" data-title="Buje interactivo">
+  <h2><small>▶ Interactivo · buje del rotor</small>Tres tipos de buje según sus articulaciones</h2>
+  <div class="cols">
+    <div class="narrow" style="flex:0 0 470px">
+      <div class="seg" id="hubbtn"></div>
+      <div class="info" id="hubinfo" style="margin-top:12px"></div>
+      <table class="t" id="hubtab" style="font-size:18px;margin-top:10px"><thead><tr><th>Articulación</th><th>Para qué</th><th></th></tr></thead><tbody></tbody></table>
+    </div>
+    <figure><div class="frame"><img id="hubimg" src="img/b_art.jpg" alt=""></div><figcaption id="hubcap"></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide" data-s="ind" data-title="Antipar interactivo">
+  <h2><small>▶ Interactivo · rotor antipar</small>Compensar el par: tres soluciones</h2>
+  <div class="viz">
+    <div class="pane" style="flex:1"><svg id="aposvg" viewBox="0 0 640 440"></svg></div>
+    <div class="ctl" style="flex:0 0 440px">
+      <label>Potencia al rotor principal <output id="apPo"></output></label><input type="range" id="apP" min="20" max="100" step="1" value="60">
+      <label>Tracción del rotor de cola (pedales) <output id="apTo"></output></label><input type="range" id="apT" min="0" max="100" step="1" value="60">
+      <div class="readout" id="apout"></div>
+      <div class="seg" id="apbtn"></div>
+      <div class="info" id="apinfo" style="font-size:17px"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="ind" data-title="Configuraciones de rotor">
+  <h2><small>Rotor principal</small>Otras configuraciones y helicópteros avanzados</h2>
+  <div class="mos m8">
+    <figure><div class="frame"><img src="img/hh43.jpg" alt="Rotores entrelazados (HH-43)" loading="lazy"></div><figcaption>Rotores entrelazados (HH-43)</figcaption></figure><figure><div class="frame"><img src="img/kmax.jpg" alt="Kaman K-MAX, entrelazados" loading="lazy"></div><figcaption>Kaman K-MAX, entrelazados</figcaption></figure><figure><div class="frame"><img src="img/ka25.jpg" alt="Coaxial (Ka-25)" loading="lazy"></div><figcaption>Coaxial (Ka-25)</figcaption></figure><figure><div class="frame"><img src="img/chinook.jpg" alt="Tándem (CH-47 Chinook)" loading="lazy"></div><figcaption>Tándem (CH-47 Chinook)</figcaption></figure>
+    <figure><div class="frame"><img src="img/xh51.jpg" alt="Lockheed XH-51A, compuesto" loading="lazy"></div><figcaption>Lockheed XH-51A, compuesto</figcaption></figure><figure><div class="frame"><img src="img/x2.jpg" alt="Sikorsky X2: coaxial con hélice propulsora" loading="lazy"></div><figcaption>Sikorsky X2: coaxial con hélice propulsora</figcaption></figure><figure><div class="frame"><img src="img/x3.jpg" alt="Eurocopter X3: rotor y dos hélices" loading="lazy"></div><figcaption>Eurocopter X3: rotor y dos hélices</figcaption></figure><figure><div class="frame"><img src="img/x49_esq.jpg" alt="Piasecki X-49: hélice carenada en cola" loading="lazy"></div><figcaption>Piasecki X-49: hélice carenada en cola</figcaption></figure>
+  </div>
+  <div class="take" style="font-size:20px">Con dos rotores principales contrarrotatorios los pares se anulan y no hace falta rotor antipar. Los <b>compuestos</b> añaden hélices o alas para volar más rápido.</div>
+</section>
+
+<section class="slide" data-s="ind" data-title="Motor y transmisión">
+  <h2><small>Grupo motor y sistema dinámico</small>Del motor a los rotores</h2>
+  <div class="cols">
+    <div class="narrow" style="flex:0 0 400px">
+      <h3>Grupo motor</h3>
+      <p class="small">Motor, transmisión principal, ejes, cajas reductoras, mástil y transmisión al rotor de cola. Instalaciones de combustible, lubricación y refrigeración.</p>
+      <h3>Sistema dinámico</h3>
+      <ul class="small">
+        <li><b>Reductores</b>: adaptan las revoluciones del motor a cada rotor (el rotor principal gira muy despacio).</li>
+        <li><b>Transmisiones</b> (ejes).</li>
+        <li><b>Embrague, rueda libre y freno</b>: la rueda libre permite la <b>autorrotación</b> si el motor se para.</li>
+        <li><b>Plato oscilante</b>: lleva al rotor las órdenes de mando.</li>
+      </ul>
+    </div>
+    <div class="mos m3"><figure><div class="frame"><img src="img/transm.jpg" alt="Del motor al rotor principal y al de cola" loading="lazy"></div><figcaption>Del motor al rotor principal y al de cola</figcaption></figure><figure><div class="frame"><img src="img/dinam.jpg" alt="Esquema del sistema dinámico" loading="lazy"></div><figcaption>Esquema del sistema dinámico</figcaption></figure><figure><div class="frame"><img src="img/transm2.jpg" alt="Transmisión principal" loading="lazy"></div><figcaption>Transmisión principal</figcaption></figure></div>
+  </div>
+</section>
+
+<section class="slide" data-s="ind" data-title="Mandos helicóptero">
+  <h2><small>▶ Interactivo · mandos de vuelo</small>Colectivo, cíclico y pedales</h2>
+  <div class="viz">
+    <div class="pane" id="hel3d" style="flex:1"></div>
+    <div class="ctl" style="flex:0 0 380px;gap:8px">
+      <label>Paso colectivo <output id="hlCo"></output></label><input type="range" id="hlC" min="60" max="140" step="1" value="100">
+      <label>Cíclico adelante / atrás <output id="hlYo"></output></label><input type="range" id="hlY" min="-15" max="15" step="0.5" value="0">
+      <label id="hlXl">Cíclico izquierda / derecha <output id="hlXo"></output></label><input type="range" id="hlX" min="-15" max="15" step="0.5" value="0">
+      <label>Pedales <output id="hlPo"></output></label><input type="range" id="hlP" min="60" max="140" step="1" value="100">
+      <button class="btn" id="hl0">Vuelo a punto fijo</button>
+      <div class="readout" id="hlout" style="font-size:17px"></div>
+    </div>
+  </div>
+  <div class="take" style="font-size:20px"><b>Acoplamiento entre mandos:</b> subir el colectivo aumenta la tracción y también el par, así que hay que corregir con pedales; inclinar el rotor resta tracción vertical, así que hay que subir colectivo.</div>
+</section>
+
+<section class="slide" data-s="ind" data-title="Plato oscilante">
+  <h2><small>Mandos de vuelo</small>El plato oscilante: mandar sobre algo que gira</h2>
+  <div class="cols">
+    <div class="narrow" style="flex:0 0 400px">
+      <ul class="small">
+        <li>Un <b>plato fijo</b> (no gira) recibe las varillas de mando desde la cabina.</li>
+        <li>Un <b>plato giratorio</b>, apoyado en el fijo mediante cojinetes, gira con el rotor y mueve las <b>varillas de paso</b> de cada pala.</li>
+        <li><b>Colectivo</b>: todo el plato sube o baja, y todas las palas cambian de paso a la vez.</li>
+        <li><b>Cíclico</b>: el plato se inclina, y cada pala cambia de paso a lo largo de la vuelta.</li>
+      </ul>
+    </div>
+    <div class="mos m3"><figure><div class="frame"><img src="img/plato.jpg" alt="Plato oscilante" loading="lazy"></div><figcaption>Plato oscilante</figcaption></figure><figure><div class="frame"><img src="img/h_plato3.jpg" alt="Plato neutro, subido e inclinado" loading="lazy"></div><figcaption>Plato neutro, subido e inclinado</figcaption></figure><figure><div class="frame"><img src="img/h_mandos.jpg" alt="Colectivo, cíclico y pedales en cabina" loading="lazy"></div><figcaption>Colectivo, cíclico y pedales en cabina</figcaption></figure></div>
+  </div>
+</section>
+
+<section class="slide" data-s="ind" data-title="Instalaciones e instrumentos">
+  <h2><small>Sistemas e instrumentos</small>Instalaciones e instrumentos del helicóptero</h2>
+  <div class="cols">
+    <div>
+      <h3>Instalaciones de energía</h3>
+      <p class="small">Sistema eléctrico (distribución, protección, regulación, baterías, iluminación), hidráulico, de combustible y de acondicionamiento de cabina. Antivaho, antihielo, detección y extinción de incendios, oxígeno, manejo y remolque de cargas.</p>
+      <h3>Panel de instrumentos</h3>
+      <ul class="small"><li><b>Superior</b>: luces de aviso e instrumentos de vuelo (velocidad, velocidad vertical, altímetro, tacómetro, presión de admisión).</li><li><b>Medio</b>: datos de motor, luces, interruptores de embrague, alternador, batería y arranque.</li><li><b>Inferior</b>: radio, temperatura exterior, luces de aterrizaje. Equipos de navegación.</li></ul>
+    </div>
+    <div class="mos m2v"><figure><div class="frame"><img src="img/h_panel.jpg" alt="Panel de un helicóptero ligero" loading="lazy"></div><figcaption>Panel de un helicóptero ligero</figcaption></figure><figure><div class="frame"><img src="img/h_colectivo.jpg" alt="Mando de paso colectivo" loading="lazy"></div><figcaption>Mando de paso colectivo</figcaption></figure></div>
+  </div>
+</section>
+
+<section class="slide" data-s="ind" data-title="Repaso 3">
+  <h2><small>▶ Repaso final</small>Estructura, sistemas y helicópteros</h2>
+  <div class="quiz" id="quiz3"></div>
+</section>
+
+<section class="slide" data-title="Resumen">
+  <h2><small>Resumen</small>Lo esencial del tema</h2>
+  <div class="cards" style="grid-template-columns:repeat(5,minmax(0,1fr));align-content:start">
+    <div class="card" style="--sc:var(--veh);font-size:20px"><b class="t">Principios</b><div>En vuelo horizontal uniforme L = W y T = D, con momentos nulos. La eficiencia L/D fija el empuje necesario. Alcance es distancia; autonomía es tiempo.</div></div>
+    <div class="card" style="--sc:var(--pro);font-size:20px"><b class="t">Configuración</b><div>Ala y flaps sustentan; la cola estabiliza; timones y alerones controlan cabeceo, guiñada y balance; motores y tren completan el avión.</div></div>
+    <div class="card" style="--sc:var(--inf);font-size:20px"><b class="t">Estructura</b><div>Semimonocasco: piel que trabaja, reforzada con cuadernas y larguerillos en el fuselaje, y con largueros y costillas en el ala.</div></div>
+    <div class="card" style="--sc:var(--atc);font-size:20px"><b class="t">Sistemas</b><div>Mandos de vuelo, eléctrico, combustible, hidráulico, neumático, acondicionamiento, APU y emergencia. Los instrumentos los comunican con la tripulación.</div></div>
+    <div class="card" style="--sc:var(--ind);font-size:20px"><b class="t">Helicópteros</b><div>El rotor sustenta, propulsa y controla. El antipar compensa el par. Colectivo, cíclico y pedales actúan a través del plato oscilante.</div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Bibliografía">
+  <h2><small>Fuentes</small>Bibliografía</h2>
+  <ul class="small" style="columns:2;column-gap:40px">
+    <li>J. D. Anderson. <i>Introduction to Flight</i>. McGraw-Hill, 2000.</li>
+    <li>D. Rivas. <i>Introducción a la Ingeniería Aeroespacial</i>, 2011.</li>
+    <li>S. Esteban, F. Gavilán. Asignatura virtual <i>Aeronaves y Vehículos Espaciales</i>, 2009-2010.</li>
+    <li>O. López García. <i>Helicópteros: teoría y prácticas</i>, 2006-2007.</li>
+    <li>E. F. Bruhn (1973), caps. 19, 20 y 21.</li>
+    <li>J. Cutler (1992), caps. 2, 5 y 9.</li>
+    <li>M. C.-Y. Niu (1988), caps. 8, 10 y 11.</li>
+    <li>J. Roskam. <i>Airplane Design</i> (1985), vol. 3, caps. 2, 3 y 7.</li>
+    <li>E. Torenbeek. <i>Synthesis of Subsonic Airplane Design</i> (1976), caps. 3 y 12.</li>
+    <li>NASA, nasa.gov y grc.nasa.gov/WWW/K-12</li>
+    <li>Airbus · The Boeing Company · Lockheed Martin · Northrop Grumman · Scaled Composites</li>
+    <li>Wikipedia, es.wikipedia.org</li>
+  </ul>
+  <div class="src">Imágenes procedentes de la versión en diapositivas del tema (curso 2024-25) y de las fuentes citadas. Imágenes del A400M: © Airbus Military.</div>
+</section>
+
+<div class="foot"><span id="ftitle">Introducción a la Ingeniería Aeroespacial · Tema 2</span><span id="num"></span></div>
+<div class="bar" id="bar"></div>
+<div class="navb"><button id="bprev" aria-label="Anterior">‹</button><button id="bnext" aria-label="Siguiente">›</button></div>
+</div>
+
+<script src="js/three.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const NS = 'http://www.w3.org/2000/svg';
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt = (x, d = 0) => x.toLocaleString('es-ES', {minimumFractionDigits: d, maximumFractionDigits: d});
+const C = {veh: '#1c5d85', pro: '#d9661f', inf: '#1f8a4c', atc: '#b0408f', ind: '#6b4fb3', ink: '#14202a', muted: '#5a6976', line: '#d4dce2', hot: '#b3261e', ok: '#17794a', soft: '#e6edf2'};
+
+/* ---------------- navigation ---------------- */
+const stage = $('#stage'), slides = $$('.slide');
+let cur = 0, typed = '';
+const inited = new Set();
+function fit() {
+  const W = innerWidth, H = innerHeight, s = Math.min(W / 1280, H / 720);
+  stage.style.transform = `scale(${s}) translate(-50%,-50%)`;
+}
+/* show the whole picture when a cover crop would cut it (most images here are labelled diagrams) */
+function softFit(im) {
+  if (!im.complete || !im.naturalWidth) { im.addEventListener('load', () => softFit(im), {once: true}); return; }
+  const fig = im.parentElement.parentElement, bw = fig.clientWidth, bh = fig.clientHeight;
+  if (!bw || !bh) return;
+  const a = im.naturalWidth / im.naturalHeight, b = bw / bh;
+  fig.classList.toggle('soft', 1 - Math.min(a / b, b / a) > 0.05);
+}
+function go(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle('on', k === cur));
+  $('#num').textContent = `${cur + 1} / ${slides.length}`;
+  $('#bar').style.width = `${100 * (cur + 1) / slides.length}%`;
+  history.replaceState(null, '', '#' + (cur + 1));
+  const s = slides[cur];
+  $('#bar').style.background = getComputedStyle(s).getPropertyValue('--sc');
+  $$('.mos>figure img', s).forEach(softFit);
+  $$('[id]', s).forEach(el => { const f = VIZ[el.id]; if (f && !inited.has(el.id)) { inited.add(el.id); try { f(el); } catch (e) { console.error(e); } } });
+}
+function goId(id) {
+  const k = slides.findIndex(s => s.id === id || s.dataset.title === id);
+  if (k >= 0) go(k);
+}
+function key(k) {
+  if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') go(cur + 1);
+  else if (k === 'ArrowLeft' || k === 'PageUp') go(cur - 1);
+  else if (k === 'Home') go(0);
+  else if (k === 'End') go(slides.length - 1);
+  else if (k === 'f') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }
+  else if (/^[0-9]$/.test(k)) typed += k;
+  else if (k === 'Enter' && typed) { go(+typed - 1); typed = ''; }
+  else return false;
+  return true;
+}
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const t = e.target.tagName;
+  if (t === 'INPUT' && (e.key.startsWith('Arrow') || e.key === ' ')) return;
+  if (t === 'SELECT' || t === 'TEXTAREA') return;
+  if (key(e.key)) e.preventDefault();
+});
+addEventListener('resize', fit);
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) goId(b.dataset.go); });
+$('#bprev').onclick = () => go(cur - 1); $('#bnext').onclick = () => go(cur + 1);
+let sw = null;
+addEventListener('touchstart', e => {
+  const t = e.target;
+  sw = (e.touches.length === 1 && !(t.closest && t.closest('input,button,svg,.tl,.quiz'))) ? {x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now()} : null;
+}, {passive: true});
+addEventListener('touchend', e => {
+  if (!sw) return; const c = e.changedTouches[0], dx = c.clientX - sw.x, dy = c.clientY - sw.y;
+  if (Date.now() - sw.t < 800 && Math.abs(dx) > 45 && Math.abs(dx) > 1.5 * Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+  sw = null;
+}, {passive: true});
+
+/* ---------------- helpers ---------------- */
+const el = (tag, attrs = {}, txt) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (txt != null) n.textContent = txt; return n; };
+const arrow = (x1, y1, x2, y2, col, w = 4, m = 'ar') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w}" marker-end="url(#${m})"/>`;
+function quiz(root, qs) {
+  let i = 0, score = 0, answered = false;
+  function render() {
+    if (i >= qs.length) {
+      root.innerHTML = `<div class="box" style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px"><div style="font:600 60px var(--f-display);color:var(--sc)">${score} / ${qs.length}</div><div>${score === qs.length ? '¡Perfecto!' : score >= qs.length / 2 ? 'Bien. Repasa las que fallaste.' : 'Conviene repasar el bloque.'}</div><button class="btn on" id="qr">Repetir</button></div>`;
+      root.querySelector('#qr').onclick = () => { i = 0; score = 0; render(); };
+      return;
+    }
+    const q = qs[i]; answered = false;
+    root.innerHTML = `${q.img ? `<figure style="flex:0 0 520px"><div class="frame"><img src="img/${q.img}.jpg" alt=""></div></figure>` : ''}
+      <div style="flex:1;display:flex;flex-direction:column;gap:14px">
+        <div class="hint">Pregunta ${i + 1} de ${qs.length} · aciertos: ${score}</div>
+        <div style="font:600 30px/1.15 var(--f-display)">${q.q}</div>
+        <div class="opts">${q.o.map((o, k) => `<button data-k="${k}">${o}</button>`).join('')}</div>
+        <div class="fb"></div>
+        <div style="margin-top:auto"><button class="btn" id="qn" disabled>Siguiente ›</button></div>
+      </div>`;
+    root.querySelectorAll('.opts button').forEach(b => b.onclick = () => {
+      if (answered) return; answered = true;
+      const k = +b.dataset.k, ok = k === q.a;
+      if (ok) score++;
+      b.classList.add(ok ? 'right' : 'wrong');
+      root.querySelector(`.opts button[data-k="${q.a}"]`).classList.add('right');
+      root.querySelector('.fb').innerHTML = `<b style="color:${ok ? C.ok : C.hot}">${ok ? 'Correcto.' : 'No exactamente.'}</b> ${q.e}`;
+      const n = root.querySelector('#qn'); n.disabled = false; n.classList.add('on');
+    });
+    root.querySelector('#qn').onclick = () => { i++; render(); };
+  }
+  render();
+}
+
+const VIZ = {};
+
+/* ---------- generic helpers ---------- */
+// image switcher: items = [label, img, html, caption]
+function switcher(box, items, ids, extra) {
+  box.innerHTML = items.map((k, i) => `<button data-i="${i}" style="text-align:left;font-size:17.5px">${k[0]}</button>`).join('');
+  const sel = i => { $$('button', box).forEach(b => b.classList.toggle('on', +b.dataset.i === i));
+    $(ids.info).innerHTML = `<h3>${items[i][0]}</h3><div>${items[i][2]}</div>`; $(ids.img).src = 'img/' + items[i][1] + '.jpg'; if (ids.cap) $(ids.cap).textContent = items[i][3] || ''; if (extra) extra(i); };
+  box.onclick = e => { const b = e.target.closest('button'); if (b) sel(+b.dataset.i); };
+  sel(0);
+}
+// clickable diagram: shapes carry class pk + data-k; items = {k:{n,d,c}}
+function picker(svg, info, items, first, img) {
+  const sel = k => { const it = items[k];
+    $$('.pk', svg).forEach(s => s.setAttribute('opacity', s.dataset.k === k ? 1 : .28));
+    info.innerHTML = `<div class="pkb">${Object.entries(items).map(([q, v]) => `<button class="btn${q === k ? ' on' : ''}" data-k="${q}" style="font-size:15px;padding:7px 9px;${q === k ? `background:${v.c};border-color:${v.c}` : ''}">${v.n}</button>`).join('')}</div>
+      <h3 style="color:${it.c};margin-top:8px">${it.n}</h3>${it.g ? `<div class="hint">${it.g}</div>` : ''}<div>${it.d}</div>${it.img ? `<img src="img/${it.img}.jpg" alt="" style="flex:1;max-height:none;min-height:0">` : ''}`; };
+  svg.addEventListener('click', e => { const g = e.target.closest('.pk'); if (g) sel(g.dataset.k); });
+  info.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) sel(b.dataset.k); });
+  sel(first);
+}
+const T = (x, y, t, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || 'start'}" style="font:${o.w || 500} ${o.s || 15}px var(--f-${o.f || 'body'});fill:${o.c || C.ink}">${t}</text>`;
+
+/* ---------- 1. level-flight equilibrium ---------- */
+VIZ.eqsvg = svg => {
+  const V = $('#eqV'), W = $('#eqW'); let rho = 1.225;
+  const S = 122.6, CD0 = 0.022, K = 0.038, CLm = 1.5;
+  const drag = (v, w) => { const q = .5 * rho * v * v, cl = w / (q * S); return {cl, d: q * S * (CD0 + K * cl * cl), q}; };
+  $('#eqH').onclick = e => { const b = e.target.closest('button'); if (!b) return; rho = +b.dataset.r; $$('#eqH button').forEach(x => x.classList.toggle('on', x === b)); draw(); };
+  function draw() {
+    const vk = +V.value, v = vk / 3.6, w = +W.value * 1000 * 9.81, r = drag(v, w), stall = r.cl > CLm;
+    const vs = Math.sqrt(2 * w / (rho * S * CLm));
+    // plot D(V)
+    const x0 = 60, x1 = 690, y0 = 440, y1 = 250, X = k => x0 + (x1 - x0) * (k - 150) / 800, Y = d => y0 - (y0 - y1) * Math.min(d, 160000) / 160000;
+    let p = '', first = true;
+    for (let k = 150; k <= 950; k += 10) { const q = drag(k / 3.6, w); if (q.cl > CLm) continue; p += (first ? 'M' : 'L') + X(k) + ' ' + Y(q.d) + ' '; first = false; }
+    let s = `<rect width="720" height="470" fill="#fbfcfd"/>`;
+    // aircraft with forces
+    const cx = 360, cy = 120, Ls = 80, Ds = stall ? 0 : Math.min(170, r.d / w * 80 * 14);
+    s += `<path d="M${cx - 150} ${cy} Q${cx - 150} ${cy - 16} ${cx - 110} ${cy - 16} L${cx + 110} ${cy - 16} Q${cx + 160} ${cy - 10} ${cx + 170} ${cy} Q${cx + 160} ${cy + 12} ${cx + 110} ${cy + 14} L${cx - 110} ${cy + 14} Z" fill="#c9d5de" stroke="${C.ink}" stroke-width="2" transform="scale(-1 1) translate(${-2 * cx} 0)"/>
+      <path d="M${cx + 130} ${cy - 14} L${cx + 165} ${cy - 60} L${cx + 150} ${cy - 60} L${cx + 100} ${cy - 16} Z" fill="#c9d5de" stroke="${C.ink}" stroke-width="2"/>
+      <ellipse cx="${cx}" cy="${cy + 6}" rx="46" ry="7" fill="#9fb0bd" stroke="${C.ink}"/>`;
+    s += arrow(cx, cy, cx, cy - Ls, stall ? C.muted : C.ok, 5, 'ar') + T(cx + 8, cy - Ls + 4, 'L', {c: C.ok, w: 600, s: 20});
+    s += arrow(cx, cy, cx, cy + Ls, C.hot, 5, 'ar-hot') + T(cx + 8, cy + Ls + 4, 'W', {c: C.hot, w: 600, s: 20});
+    if (!stall) { s += arrow(cx - 155, cy, cx - 155 - Ds, cy, C.pro, 5, 'ar-pro') + T(cx - 160 - Ds, cy - 10, 'T', {c: C.pro, w: 600, s: 20});
+      s += arrow(cx + 172, cy, cx + 172 + Ds, cy, C.veh, 5, 'ar-acc') + T(cx + 176 + Ds, cy - 10, 'D', {c: C.veh, w: 600, s: 20, a: 'end'}); }
+    s += T(40, 40, 'V →', {c: C.muted, f: 'mono'}) + T(680, 40, 'las flechas T y D están ampliadas ×14 respecto a L y W', {a: 'end', c: C.muted, s: 13});
+    // axes
+    s += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="${C.muted}"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y1 - 10}" stroke="${C.muted}"/>`;
+    [200, 400, 600, 800].forEach(k => s += `<line x1="${X(k)}" y1="${y0}" x2="${X(k)}" y2="${y0 + 5}" stroke="${C.muted}"/>` + T(X(k), y0 + 20, k, {a: 'middle', f: 'mono', c: C.muted, s: 13}));
+    s += T(x1, y0 - 8, 'velocidad (km/h)', {a: 'end', c: C.muted, s: 13}) + T(x0 + 8, y1 - 2, 'empuje necesario = resistencia', {c: C.muted, s: 13});
+    s += `<rect x="${x0}" y="${y1 - 10}" width="${Math.max(0, X(vs * 3.6) - x0)}" height="${y0 - y1 + 10}" fill="${C.hot}" opacity=".1"/>` + T(Math.max(x0 + 4, X(vs * 3.6) - 6), y1 + 14, 'pérdida', {a: X(vs * 3.6) - x0 > 70 ? 'end' : 'start', c: C.hot, s: 13});
+    s += `<path d="${p}" fill="none" stroke="${C.veh}" stroke-width="3"/>`;
+    if (!stall) s += `<circle cx="${X(vk)}" cy="${Y(r.d)}" r="8" fill="${C.pro}"/>`; else s += `<line x1="${X(vk)}" y1="${y1}" x2="${X(vk)}" y2="${y0}" stroke="${C.hot}" stroke-width="3"/>`;
+    svg.innerHTML = s;
+    $('#eqVo').textContent = fmt(vk) + ' km/h'; $('#eqWo').textContent = W.value + ' t';
+    const vmd = Math.sqrt(2 * w / (rho * S) * Math.sqrt(K / CD0)) * 3.6;
+    $('#eqout').innerHTML = stall ? `<div class="big" style="color:${C.hot}">Entra en pérdida</div>Haría falta C<sub>L</sub> = ${fmt(r.cl, 2)}, más que el máximo del ala (1,5). No puede cumplir L = W.<br>Velocidad de pérdida: <b>${fmt(vs * 3.6)} km/h</b>`
+      : `<div class="big">L/D = ${fmt(w / r.d, 1)}</div>C<sub>L</sub> necesario: <b>${fmt(r.cl, 2)}</b><br>Sustentación L = W = <b>${fmt(w / 1000)} kN</b><br>Empuje T = D = <b>${fmt(r.d / 1000, 1)} kN</b> (${fmt(100 * r.d / w, 1)} % del peso)<br>Resistencia mínima a <b>${fmt(vmd)} km/h</b>`;
+  }
+  V.oninput = W.oninput = draw; draw();
+};
+
+/* ---------- 2. range and endurance ---------- */
+VIZ.rasvg = svg => {
+  const F = $('#raF'), V = $('#raV'), Wd = $('#raW');
+  const S = 122.6, CD0 = 0.022, K = 0.038, rho = 0.364, w = 65000 * 9.81;
+  const D = vk => { const v = vk / 3.6, q = .5 * rho * v * v, cl = w / (q * S); return q * S * (CD0 + K * cl * cl); };
+  const cons = vk => 2.4 * D(vk) / D(830); // t/h
+  function draw() {
+    const f = +F.value, vk = +V.value, wd = +Wd.value, c = cons(vk), t = f / c, R = (vk + wd) * t, R0 = vk * t;
+    const x0 = 40, sc = 640 / 9000;
+    let s = `<rect width="720" height="420" fill="#eef5fa"/>`;
+    s += T(x0, 40, 'Alcance: distancia sobre el suelo', {w: 600, s: 18});
+    s += `<rect x="${x0}" y="90" width="640" height="14" rx="7" fill="#d6e2c9"/>`;
+    [0, 2000, 4000, 6000, 8000].forEach(k => s += `<line x1="${x0 + k * sc}" y1="104" x2="${x0 + k * sc}" y2="112" stroke="${C.muted}"/>` + T(x0 + k * sc, 128, fmt(k) + ' km', {a: 'middle', f: 'mono', c: C.muted, s: 13}));
+    s += `<rect x="${x0}" y="70" width="${Math.min(640, R0 * sc)}" height="8" rx="4" fill="${C.muted}" opacity=".45"/>` + T(x0 + Math.min(640, R0 * sc) + 6, 78, wd ? 'sin viento' : '', {c: C.muted, s: 13});
+    s += `<rect x="${x0}" y="54" width="${Math.min(640, Math.max(0, R) * sc)}" height="12" rx="6" fill="${C.veh}"/>`;
+    const px = x0 + Math.min(640, Math.max(0, R) * sc);
+    s += `<path d="M${px - 26} 50 l22 0 l8 6 l-8 6 l-22 0 l-6 -12 l5 0 l4 6 z" fill="${C.veh}" transform="translate(0 -14)"/>`;
+    if (wd) s += arrow(360 - Math.sign(wd) * 40, 160, 360 + Math.sign(wd) * 40, 160, C.atc, 4, 'ar') + T(360, 184, `viento de ${wd > 0 ? 'cola' : 'cara'}: ${Math.abs(wd)} km/h`, {a: 'middle', c: C.atc});
+    s += T(x0, 240, 'Autonomía: tiempo en el aire', {w: 600, s: 18});
+    s += `<rect x="${x0}" y="262" width="640" height="14" rx="7" fill="${C.soft}"/><rect x="${x0}" y="262" width="${Math.min(640, t / 14 * 640)}" height="14" rx="7" fill="${C.pro}"/>`;
+    [0, 2, 4, 6, 8, 10, 12, 14].forEach(k => s += T(x0 + k / 14 * 640, 296, k + ' h', {a: 'middle', f: 'mono', c: C.muted, s: 13}));
+    // consumption curve
+    let p = ''; for (let k = 500; k <= 900; k += 10) p += (k === 500 ? 'M' : 'L') + (x0 + (k - 500) / 400 * 300) + ' ' + (400 - (cons(k) - 1.8) / 1.0 * 60) + ' ';
+    s += T(x0, 330, 'consumo (t/h) según la velocidad', {c: C.muted, s: 13}) + `<path d="${p}" fill="none" stroke="${C.pro}" stroke-width="2.5"/><circle cx="${x0 + (vk - 500) / 400 * 300}" cy="${400 - (c - 1.8) / 1.0 * 60}" r="6" fill="${C.pro}"/>`;
+    let p2 = ''; for (let k = 500; k <= 900; k += 10) p2 += (k === 500 ? 'M' : 'L') + (380 + (k - 500) / 400 * 300) + ' ' + (400 - (k / cons(k) - 250) / 110 * 60) + ' ';
+    s += T(380, 330, 'km recorridos por tonelada (sin viento)', {c: C.muted, s: 13}) + `<path d="${p2}" fill="none" stroke="${C.veh}" stroke-width="2.5"/><circle cx="${380 + (vk - 500) / 400 * 300}" cy="${400 - (vk / c - 250) / 110 * 60}" r="6" fill="${C.veh}"/>`;
+    svg.innerHTML = s;
+    $('#raFo').textContent = fmt(f, 1) + ' t'; $('#raVo').textContent = vk + ' km/h'; $('#raWo').textContent = (wd > 0 ? '+' : '') + wd + ' km/h';
+    const h = Math.floor(t), mi = Math.round((t - h) * 60);
+    $('#raout').innerHTML = `Consumo: <b>${fmt(c, 2)} t/h</b><br>Autonomía: <span class="big" style="color:${C.pro}">${h} h ${String(mi).padStart(2, '0')} min</span><br>Alcance: <span class="big">${fmt(R)} km</span>${wd ? `<br>El viento ${wd > 0 ? 'añade' : 'quita'} <b>${fmt(Math.abs(R - R0))} km</b> y la autonomía no cambia.` : ''}`;
+  }
+  F.oninput = V.oninput = Wd.oninput = draw; draw();
+};
+
+/* ---------- 3. parts map ---------- */
+/* ---------- shared 3D stage ---------- */
+function mk3d(pane, o) {
+  let renderer;
+  try { if (!window.THREE) throw 0; renderer = new THREE.WebGLRenderer({antialias: true, alpha: true}); } catch (e) { return null; }
+  const T3 = THREE, scene = new T3.Scene(), cam = new T3.PerspectiveCamera(o.fov || 32, 1, 0.1, 400), el = renderer.domElement;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); pane.appendChild(el);
+  el.style.cssText = 'display:block;width:100%;height:100%'; pane.style.background = 'linear-gradient(#e3edf5,#f6f9fb)'; pane.style.touchAction = 'none'; pane.style.cursor = 'grab';
+  scene.add(new T3.HemisphereLight(0xffffff, 0x8b9aa6, 0.75));
+  const sun = new T3.DirectionalLight(0xffffff, 0.7); sun.position.set(6, 14, 9); scene.add(sun);
+  const S = {T3, scene, cam, renderer, th: o.th, ph: o.ph, dist: o.dist, auto: o.auto !== false && !matchMedia('(prefers-reduced-motion: reduce)').matches, tick: null, root: null, onPick: null};
+  const tgt = new T3.Vector3(...(o.target || [0, 0, 0])), ray = new T3.Raycaster(); let drag = null, moved = 0;
+  el.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; moved = 0; S.auto = false; el.setPointerCapture(e.pointerId); pane.style.cursor = 'grabbing'; e.stopPropagation(); });
+  el.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; moved += Math.abs(dx) + Math.abs(dy); S.th -= dx * 0.008; S.ph = Math.max(-1.2, Math.min(1.45, S.ph + dy * 0.006)); drag = [e.clientX, e.clientY]; e.stopPropagation(); });
+  el.addEventListener('pointerup', e => { pane.style.cursor = 'grab'; if (drag && moved < 6 && S.root && S.onPick) { const r = el.getBoundingClientRect(); ray.setFromCamera({x: (e.clientX - r.left) / r.width * 2 - 1, y: -((e.clientY - r.top) / r.height) * 2 + 1}, cam); const h = ray.intersectObject(S.root, true).find(x => x.object.visible && x.object.userData.k); if (h) S.onPick(h.object.userData.k); } drag = null; });
+  ['touchstart', 'touchmove', 'touchend'].forEach(n => el.addEventListener(n, e => e.stopPropagation(), {passive: true}));
+  el.addEventListener('wheel', e => { e.preventDefault(); e.stopPropagation(); S.dist = Math.max(o.dist * 0.45, Math.min(o.dist * 2, S.dist * (e.deltaY > 0 ? 1.08 : 0.93))); }, {passive: false});
+  const slide = pane.closest('.slide'); let W = 0, H = 0, last = performance.now(); const t0 = last;
+  function frame(now) { requestAnimationFrame(frame); if (!slide.classList.contains('on')) { last = now; return; }
+    const w = pane.clientWidth, h = pane.clientHeight; if (!w || !h) return; if (w !== W || h !== H) { W = w; H = h; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; if (S.auto) S.th += dt * 0.12; if (S.tick) S.tick(dt, (now - t0) / 1000);
+    cam.position.set(tgt.x + S.dist * Math.cos(S.ph) * Math.sin(S.th), tgt.y + S.dist * Math.sin(S.ph), tgt.z + S.dist * Math.cos(S.ph) * Math.cos(S.th)); cam.lookAt(tgt); renderer.render(scene, cam); }
+  requestAnimationFrame(frame); pane._dbg = S; return S;
+}
+/* parts list + highlight shared by the structure views */
+function parts3d(S, I, box, info, first) {
+  const T3 = S.T3, BASE = new T3.Color('#ccd6de'), mats = {}, root = new T3.Group(); S.scene.add(root); S.root = root;
+  const P = {root, on: first, mat: (k, extra) => mats[k] || (mats[k] = new T3.MeshStandardMaterial(Object.assign({color: BASE.clone(), roughness: .6, metalness: .1, side: T3.DoubleSide}, extra || {}))),
+    add: (k, geo, parent, m) => { const me = new T3.Mesh(geo, m || P.mat(k)); me.userData.k = k; (parent || root).add(me); return me; }};
+  box.innerHTML = Object.entries(I).map(([k, p]) => `<button data-k="${k}" style="font-size:14.5px;padding:7px 9px">${p.n}</button>`).join('');
+  P.sel = k => { P.on = k; const p = I[k]; $$('button', box).forEach(b => b.classList.toggle('on', b.dataset.k === k));
+    Object.entries(mats).forEach(([q, m]) => { const c = new T3.Color(I[q].c); m.color.copy(q === k ? c : BASE.clone().lerp(c, 0.22)); m.emissive.copy(q === k ? c.clone().multiplyScalar(0.2) : new T3.Color(0)); if (m.userData.op) m.opacity = q === k ? m.userData.op[1] : m.userData.op[0]; });
+    info.innerHTML = `<h3 style="color:${p.c}">${p.n}</h3><div class="hint">${p.g}</div><div>${p.d}</div>`; };
+  box.onclick = e => { const b = e.target.closest('button'); if (b) P.sel(b.dataset.k); }; S.onPick = k => P.sel(k);
+  return P;
+}
+
+/* ---------- fuselage structure in 3D ---------- */
+VIZ.fus3d = pane => {
+  const I = FUSI, box = $('#fusbtn'), info = $('#fusinfo'), tog = $('#fusskin');
+  const S = mk3d(pane, {th: -0.95, ph: 0.3, dist: 17});
+  if (!S) { pane.innerHTML = '<svg id="fussvg" viewBox="0 0 640 470"></svg>'; box.style.display = tog.parentElement.style.display = 'none'; return VIZ.fussvg($('#fussvg')); }
+  const T3 = S.T3, P = parts3d(S, I, box, info, 'frame'), R = 2, L = 8;
+  const sm = P.mat('skin', {transparent: true, opacity: .4, depthWrite: false}); sm.userData.op = [0.38, 0.8];
+  const sk = new T3.CylinderGeometry(R, R, L, 56, 1, true, 0.2, Math.PI * 1.5); sk.rotateZ(-Math.PI / 2); const skin = P.add('skin', sk);
+  [-3.2, -1.6, 0, 1.6, 3.2].forEach(x => { const g = new T3.TorusGeometry(R - 0.16, 0.1, 8, 56); g.rotateY(Math.PI / 2); g.translate(x, 0, 0); P.add('frame', g); });
+  for (let i = 0; i < 28; i++) { const a = i * Math.PI / 14, big = i % 7 === 3, s = big ? 0.2 : 0.07, g = new T3.BoxGeometry(L - 0.1, s, s); g.translate(0, R - 0.05 - s / 2, 0); g.rotateX(a); P.add(big ? 'lon' : 'str', g); }
+  const al = 0.7, rho = R / Math.sin(al), cap = new T3.SphereGeometry(rho, 40, 10, 0, Math.PI * 2, 0, al); cap.rotateZ(-Math.PI / 2); cap.translate(L / 2 - rho * Math.cos(al), 0, 0); P.add('bulk', cap);
+  for (let i = 0; i < 6; i++) { const g = new T3.BoxGeometry(0.06, 2 * R - 0.1, 0.1); g.rotateX(i * Math.PI / 6); g.translate(L / 2 + 0.02, 0, 0); P.add('bulk', g); }
+  const fy = -0.75, fw = 2 * Math.sqrt(R * R - fy * fy) - 0.3;
+  [-3.2, -1.6, 0, 1.6, 3.2].forEach(x => { const g = new T3.BoxGeometry(0.14, 0.24, fw); g.translate(x, fy, 0); P.add('floor', g); });
+  const fp = new T3.BoxGeometry(L - 0.2, 0.05, fw - 0.1); fp.translate(0, fy + 0.15, 0); P.add('floor', fp);
+  tog.onclick = () => { skin.visible = !skin.visible; tog.classList.toggle('on', !skin.visible); };
+  P.sel('frame'); pane._dbg.sel = P.sel;
+};
+
+/* ---------- wing box in 3D ---------- */
+VIZ.box3d = pane => {
+  const I = BOXI, box = $('#boxbtn'), info = $('#boxinfo'), tog = $('#boxskin');
+  const S = mk3d(pane, {th: -0.7, ph: 0.5, dist: 15.5});
+  if (!S) { pane.innerHTML = '<svg id="boxsvg" viewBox="0 0 700 470"></svg>'; box.style.display = tog.parentElement.style.display = 'none'; return VIZ.boxsvg($('#boxsvg')); }
+  const T3 = S.T3, P = parts3d(S, I, box, info, 'spar'), c = 5, L = 7.5, u1 = 0.22, u2 = 0.63;
+  const top = u => 0.62 * Math.sin(Math.PI * Math.pow(u, 0.62)), bot = u => -0.27 * Math.sin(Math.PI * Math.pow(u, 0.7)), X = u => (u - 0.45) * c;
+  const sect = (a, b, ft, fb, n = 24) => { const sh = new T3.Shape(); for (let i = 0; i <= n; i++) { const u = a + (b - a) * i / n; i ? sh.lineTo(X(u), ft(u)) : sh.moveTo(X(u), ft(u)); } for (let i = n; i >= 0; i--) { const u = a + (b - a) * i / n; sh.lineTo(X(u), fb(u)); } return sh; };
+  const ext = (sh, d, z) => { const g = new T3.ExtrudeGeometry(sh, {depth: d, bevelEnabled: false, curveSegments: 20}); g.translate(0, 0, z); return g; };
+  P.add('le', ext(sect(0.001, u1 - 0.012, top, bot), L, -L / 2), null, P.mat('le', {transparent: true, opacity: .85}));
+  P.add('te', ext(sect(u2 + 0.012, 0.999, top, bot), L, -L / 2), null, P.mat('te', {transparent: true, opacity: .85}));
+  const sm = P.mat('skin', {transparent: true, opacity: .45, depthWrite: false}); sm.userData.op = [0.42, 0.85];
+  const up = P.add('skin', ext(sect(u1, u2, top, u => top(u) - 0.05), L, -L / 2)); P.add('skin', ext(sect(u1, u2, u => bot(u) + 0.05, bot), L, -L / 2));
+  const fm = P.mat('fuel', {transparent: true, opacity: .0, depthWrite: false}); fm.userData.op = [0.0, 0.45];
+  P.add('fuel', ext(sect(u1 + 0.02, u2 - 0.02, u => top(u) - 0.3, u => bot(u) + 0.08), L - 0.3, -L / 2 + 0.15));
+  for (let i = 0; i < 7; i++) { const sh = sect(u1 + 0.012, u2 - 0.012, u => top(u) - 0.06, u => bot(u) + 0.06);
+    [0.33, 0.43, 0.53].forEach(u => { const h = new T3.Path(); h.absellipse(X(u), (top(u) + bot(u)) / 2, 0.16, (top(u) - bot(u)) / 2 - 0.2, 0, Math.PI * 2, true); sh.holes.push(h); });
+    P.add('rib', ext(sh, 0.06, -L / 2 + 0.1 + i * (L - 0.26) / 6)); }
+  [u1, u2].forEach(u => { const h = top(u) - bot(u), w = new T3.BoxGeometry(0.07, h - 0.08, L); w.translate(X(u), (top(u) + bot(u)) / 2, 0); P.add('spar', w);
+    [top(u) - 0.07, bot(u) + 0.07].forEach(y => { const f = new T3.BoxGeometry(0.42, 0.07, L); f.translate(X(u), y, 0); P.add('spar', f); }); });
+  for (let k = 1; k <= 5; k++) { const u = u1 + (u2 - u1) * k / 6; [[top(u) - 0.05, -1], [bot(u) + 0.05, 1]].forEach(([y, sg]) => { const a = new T3.BoxGeometry(0.05, 0.16, L - 0.05); a.translate(X(u), y + sg * 0.08, 0); P.add('str', a); const b = new T3.BoxGeometry(0.18, 0.04, L - 0.05); b.translate(X(u), y + sg * 0.16, 0); P.add('str', b); }); }
+  P.root.rotation.y = 0.0;
+  tog.onclick = () => { up.visible = !up.visible; tog.classList.toggle('on', !up.visible); };
+  P.sel('spar'); pane._dbg.sel = P.sel;
+};
+
+/* ---------- helicopter controls in 3D ---------- */
+VIZ.hel3d = pane => {
+  const Cc = $('#hlC'), Y = $('#hlY'), Xs = $('#hlX'), Pd = $('#hlP');
+  const S = mk3d(pane, {th: 0.9, ph: 0.3, dist: 23, target: [-1.6, 0.9, 0], auto: false});
+  if (!S) { pane.innerHTML = '<svg id="helsvg" viewBox="0 0 720 440"></svg>'; Xs.style.display = $('#hlXl').style.display = 'none'; return VIZ.helsvg($('#helsvg')); }
+  const T3 = S.T3, M = (c, o) => new T3.MeshStandardMaterial(Object.assign({color: c, roughness: .6, metalness: .1, side: T3.DoubleSide}, o || {}));
+  const mBody = M('#d3dce4'), mDark = M('#2b3640'), mGlass = M('#7fc3e6', {transparent: true, opacity: .55}), mBlade = M('#4b5863'), mMark = M(C.pro), mFix = M(C.veh), mRot = M(C.pro), mRod = M('#14202a'), mTail = M(C.ind);
+  const yawG = new T3.Group(), hel = new T3.Group(); S.scene.add(yawG); yawG.add(hel);
+  const add = (g, m, p) => { const me = new T3.Mesh(g, m); (p || hel).add(me); return me; };
+  const body = new T3.SphereGeometry(1, 40, 24); body.scale(2.3, 1.25, 1.15); add(body, mBody);
+  const gl = new T3.SphereGeometry(1, 32, 20, -Math.PI / 2, Math.PI); gl.rotateY(Math.PI / 2); gl.scale(1.9, 1.05, 1.02); gl.translate(0.75, 0.22, 0); add(gl, mGlass);
+  const boom = new T3.CylinderGeometry(0.36, 0.14, 5.4, 20); boom.rotateZ(-Math.PI / 2); boom.translate(-4.2, 0.5, 0); add(boom, mBody);
+  const fin = new T3.BoxGeometry(0.95, 1.9, 0.1); fin.rotateZ(0.4); fin.translate(-6.75, 1.05, 0); add(fin, mBody);
+  const stab = new T3.BoxGeometry(0.6, 0.06, 1.9); stab.translate(-5.6, 0.5, 0); add(stab, mBody);
+  [1, -1].forEach(s => { const sk = new T3.CylinderGeometry(0.07, 0.07, 4.2, 10); sk.rotateZ(Math.PI / 2); sk.translate(0.1, -1.8, s * 1.05); add(sk, mDark);
+    [-0.9, 1.1].forEach(x => { const st = new T3.CylinderGeometry(0.05, 0.05, 0.95, 8); st.rotateX(s * -0.35); st.translate(x, -1.4, s * 0.88); add(st, mDark); }); });
+  const hubY = 2.55, RS = 0.62, mast = new T3.CylinderGeometry(0.09, 0.09, hubY - 1.1, 12); mast.translate(0, (hubY + 1.1) / 2, 0); add(mast, mDark);
+  /* swashplate */
+  const sw = new T3.Group(); hel.add(sw);
+  const ring = (r, m, y) => { const g = new T3.TorusGeometry(r, 0.07, 10, 40); g.rotateX(Math.PI / 2); g.translate(0, y, 0); return add(g, m, sw); };
+  ring(RS, mFix, -0.09); const swR = new T3.Group(); sw.add(swR); { const g = new T3.TorusGeometry(RS, 0.07, 10, 40); g.rotateX(Math.PI / 2); g.translate(0, 0.09, 0); add(g, mRot, swR); }
+  const dsk = new T3.CylinderGeometry(RS, RS, 0.05, 32); add(dsk, M('#9fb0bd', {transparent: true, opacity: .5}), sw);
+  const rod = () => { const g = new T3.CylinderGeometry(0.035, 0.035, 1, 8); return add(g, mRod, hel); }, UP = new T3.Vector3(0, 1, 0);
+  const setRod = (me, a, b) => { const d = b.clone().sub(a), l = d.length(); me.position.copy(a).addScaledVector(d, 0.5); me.scale.set(1, l, 1); me.quaternion.setFromUnitVectors(UP, d.normalize()); };
+  const ctl = [0, 1, 2].map(i => ({me: rod(), a: i * 2 * Math.PI / 3 + 0.5})), links = [];
+  /* main rotor */
+  const hub = new T3.Group(); hub.position.y = hubY; hel.add(hub); add(new T3.CylinderGeometry(0.22, 0.22, 0.3, 20), mDark, hub);
+  const N = 3, blades = [];
+  for (let i = 0; i < N; i++) { const az = new T3.Group(), flap = new T3.Group(), fe = new T3.Group(); hub.add(az); az.add(flap); flap.add(fe);
+    const b = new T3.BoxGeometry(4.9, 0.06, 0.4); b.translate(0.55 + 2.45, 0, 0); add(b, i ? mBlade : mMark, fe);
+    const gr = new T3.BoxGeometry(0.6, 0.1, 0.14); gr.translate(0.3, 0, 0); add(gr, mDark, fe);
+    const hb = new T3.BoxGeometry(0.08, 0.06, RS); hb.translate(0.3, 0, -RS / 2); add(hb, mRot, fe);
+    const horn = new T3.Object3D(); horn.position.set(0.3, 0, -RS); fe.add(horn); const sp = new T3.Object3D(); swR.add(sp);
+    blades.push({az, flap, fe, horn, sp, off: i * 2 * Math.PI / N}); links.push(rod()); links[i].material = mRot; }
+  const disc = add(new T3.CircleGeometry(5.5, 64), M(C.veh, {transparent: true, opacity: .09, depthWrite: false}), hel); disc.position.y = hubY;
+  /* tail rotor */
+  const tr = new T3.Group(); tr.position.set(-6.95, 1.35, 0.2); hel.add(tr); const trs = new T3.Group(); tr.add(trs); const tp = [];
+  [0, 1].forEach(i => { const g = new T3.Group(); g.rotation.z = i * Math.PI; trs.add(g); const f = new T3.Group(); g.add(f); const b = new T3.BoxGeometry(0.2, 1.0, 0.03); b.translate(0, 0.6, 0); add(b, mTail, f); tp.push(f); });
+  add(new T3.CircleGeometry(1.12, 40), M(C.ind, {transparent: true, opacity: .12, depthWrite: false}), tr);
+  /* arrows */
+  const arrow3 = (col, par) => { const g = new T3.Group(), m = M(col), s = new T3.CylinderGeometry(0.07, 0.07, 1, 10); s.translate(0, 0.5, 0); const sh = add(s, m, g), h = add(new T3.ConeGeometry(0.2, 0.5, 14), m, g); (par || hel).add(g);
+    return (o, d, l) => { g.visible = l > 0.05; g.position.copy(o); g.quaternion.setFromUnitVectors(UP, d.clone().normalize()); sh.scale.y = Math.max(0.01, l - 0.5); h.position.y = Math.max(0.25, l - 0.25); }; };
+  const aT = arrow3(C.pro), aW = arrow3(C.hot, yawG), aQ = arrow3(C.ind);
+  let psi = 0, yaw = 0, bob = 0, st = {};
+  function read() { const c = +Cc.value, y = +Y.value, x = +Xs.value, p = +Pd.value; st = {c, y, x, p, f: -y * Math.PI / 180, l: x * Math.PI / 180};
+    const tilt = Math.hypot(st.f, st.l), tv = c * Math.cos(tilt), th = c * Math.sin(st.f), tl = c * Math.sin(st.l), dq = c - p; st.tv = tv; st.dq = dq;
+    $('#hlCo').textContent = c + ' %'; $('#hlYo').textContent = y ? Math.abs(y) + '° ' + (y < 0 ? 'adelante' : 'atrás') : 'centrado'; $('#hlXo').textContent = x ? Math.abs(x) + '° ' + (x < 0 ? 'izquierda' : 'derecha') : 'centrado'; $('#hlPo').textContent = p + ' %';
+    const vert = tv > 101 ? ['Sube', C.ok] : tv < 99 ? ['Baja', C.hot] : ['Mantiene altura', C.muted];
+    const side = tl > 0 ? 'hacia la derecha' : 'hacia la izquierda', hor = Math.abs(th) < 1 ? (Math.abs(tl) < 1 ? 'no se desplaza' : 'se desplaza ' + side) : (th > 0 ? 'acelera hacia delante' : 'acelera hacia atrás'), lat = Math.abs(th) < 1 || Math.abs(tl) < 1 ? '' : ' y ' + side;
+    const yw = Math.abs(dq) < 2 ? 'rumbo estable' : dq > 0 ? 'el morro gira a la derecha: falta pedal' : 'el morro gira a la izquierda: sobra pedal';
+    $('#hlout').innerHTML = `<span class="big" style="color:${vert[1]}">${vert[0]}</span><br><b>Colectivo</b>: el plato sube o baja y todas las palas cambian de paso. T = ${c} % del peso.<br><b>Cíclico</b>: el plato se inclina y el disco del rotor con él: ${hor}${lat}.<br><b>Pedales</b>: par ${c} %, antipar ${p} % → ${yw}.`; }
+  $('#hl0').onclick = () => { Cc.value = 100; Y.value = 0; Xs.value = 0; Pd.value = 100; yaw = 0; read(); };
+  [Cc, Y, Xs, Pd].forEach(i => i.oninput = read); read();
+  const v = new T3.Vector3(), v2 = new T3.Vector3();
+  S.tick = dt => { const th0 = 0.11 + (st.c - 100) / 40 * 0.1, sx = -st.f, sz = -st.l;
+    psi += dt * 2.4; hub.rotation.y = psi; swR.rotation.y = psi;
+    sw.position.y = 1.72 + (th0 - 0.11) * RS * 1.6; sw.rotation.z = Math.atan(sx); sw.rotation.x = -Math.atan(sz);
+    blades.forEach((b, i) => { const a = psi + b.off, a2 = a + Math.PI / 2; b.az.rotation.y = b.off;
+      b.flap.rotation.z = 0.03 + st.c / 100 * 0.035 + sx * Math.cos(a) - sz * Math.sin(a);
+      b.fe.rotation.x = th0 + (sx * Math.cos(a2) - sz * Math.sin(a2)) * 1.0; b.sp.position.set(RS * Math.cos(Math.PI / 2 + b.off), 0.09, -RS * Math.sin(Math.PI / 2 + b.off)); });
+    hel.rotation.z += (-st.f * 0.55 - hel.rotation.z) * 0.08; hel.rotation.x += (-st.l * 0.55 - hel.rotation.x) * 0.08;
+    yaw -= Math.max(-40, Math.min(40, st.dq)) * 0.012 * dt; yawG.rotation.y = yaw; bob += (Math.max(-1, Math.min(1, (st.tv - 100) / 30)) * 0.9 - bob) * 0.05; yawG.position.y = bob;
+    const n = new T3.Vector3(-sx, 1, -sz).normalize(); disc.quaternion.setFromUnitVectors(new T3.Vector3(0, 0, 1), n);
+    trs.rotation.z += dt * 9; const tpitch = (st.p - 100) / 40 * 0.45 + 0.25; tp.forEach(f => f.rotation.y = tpitch);
+    hel.updateMatrixWorld(true);
+    blades.forEach((b, i) => { b.horn.getWorldPosition(v); hel.worldToLocal(v); b.sp.getWorldPosition(v2); hel.worldToLocal(v2); setRod(links[i], v2.clone(), v.clone()); });
+    ctl.forEach(r => { v.set(RS * Math.cos(r.a), -0.09, RS * Math.sin(r.a)); sw.localToWorld(v); hel.worldToLocal(v); setRod(r.me, new T3.Vector3(0.45 * Math.cos(r.a), 1.1, 0.45 * Math.sin(r.a)), v.clone()); });
+    aT(new T3.Vector3(0, hubY + 0.2, 0), n, st.c / 100 * 3.2); aW(new T3.Vector3(0.6, -1.3 + bob * 0, 0).setY(-1.3), new T3.Vector3(0, -1, 0), 3.2); aQ(new T3.Vector3(-6.95, 1.35, 0.35), new T3.Vector3(0, 0, 1), st.p / 100 * 1.8); };
+  pane._dbg.set = (c, y, x, p) => { Cc.value = c; Y.value = y; Xs.value = x; Pd.value = p; read(); };
+};
+
+VIZ.part3d = pane => {
+  const G = {a: 'Alojar', s: 'Superficie sustentadora', e: 'Superficie estabilizadora', c: 'Superficie de control', p: 'Propulsión', t: 'Apoyo en el suelo'};
+  const I = {
+    fus: {n: 'Fuselaje', c: '#5a6976', g: G.a, d: 'Aloja la carga de pago y la cabina, y es la estructura central a la que se unen ala, cola y tren.'},
+    ala: {n: 'Ala', c: '#1c5d85', g: G.s, d: 'Genera la mayor parte de la sustentación. Suele alojar el combustible, y a menudo el tren y los motores.'},
+    slat: {n: 'Slats', c: '#2f9bd6', g: G.s + ' · hipersustentador', d: 'En el borde de ataque. Al extenderse abren una ranura que retrasa la entrada en pérdida.', m: 'Se deslizan hacia delante y hacia abajo.'},
+    flap: {n: 'Flaps', c: '#17794a', g: G.s + ' · hipersustentador', d: 'En el borde de salida, junto al fuselaje. Aumentan la sustentación en despegue y aterrizaje.', m: 'Bajan los dos a la vez y se desplazan hacia atrás.'},
+    spo: {n: 'Spoilers', c: '#b3261e', g: G.c, d: 'Placas sobre el extradós que destruyen sustentación y frenan.', m: 'Se levantan sobre el ala.'},
+    ail: {n: 'Alerones', c: '#d9661f', g: G.c, d: 'En los extremos del ala. Se mueven en sentidos opuestos y controlan el balance.', m: 'Uno sube y el otro baja: el avión se inclina hacia el lado del que sube.'},
+    wl: {n: 'Winglet', c: '#6b4fb3', g: G.s, d: 'Aleta en la punta del ala que reduce la resistencia inducida.'},
+    eh: {n: 'Estabilizador horizontal', c: '#1f8a4c', g: G.e, d: 'Da estabilidad en cabeceo y equilibra el avión.'},
+    ele: {n: 'Timón de profundidad', c: '#d9661f', g: G.c, d: 'Parte móvil del estabilizador horizontal. Controla el cabeceo.', m: 'Al subir empuja la cola hacia abajo y el morro se levanta.'},
+    ev: {n: 'Estabilizador vertical', c: '#1f8a4c', g: G.e, d: 'También llamado deriva. Da estabilidad en guiñada.'},
+    rud: {n: 'Timón de dirección', c: '#d9661f', g: G.c, d: 'Parte móvil de la deriva. Controla la guiñada.', m: 'Gira a un lado y el morro se va hacia ese mismo lado.'},
+    mot: {n: 'Grupo motopropulsor', c: '#b0408f', g: G.p, d: 'Da el empuje y la potencia para los sistemas de a bordo.', m: 'El fan gira y acelera el aire hacia atrás.'},
+    tren: {n: 'Tren de aterrizaje', c: '#14202a', g: G.t, d: 'Soporta el avión en tierra, absorbe el impacto del aterrizaje y permite rodar y frenar.', m: 'Se recoge en vuelo para reducir la resistencia.'},
+  };
+  const info = $('#partinfo'), box = $('#partbtn'), allb = $('#partall');
+  const fallback = () => { pane.innerHTML = '<svg id="partsvg" viewBox="0 0 620 520"></svg>'; box.style.display = allb.parentElement.style.display = 'none'; VIZ.partsvg($('#partsvg')); };
+  let renderer;
+  try { if (!window.THREE) throw 0; renderer = new THREE.WebGLRenderer({antialias: true, alpha: true}); } catch (e) { return fallback(); }
+  const T3 = THREE, scene = new T3.Scene(), cam = new T3.PerspectiveCamera(32, 1, 0.1, 400);
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); pane.appendChild(renderer.domElement);
+  renderer.domElement.style.cssText = 'display:block;width:100%;height:100%'; pane.style.background = 'linear-gradient(#e3edf5,#f6f9fb)';
+  scene.add(new T3.HemisphereLight(0xffffff, 0x8b9aa6, 0.7));
+  const sun = new T3.DirectionalLight(0xffffff, 0.75); sun.position.set(6, 14, 9); scene.add(sun);
+  const BASE = new T3.Color('#ccd6de'), mats = {}, groups = {};
+  const mat = k => mats[k] || (mats[k] = new T3.MeshStandardMaterial({color: BASE.clone(), roughness: .62, metalness: .08, side: T3.DoubleSide}));
+  const dark = new T3.MeshStandardMaterial({color: 0x2b3640, roughness: .7});
+  const plane = new T3.Group(); scene.add(plane);
+  const add = (k, geo, parent = plane, m) => { const me = new T3.Mesh(geo, m || mat(k)); me.userData.k = k; parent.add(me); (groups[k] = groups[k] || []).push(me); return me; };
+  const slab = (pts, t) => { const sh = new T3.Shape(); pts.forEach(([x, z], i) => i ? sh.lineTo(x, z) : sh.moveTo(x, z)); const g = new T3.ExtrudeGeometry(sh, {depth: t, bevelEnabled: false}); g.rotateX(Math.PI / 2); g.translate(0, t / 2, 0); return g; };
+  /* lifting surface helper: LE and TE as linear functions of span z */
+  const surf = (z0, z1, le0, le1, c0, c1) => { const u = z => (z - z0) / (z1 - z0), LE = z => le0 + (le1 - le0) * u(z), CH = z => c0 + (c1 - c0) * u(z); return (z, k) => LE(z) - k * CH(z); };
+  const panel = (f, za, zb, k0, k1, t) => slab([[f(za, k0), za], [f(zb, k0), zb], [f(zb, k1), zb], [f(za, k1), za]], t);
+  const hinged = (k, parent, f, za, zb, kh, ke, t, list) => {
+    const P0 = [f(za, kh), za], P1 = [f(zb, kh), zb], dx = P1[0] - P0[0], dz = P1[1] - P0[1], L = Math.hypot(dx, dz), d = [dx / L, dz / L], xl = [d[1], -d[0]];
+    const loc = (x, z) => [(x - P0[0]) * xl[0] + (z - P0[1]) * xl[1], (x - P0[0]) * d[0] + (z - P0[1]) * d[1]];
+    const g = new T3.Group(); g.position.set(P0[0], 0, P0[1]); g.rotation.y = Math.atan2(d[0], d[1]); parent.add(g);
+    const piv = new T3.Group(); g.add(piv);
+    add(k, slab([loc(...P0), loc(...P1), loc(f(zb, ke), zb), loc(f(za, ke), za)], t), piv); list.push(piv); return piv;
+  };
+  const mov = {slat: [], flap: [], spo: [], ailR: [], ailL: [], ele: [], rud: [], gearM: [], gearN: [], fan: []};
+  /* fuselage */
+  const body = new T3.CylinderGeometry(1, 1, 11, 40); body.rotateZ(-Math.PI / 2); body.translate(-0.5, 0, 0); add('fus', body);
+  const nose = new T3.SphereGeometry(1, 40, 24); nose.scale(2.7, 1, 1); nose.translate(5, 0, 0); add('fus', nose);
+  const tail = new T3.CylinderGeometry(1, 0.18, 5.6, 40, 8); tail.rotateZ(-Math.PI / 2); tail.translate(-8.8, 0, 0);
+  { const p = tail.attributes.position; for (let i = 0; i < p.count; i++) { const u = (-6 - p.getX(i)) / 5.6; p.setY(i, p.getY(i) + 0.62 * u * u + 0.2 * u); } tail.computeVertexNormals(); } add('fus', tail);
+  const wsh = new T3.SphereGeometry(1.012, 32, 16, 0, Math.PI * 2, 0.95, 0.42); wsh.rotateZ(-Math.PI / 2); wsh.scale(2.7, 1, 1); wsh.translate(5, 0.02, 0); add('fus', wsh, plane, dark);
+  /* wing */
+  const fw = surf(0.9, 9, 2.2, -1.6, 4.2, 1.4);
+  const makeWing = (ailList) => { const w = new T3.Group();
+    add('ala', panel(fw, 0.2, 9, 0.12, 0.72, 0.34), w);
+    [[0.2, 1.5, 0, 0.12], [8.6, 9, 0, 0.12], [0.2, 1.2, 0.72, 1], [5.2, 5.6, 0.72, 1], [8.6, 9, 0.72, 1]].forEach(([a, b, k0, k1]) => add('ala', panel(fw, a, b, k0, k1, 0.3), w));
+    hinged('slat', w, fw, 1.5, 8.6, 0.12, 0, 0.3, mov.slat);
+    hinged('flap', w, fw, 1.2, 5.2, 0.72, 1, 0.26, mov.flap);
+    hinged('ail', w, fw, 5.6, 8.6, 0.72, 1, 0.22, ailList);
+    const sp = hinged('spo', w, fw, 1.7, 5.0, 0.56, 0.715, 0.05, mov.spo); sp.parent.position.y = 0.19;
+    const wl = new T3.Group(); wl.position.set(0, 0, 9); wl.rotation.x = -1.25; w.add(wl); add('wl', slab([[-1.6, 0], [-2.55, 1.25], [-3.15, 1.25], [-3.0, 0]], 0.12), wl);
+    return w; };
+  const wR = new T3.Group(), wL = new T3.Group(); wR.add(makeWing(mov.ailR)); wL.add(makeWing(mov.ailL)); wL.scale.z = -1;
+  [wR, wL].forEach(w => { w.children[0].rotation.x = -0.075; w.position.y = -0.42; plane.add(w); });
+  /* horizontal tail */
+  const fh = surf(0.3, 3.9, -8.3, -9.9, 2.3, 1.05);
+  [1, -1].forEach(sg => { const h = new T3.Group(), o = new T3.Group(); o.add(h); o.scale.z = sg; o.position.y = 0.55; h.rotation.x = -0.06; plane.add(o);
+    add('eh', panel(fh, 0, 3.9, 0, 0.64, 0.2), h); hinged('ele', h, fh, 0.35, 3.8, 0.64, 1, 0.16, mov.ele); add('eh', panel(fh, 0, 0.35, 0.64, 1, 0.18), h); add('eh', panel(fh, 3.8, 3.9, 0.64, 1, 0.18), h); });
+  /* vertical tail */
+  const fv = surf(0, 4.3, -7.3, -10.1, 3.4, 1.35), vt = new T3.Group(); vt.rotation.x = -Math.PI / 2; vt.position.y = 0.75; plane.add(vt);
+  add('ev', panel(fv, 0, 4.3, 0, 0.66, 0.22), vt); hinged('rud', vt, fv, 0.35, 4.2, 0.66, 1, 0.18, mov.rud); add('ev', panel(fv, 4.2, 4.3, 0.66, 1, 0.2), vt); add('ev', panel(fv, 0, 0.35, 0.66, 1, 0.2), vt);
+  /* engines */
+  [1, -1].forEach(sg => { const e = new T3.Group(); e.position.set(1.75, -1.42, sg * 3.6); plane.add(e);
+    const n = new T3.CylinderGeometry(0.72, 0.6, 2.7, 32, 1, true); n.rotateZ(-Math.PI / 2); add('mot', n, e);
+    const lip = new T3.TorusGeometry(0.7, 0.05, 10, 32); lip.rotateY(Math.PI / 2); lip.translate(1.35, 0, 0); add('mot', lip, e);
+    const core = new T3.CylinderGeometry(0.34, 0.2, 1.1, 24); core.rotateZ(-Math.PI / 2); core.translate(-1.6, 0, 0); add('mot', core, e);
+    const py = new T3.BoxGeometry(2.0, 0.75, 0.16); py.translate(-0.55, 0.9, 0); add('mot', py, e);
+    const fan = new T3.Group(); fan.position.x = 1.05; e.add(fan); mov.fan.push(fan);
+    for (let i = 0; i < 14; i++) { const b = new T3.BoxGeometry(0.03, 0.62, 0.13); b.translate(0, 0.33, 0); b.rotateY(0.5); const me = new T3.Mesh(b, dark); me.rotation.x = i * Math.PI / 7; me.userData.k = 'mot'; fan.add(me); }
+    const sp = new T3.ConeGeometry(0.17, 0.4, 20); sp.rotateZ(-Math.PI / 2); sp.translate(0.15, 0, 0); const sm = add('mot', sp, fan); });
+  /* landing gear */
+  const wheel = (r, w) => { const g = new T3.CylinderGeometry(r, r, w, 24); g.rotateX(Math.PI / 2); return g; };
+  const gear = (x, z, len, r, list) => { const g = new T3.Group(); g.position.set(x, -0.75, z); plane.add(g);
+    const st = new T3.CylinderGeometry(0.1, 0.1, len, 12); st.translate(0, -len / 2, 0); add('tren', st, g);
+    [-1, 1].forEach(s => { const w = wheel(r, 0.26); w.translate(0, -len, s * 0.24); add('tren', w, g, dark).userData.tyre = 1; }); list.push(g); return g; };
+  gear(-1.1, 1.75, 1.45, 0.48, mov.gearM); gear(-1.1, -1.75, 1.45, 0.48, mov.gearM); gear(5.3, 0, 1.55, 0.36, mov.gearN);
+  plane.position.x = 1.6;
+  /* interaction */
+  let on = 'ala', all = true, th = -0.75, ph = 0.42, dist = 29, auto = !matchMedia('(prefers-reduced-motion: reduce)').matches, t0 = performance.now();
+  box.innerHTML = Object.entries(I).map(([k, p]) => `<button data-k="${k}" style="font-size:14.5px;padding:7px 9px">${p.n}</button>`).join('');
+  const paint = () => { Object.entries(mats).forEach(([k, m]) => { const c = new T3.Color(I[k].c); m.color.copy(k === on ? c : BASE.clone().lerp(c, I[k].m ? 0.3 : 0.12)); m.emissive.copy(k === on ? c.multiplyScalar(0.18) : new T3.Color(0)); }); };
+  const sel = k => { on = k; const p = I[k]; $$('button', box).forEach(b => b.classList.toggle('on', b.dataset.k === k)); paint(); t0 = performance.now();
+    info.innerHTML = `<h3 style="color:${p.c}">${p.n}</h3><div class="hint">${p.g}</div><div>${p.d}</div>${p.m ? `<div><b>Cómo se mueve:</b> ${p.m}</div>` : '<div class="hint">Es una parte fija.</div>'}`; };
+  box.onclick = e => { const b = e.target.closest('button'); if (b) { all = false; allb.classList.remove('on'); sel(b.dataset.k); } };
+  allb.onclick = () => { all = !all; allb.classList.toggle('on', all); t0 = performance.now(); };
+  allb.classList.add('on');
+  const el = renderer.domElement, ray = new T3.Raycaster(); let drag = null, moved = 0;
+  el.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; moved = 0; auto = false; el.setPointerCapture(e.pointerId); pane.style.cursor = 'grabbing'; e.stopPropagation(); });
+  el.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; moved += Math.abs(dx) + Math.abs(dy); th -= dx * 0.008; ph = Math.max(-1.2, Math.min(1.45, ph + dy * 0.006)); drag = [e.clientX, e.clientY]; e.stopPropagation(); });
+  el.addEventListener('pointerup', e => { pane.style.cursor = 'grab'; if (drag && moved < 6) { const r = el.getBoundingClientRect(); ray.setFromCamera({x: (e.clientX - r.left) / r.width * 2 - 1, y: -((e.clientY - r.top) / r.height) * 2 + 1}, cam); const h = ray.intersectObject(plane, true)[0]; if (h && h.object.userData.k) { all = false; allb.classList.remove('on'); sel(h.object.userData.k); } } drag = null; });
+  ['touchstart', 'touchmove', 'touchend'].forEach(n => el.addEventListener(n, e => e.stopPropagation(), {passive: true}));
+  el.addEventListener('wheel', e => { e.preventDefault(); e.stopPropagation(); dist = Math.max(14, Math.min(60, dist * (e.deltaY > 0 ? 1.08 : 0.93))); }, {passive: false});
+  const slide = pane.closest('.slide'); let W = 0, H = 0, gp = 1, last = performance.now();
+  function frame(now) { requestAnimationFrame(frame); if (!slide.classList.contains('on')) { last = now; return; }
+    const w = pane.clientWidth, h = pane.clientHeight; if (!w || !h) return; if (w !== W || h !== H) { W = w; H = h; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = (now - t0) / 1000, s = Math.sin(t * 1.6), up = 0.5 - 0.5 * Math.cos(t * 1.1), act = k => all || on === k;
+    if (auto) th += dt * 0.12;
+    const a = act('ail') ? s * 0.38 : 0; mov.ailR.forEach(p => p.rotation.z = a); mov.ailL.forEach(p => p.rotation.z = -a);
+    const el2 = act('ele') ? s * 0.38 : 0; mov.ele.forEach(p => p.rotation.z = el2);
+    const ru = act('rud') ? s * 0.45 : 0; mov.rud.forEach(p => p.rotation.z = ru);
+    const fl = act('flap') ? up : 0; mov.flap.forEach(p => { p.rotation.z = fl * 0.62; p.position.set(-fl * 0.45, -fl * 0.1, 0); });
+    const sl = act('slat') ? up : 0; mov.slat.forEach(p => { p.rotation.z = -sl * 0.3; p.position.set(sl * 0.3, -sl * 0.16, 0); });
+    const sp = act('spo') ? up : 0; mov.spo.forEach(p => p.rotation.z = -sp * 0.8);
+    const target = act('tren') ? 0.5 + 0.5 * Math.cos(t * 0.8) : 1; gp += (target - gp) * Math.min(1, dt * 6);
+    mov.gearM.forEach((g, i) => g.rotation.x = (i ? -1 : 1) * (1 - gp) * 1.5); mov.gearN.forEach(g => g.rotation.z = (1 - gp) * 1.5);
+    mov.fan.forEach(f => f.rotation.x += dt * (on === 'mot' || all ? 9 : 2));
+    const k = all ? 0 : 1; plane.rotation.x += ((on === 'ail' ? -a * 0.5 * k : 0) - plane.rotation.x) * 0.06; plane.rotation.z += ((on === 'ele' ? -el2 * 0.3 * k : 0) - plane.rotation.z) * 0.06; plane.rotation.y += ((on === 'rud' ? ru * 0.35 * k : 0) - plane.rotation.y) * 0.06;
+    cam.position.set(dist * Math.cos(ph) * Math.sin(th), dist * Math.sin(ph), dist * Math.cos(ph) * Math.cos(th)); cam.lookAt(0, 0, 0); renderer.render(scene, cam); }
+  sel('ala'); requestAnimationFrame(frame);
+  pane._dbg = {sel, I, setView: (a, b) => { th = a; ph = b; auto = false; }, setAll: v => { all = v; allb.classList.toggle('on', v); }};
+};
+
+VIZ.partsvg = svg => {
+  const G = {a: 'Alojar', s: 'Superficie sustentadora', e: 'Superficie estabilizadora', c: 'Superficie de control', p: 'Propulsión', t: 'Apoyo en el suelo'};
+  const I = {
+    fus: {n: 'Fuselaje', c: '#5a6976', g: G.a, d: 'Aloja la carga de pago y la cabina, y es la estructura central a la que se unen ala, cola y tren.'},
+    ala: {n: 'Ala', c: '#1c5d85', g: G.s, d: 'Genera la mayor parte de la sustentación. Suele alojar el combustible, y a menudo el tren y los motores.'},
+    slat: {n: 'Slats', c: '#2f9bd6', g: G.s + ' · hipersustentador', d: 'En el borde de ataque. Al extenderse abren una ranura que retrasa la entrada en pérdida.'},
+    flap: {n: 'Flaps', c: '#17794a', g: G.s + ' · hipersustentador', d: 'En el borde de salida, junto al fuselaje. Aumentan la sustentación en despegue y aterrizaje.'},
+    spo: {n: 'Spoilers', c: '#b3261e', g: G.c, d: 'Placas sobre el extradós que destruyen sustentación y frenan.'},
+    ail: {n: 'Alerones', c: '#d9661f', g: G.c, d: 'En los extremos del ala. Se mueven en sentidos opuestos y controlan el balance.'},
+    wl: {n: 'Winglet', c: '#6b4fb3', g: G.s, d: 'Aleta en la punta del ala que reduce la resistencia inducida.'},
+    eh: {n: 'Estabilizador horizontal', c: '#1f8a4c', g: G.e, d: 'Da estabilidad en cabeceo y equilibra el avión.'},
+    ele: {n: 'Timón de profundidad', c: '#d9661f', g: G.c, d: 'Parte móvil del estabilizador horizontal. Controla el cabeceo.'},
+    ev: {n: 'Estabilizador vertical (deriva)', c: '#1f8a4c', g: G.e, d: 'Da estabilidad en guiñada.'},
+    rud: {n: 'Timón de dirección', c: '#d9661f', g: G.c, d: 'Parte móvil de la deriva. Controla la guiñada.'},
+    mot: {n: 'Grupo motopropulsor', c: '#b0408f', g: G.p, d: 'Da el empuje y la potencia para los sistemas de a bordo.'},
+    tren: {n: 'Tren de aterrizaje', c: '#14202a', g: G.t, d: 'Soporta el avión en tierra, absorbe el impacto del aterrizaje y permite rodar y frenar.'},
+  };
+  const cx = 250, m = pts => [1, -1].map(sg => `<polygon points="${pts.map(([x, y]) => `${cx + sg * x},${y}`).join(' ')}"/>`).join('');
+  const g = (k, inner, extra = '') => `<g class="pk" data-k="${k}" fill="${I[k].c}" stroke="#fff" stroke-width="1.5" ${extra}>${inner}</g>`;
+  let s = `<rect width="620" height="520" fill="#fbfcfd"/>` + T(20, 28, 'Vista en planta', {c: C.muted, s: 14}) + T(470, 330, 'Vista lateral de la cola', {c: C.muted, s: 14});
+  s += g('ala', m([[20, 180], [215, 268], [215, 290], [20, 262]]));
+  s += g('slat', m([[36, 181], [213, 261], [213, 271], [36, 193]]));
+  s += g('flap', m([[24, 248], [110, 262], [110, 280], [24, 268]]));
+  s += g('spo', m([[40, 234], [108, 250], [108, 258], [40, 244]]));
+  s += g('ail', m([[150, 272], [208, 280], [208, 292], [150, 286]]));
+  s += g('wl', m([[215, 262], [228, 276], [228, 294], [215, 290]]));
+  s += g('mot', [1, -1].map(sg => `<rect x="${cx + sg * 82 - 13}" y="176" width="26" height="60" rx="11"/>`).join(''));
+  s += g('eh', m([[14, 420], [90, 452], [90, 464], [14, 452]]));
+  s += g('ele', m([[16, 448], [88, 460], [88, 470], [16, 462]]));
+  s += g('fus', `<path d="M${cx} 30 Q${cx + 24} 50 ${cx + 22} 100 L${cx + 22} 400 Q${cx + 14} 470 ${cx} 492 Q${cx - 14} 470 ${cx - 22} 400 L${cx - 22} 100 Q${cx - 24} 50 ${cx} 30 Z"/>`);
+  s += g('ev', `<rect x="${cx - 3}" y="404" width="6" height="60"/>`);
+  s += g('rud', `<rect x="${cx - 3}" y="462" width="6" height="24"/>`);
+  s += g('tren', `<circle cx="${cx}" cy="78" r="6"/><circle cx="${cx - 34}" cy="250" r="7"/><circle cx="${cx + 34}" cy="250" r="7"/>`);
+  // side view of tail
+  const ox = 450, oy = 470;
+  s += `<path d="M${ox - 20} ${oy} L${ox + 120} ${oy - 12} L${ox + 150} ${oy - 22} L${ox + 120} ${oy - 34} L${ox - 20} ${oy - 44}" fill="#c9d5de" stroke="${C.ink}"/>`;
+  s += g('ev', `<polygon points="${ox + 40},${oy - 40} ${ox + 100},${oy - 120} ${ox + 124},${oy - 120} ${ox + 112},${oy - 34}"/>`);
+  s += g('rud', `<polygon points="${ox + 124},${oy - 120} ${ox + 146},${oy - 120} ${ox + 134},${oy - 30} ${ox + 112},${oy - 34}"/>`);
+  s += g('eh', `<polygon points="${ox + 70},${oy - 30} ${ox + 120},${oy - 30} ${ox + 120},${oy - 24} ${ox + 70},${oy - 24}"/>`);
+  s += g('ele', `<polygon points="${ox + 120},${oy - 30} ${ox + 148},${oy - 28} ${ox + 148},${oy - 23} ${ox + 120},${oy - 24}"/>`);
+  svg.innerHTML = s;
+  picker(svg, $('#partinfo'), I, 'ala');
+};
+
+/* ---------- 4. wing geometry ---------- */
+VIZ.wingsvg = svg => {
+  const b = $('#wb'), c = $('#wc'), l = $('#wl'), sw = $('#ws');
+  const P = [['Planeador', 18, 1.1, .5, 0], ['Avioneta', 11, 1.65, .7, 0], ['Avión de línea', 34, 5.7, .25, 27], ['Caza', 9.5, 5.2, .2, 42]];
+  $('#wingpre').innerHTML = P.map((p, i) => `<button data-i="${i}">${p[0]}</button>`).join('');
+  $('#wingpre').onclick = e => { const t = e.target.closest('button'); if (!t) return; const p = P[+t.dataset.i]; b.value = p[1]; c.value = p[2]; l.value = p[3]; sw.value = p[4]; draw(); };
+  function draw() {
+    const B = +b.value, cr = +c.value, lam = +l.value, fl = +sw.value, ct = cr * lam, S = B * (cr + ct) / 2, cm = S / B, AR = B * B / S;
+    const dx = Math.tan(fl * Math.PI / 180) * B / 2, hgt = dx + Math.max(cr, ct + dx) - 0;
+    const k = Math.min(620 / B, 330 / Math.max(cr, dx + ct)), cx = 350, top = 70;
+    const pt = (x, y) => `${cx + x * k},${top + y * k}`;
+    let s = `<rect width="700" height="470" fill="#fbfcfd"/>`;
+    s += `<polygon points="${pt(0, 0)} ${pt(B / 2, dx)} ${pt(B / 2, dx + ct)} ${pt(0, cr)} ${pt(-B / 2, dx + ct)} ${pt(-B / 2, dx)}" fill="#cfe2ef" stroke="${C.veh}" stroke-width="2.5"/>`;
+    s += `<rect x="${cx - Math.max(4, B * .03 * k)}" y="${top - 40}" width="${Math.max(8, B * .06 * k)}" height="${cr * k + 80}" rx="8" fill="#c9d5de" stroke="${C.ink}" opacity=".7"/>`;
+    s += `<line x1="${cx - B / 2 * k}" y1="46" x2="${cx + B / 2 * k}" y2="46" stroke="${C.ink}" marker-start="url(#ar-ink)" marker-end="url(#ar-ink)"/>` + T(cx, 38, `b = ${fmt(B, 1)} m`, {a: 'middle', f: 'mono'});
+    s += `<line x1="${cx + 14}" y1="${top}" x2="${cx + 14}" y2="${top + cr * k}" stroke="${C.pro}" stroke-width="2"/>` + T(cx + 20, top + cr * k / 2 + 5, 'raíz', {c: C.pro, s: 14});
+    s += T(cx + B / 2 * k - 4, top + (dx + ct) * k + 18, 'punta', {a: 'end', c: C.pro, s: 14});
+    s += T(40, 440, 'borde de ataque arriba, borde de salida abajo', {c: C.muted, s: 13});
+    svg.innerHTML = s;
+    $('#wbo').textContent = fmt(B, 1) + ' m'; $('#wco').textContent = fmt(cr, 1) + ' m'; $('#wlo').textContent = fmt(lam, 2); $('#wso').textContent = fl + '°';
+    const kind = AR > 14 ? 'muy esbelta: típica de planeadores' : AR > 7.5 ? 'esbelta: típica de aviones de transporte' : AR > 4.5 ? 'media: avionetas y aviones antiguos' : 'corta: típica de cazas';
+    $('#wingout').innerHTML = `Superficie S = <b>${fmt(S, 1)} m²</b><br>Cuerda media c̄ = S/b = <b>${fmt(cm, 2)} m</b><br><span class="big">Λ = ${fmt(AR, 1)}</span><br>Ala ${kind}.`;
+    $$('#wingpre button').forEach((t, i) => t.classList.toggle('on', P[i][1] === B && P[i][2] === cr && P[i][3] === lam && P[i][4] === fl));
+  }
+  [b, c, l, sw].forEach(i => i.oninput = draw); draw();
+};
+
+/* ---------- 5. CL-alpha with flaps and slats ---------- */
+VIZ.clsvg = svg => {
+  let F = false, Sl = false; const A = $('#clA');
+  const cfg = (f, s) => ({a0: f ? -10 : -2, as: (f ? 12 : 14) + (s ? 7 : 0)});
+  const cl = (a, f, s) => { const c = cfg(f, s), m = 0.1 * (c.as - c.a0); return a <= c.as ? 0.1 * (a - c.a0) : Math.max(0, m - 0.012 * (a - c.as) ** 2 - 0.04 * (a - c.as)); };
+  const x0 = 70, x1 = 690, y0 = 420, y1 = 30, X = a => x0 + (x1 - x0) * (a + 12) / 38, Y = c => y0 - (y0 - y1) * (c + 0.2) / 3.4;
+  const curve = (f, s, col, w, dash = '') => { let p = ''; for (let a = -12; a <= 26; a += .5) p += (a === -12 ? 'M' : 'L') + X(a) + ' ' + Y(cl(a, f, s)) + ' '; return `<path d="${p}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${dash}"/>`; };
+  function draw() {
+    const a = +A.value, c = cfg(F, Sl), cmax = 0.1 * (c.as - c.a0), cur = cl(a, F, Sl), st = a > c.as;
+    let s = `<rect width="720" height="470" fill="#fbfcfd"/>`;
+    for (let k = 0; k <= 3; k += .5) s += `<line x1="${x0}" y1="${Y(k)}" x2="${x1}" y2="${Y(k)}" stroke="${C.line}"/>` + T(x0 - 8, Y(k) + 5, fmt(k, 1), {a: 'end', f: 'mono', c: C.muted, s: 13});
+    for (let k = -10; k <= 25; k += 5) s += `<line x1="${X(k)}" y1="${y0}" x2="${X(k)}" y2="${y0 + 5}" stroke="${C.muted}"/>` + T(X(k), y0 + 22, k + '°', {a: 'middle', f: 'mono', c: C.muted, s: 13});
+    s += `<line x1="${X(0)}" y1="${y1}" x2="${X(0)}" y2="${y0}" stroke="${C.muted}"/>` + T(x1, y0 + 42, 'ángulo de ataque α', {a: 'end', c: C.muted, s: 13}) + T(x0 + 6, y1 + 4, 'coeficiente de sustentación C_L', {c: C.muted, s: 13});
+    if (F || Sl) s += curve(false, false, C.muted, 2, '6 5') + T(X(15.5), Y(1.45), 'ala limpia', {c: C.muted, s: 14});
+    s += curve(F, Sl, C.pro, 4);
+    s += `<line x1="${x0}" y1="${Y(cmax)}" x2="${X(c.as)}" y2="${Y(cmax)}" stroke="${C.pro}" stroke-dasharray="3 4"/>` + T(x0 + 6, Y(cmax) - 6, 'C_L máx = ' + fmt(cmax, 1), {c: C.pro, s: 14});
+    s += `<circle cx="${X(a)}" cy="${Y(cur)}" r="9" fill="${st ? C.hot : C.ok}"/>`;
+    // airfoil sketch
+    const ax = 520, ay = 350;
+    s += `<g transform="translate(${ax} ${ay}) rotate(${-a})"><path d="M-70 0 Q-60 -22 0 -18 Q50 -12 ${F ? 40 : 80} 0 Q30 6 -40 8 Q-70 8 -70 0 Z" fill="#cfe2ef" stroke="${C.veh}" stroke-width="2"/>
+      ${F ? `<path d="M44 -2 Q70 2 92 26 Q64 14 40 6 Z" fill="${C.ok}"/>` : ''}${Sl ? `<path d="M-92 14 Q-86 -14 -62 -22 Q-74 -6 -76 12 Z" fill="#2f9bd6"/>` : ''}</g>` + arrow(ax - 170, ay, ax - 110, ay, C.muted, 3, 'ar') + T(ax - 172, ay - 10, 'V', {c: C.muted, f: 'mono'});
+    svg.innerHTML = s;
+    $('#clF').classList.toggle('on', F); $('#clS').classList.toggle('on', Sl);
+    $('#clAo').textContent = fmt(a, 1) + '°';
+    const vs = Math.sqrt(2 * 600 * 9.81 / (1.225 * cmax)) * 3.6, vs0 = Math.sqrt(2 * 600 * 9.81 / (1.225 * 1.6)) * 3.6;
+    $('#clout').innerHTML = `<div class="big" style="color:${st ? C.hot : C.ok}">${st ? 'En pérdida' : 'C_L = ' + fmt(cur, 2)}</div>Configuración: <b>${F && Sl ? 'flaps y slats' : F ? 'flaps' : Sl ? 'slats' : 'ala limpia'}</b><br>Ángulo de pérdida: <b>${c.as}°</b><br>C<sub>L máx</sub> = <b>${fmt(cmax, 1)}</b><br>Velocidad de pérdida: <b>${fmt(vs)} km/h</b>${F || Sl ? ` (limpia: ${fmt(vs0)})` : ''}`;
+  }
+  $('#clF').onclick = () => { F = !F; draw(); }; $('#clS').onclick = () => { Sl = !Sl; draw(); };
+  A.oninput = draw; draw();
+};
+
+/* ---------- 6. tail configurations ---------- */
+VIZ.tailbtn = box => switcher(box, [
+  ['Convencional', 'cola_conv', 'Estabilizador horizontal en el fuselaje, bajo la deriva. Es la más común: ligera y sencilla.', 'Cola convencional en un avión de línea'],
+  ['En T', 'a400m_t', 'El estabilizador horizontal va en lo alto de la deriva, fuera de la estela del ala y de los motores. Típica con ala alta o motores en cola.', 'Airbus A400M: cola en T'],
+  ['En V', 'cola_v', 'Dos superficies inclinadas hacen el trabajo de las tres. Menos superficie mojada, pero mandos mezclados.', 'Cola en V'],
+  ['Doble deriva', 'an225_cola', 'Dos planos verticales en los extremos del estabilizador horizontal. Deja libre la zona central: el An-225 llevaba carga sobre el fuselaje.', 'Antonov An-225'],
+  ['Canard', 'canard', 'El estabilizador horizontal va <b>delante</b> del ala.', 'Avión con superficie canard'],
+  ['Canard en 1903', 'wright_canard', 'El Wright Flyer ya llevaba el timón de profundidad delante.', 'Wright Flyer'],
+], {info: '#tailinfo', img: '#tailimg', cap: '#tailcap'});
+
+/* ---------- 7. flight controls ---------- */
+VIZ.ctlsvg = svg => {
+  const P = $('#ctP'), R = $('#ctR'), Y = $('#ctY');
+  function draw() {
+    const p = +P.value, r = +R.value, y = +Y.value;
+    let s = `<rect width="760" height="440" fill="#fbfcfd"/>`;
+    // side view: pitch (stick back = negative value = nose up)
+    const pa = p * 14, e = -p * 25;
+    s += T(130, 30, 'Cabeceo · vista lateral', {a: 'middle', w: 600}) + `<g transform="translate(130 150) rotate(${pa})"><path d="M-95 0 Q-90 -14 -60 -14 L60 -14 Q88 -8 100 2 Q80 10 60 10 L-70 10 Z" fill="#c9d5de" stroke="${C.ink}" stroke-width="1.5" transform="scale(-1 1)"/>
+      <polygon points="60,-12 96,-52 108,-52 96,-12" fill="#c9d5de" stroke="${C.ink}"/><rect x="-30" y="0" width="56" height="6" rx="3" fill="#9fb0bd"/>
+      <line x1="70" y1="-4" x2="98" y2="-4" stroke="${C.inf}" stroke-width="5"/><g transform="translate(98 -4) rotate(${e})"><line x1="0" y1="0" x2="22" y2="0" stroke="${C.pro}" stroke-width="6"/></g></g>`;
+    s += T(130, 250, p ? (p < 0 ? 'timón arriba → morro arriba' : 'timón abajo → morro abajo') : 'timón de profundidad neutro', {a: 'middle', c: p ? C.pro : C.muted, s: 14});
+    // rear view: roll (stick right = positive = right wing down)
+    const ra = r * 28;
+    s += T(380, 30, 'Balance · vista desde atrás', {a: 'middle', w: 600}) + `<g transform="translate(380 150) rotate(${ra})"><rect x="-120" y="-4" width="240" height="8" rx="4" fill="#c9d5de" stroke="${C.ink}"/><circle r="22" fill="#c9d5de" stroke="${C.ink}" stroke-width="1.5"/><rect x="-3" y="-64" width="6" height="44" fill="#c9d5de" stroke="${C.ink}"/><rect x="-40" y="-26" width="80" height="5" fill="#c9d5de" stroke="${C.ink}"/>
+      <rect x="-118" y="${-4 + r * 9}" width="40" height="8" fill="${C.pro}"/><rect x="78" y="${-4 - r * 9}" width="40" height="8" fill="${C.pro}"/></g>`;
+    s += T(380, 250, r ? `alerón ${r > 0 ? 'derecho' : 'izquierdo'} arriba, el otro abajo → alabea a la ${r > 0 ? 'derecha' : 'izquierda'}` : 'alerones neutros', {a: 'middle', c: r ? C.pro : C.muted, s: 14});
+    // top view: yaw
+    const ya = y * 18;
+    s += T(630, 30, 'Guiñada · vista en planta', {a: 'middle', w: 600}) + `<g transform="translate(630 150) rotate(${ya})"><polygon points="-10,-20 -90,20 -90,32 -10,10 10,10 90,32 90,20 10,-20" fill="#c9d5de" stroke="${C.ink}"/><rect x="-11" y="-90" width="22" height="170" rx="11" fill="#c9d5de" stroke="${C.ink}" stroke-width="1.5"/><polygon points="-8,62 -38,78 -38,86 -8,80 8,80 38,86 38,78 8,62" fill="#c9d5de" stroke="${C.ink}"/>
+      <line x1="0" y1="52" x2="0" y2="74" stroke="${C.inf}" stroke-width="4"/><g transform="translate(0 74) rotate(${-y * 28})"><line x1="0" y1="0" x2="0" y2="22" stroke="${C.pro}" stroke-width="6"/></g></g>`;
+    s += T(630, 250, y ? `timón a la ${y > 0 ? 'derecha' : 'izquierda'} → morro a la ${y > 0 ? 'derecha' : 'izquierda'}` : 'timón de dirección neutro', {a: 'middle', c: y ? C.pro : C.muted, s: 14});
+    // cockpit sketch: stick and pedals
+    s += `<rect x="40" y="290" width="680" height="130" rx="12" fill="${C.soft}"/>` + T(60, 316, 'Cabina', {w: 600});
+    s += `<rect x="150" y="300" width="110" height="110" rx="8" fill="#fff" stroke="${C.line}"/><line x1="205" y1="304" x2="205" y2="406" stroke="${C.line}"/><line x1="154" y1="355" x2="256" y2="355" stroke="${C.line}"/><circle cx="${205 + r * 44}" cy="${355 + -p * -44}" r="12" fill="${C.ink}"/>` + T(205, 432, 'palanca (vista desde arriba; adelante = arriba)', {a: 'middle', c: C.muted, s: 13});
+    s += `<rect x="450" y="${330 - y * -14}" width="46" height="60" rx="6" fill="${y < 0 ? C.pro : '#9fb0bd'}"/><rect x="520" y="${330 + y * -14}" width="46" height="60" rx="6" fill="${y > 0 ? C.pro : '#9fb0bd'}"/>` + T(508, 432, 'pedales', {a: 'middle', c: C.muted, s: 13});
+    svg.innerHTML = s;
+    $('#ctPo').textContent = p ? (p < 0 ? 'atrás' : 'adelante') : 'centro'; $('#ctRo').textContent = r ? (r < 0 ? 'izquierda' : 'derecha') : 'centro'; $('#ctYo').textContent = y ? (y < 0 ? 'izquierdo' : 'derecho') : 'centro';
+    const act = [];
+    if (p) act.push(`<b>Timón de profundidad</b>: cambia la sustentación del estabilizador horizontal → momento de <b>cabeceo</b>.`);
+    if (r) act.push(`<b>Alerones</b>: sustentación desigual en las dos semialas → momento de <b>balance</b>.`);
+    if (y) act.push(`<b>Timón de dirección</b>: fuerza lateral en la deriva → momento de <b>guiñada</b>.`);
+    $('#ctout').innerHTML = act.length ? act.join('<br>') : 'Mandos centrados: superficies neutras y momentos nulos.';
+  }
+  $('#ct0').onclick = () => { P.value = R.value = Y.value = 0; draw(); };
+  [P, R, Y].forEach(i => i.oninput = draw); draw();
+};
+
+/* ---------- 8. landing gear ---------- */
+VIZ.gearsvg = svg => {
+  const D = {
+    cola: {n: 'Rueda de cola', img: 'cessna_cola', ok: ['Ligero y sencillo', 'Hélice lejos del suelo'], no: ['Un frenazo puede volcar el avión hacia delante: el centro de gravedad queda <b>detrás</b> del tren principal', 'Al tocar con el tren principal la cola baja, aumenta el ángulo de ataque y el avión «bota»', 'Morro alto: mala visibilidad, rodaje difícil con viento y cabina inclinada', 'Más resistencia al inicio del despegue, hasta que la cola se levanta'], st: 'Prácticamente en desuso.'},
+    tri: {n: 'Triciclo (rueda de morro)', img: 'a330_tren', ok: ['Fuselaje casi nivelado en tierra: buena visibilidad, carga cómoda', 'La rueda de morro impide que el avión vuelque: se puede frenar a fondo', 'Al tocar con el tren principal aparece un momento de morro abajo: no rebota', 'Poca resistencia en la carrera de despegue'], no: ['La pata de morro añade peso'], st: 'La configuración habitual hoy.'},
+    tan: {n: 'Tándem', img: 'harrier', ok: ['Ruedas alineadas bajo el fuselaje: deja libres las alas', 'Útil con alas muy finas o altas (B-52, Harrier, planeadores)'], no: ['Necesita ruedas auxiliares en las alas', 'El avión no puede rotar en el despegue: despega con actitud casi fija'], st: 'Casos especiales.'},
+  };
+  let on = 'cola';
+  function draw() {
+    const tilt = on === 'cola' ? -9 : 0, gy = 330;
+    let s = `<rect width="720" height="400" fill="#eef5fa"/><rect y="${gy}" width="720" height="70" fill="#d6e2c9"/>`;
+    const body = `<path d="M-230 0 Q-225 -26 -180 -28 L120 -28 Q200 -18 240 10 Q190 22 120 24 L-180 24 Q-225 22 -230 0 Z" fill="#c9d5de" stroke="${C.ink}" stroke-width="2"/><polygon points="150,-24 220,-100 244,-100 214,-10" fill="#c9d5de" stroke="${C.ink}" stroke-width="2"/><rect x="-80" y="4" width="130" height="10" rx="5" fill="#9fb0bd" stroke="${C.ink}"/>
+      <circle cx="-20" cy="-2" r="9" fill="#fff" stroke="${C.hot}" stroke-width="3"/><path d="M-20 -11 A9 9 0 0 1 -11 -2 L-20 -2 Z M-20 7 A9 9 0 0 1 -29 -2 L-20 -2 Z" fill="${C.hot}"/>`;
+    const wheel = (x, l, r = 13) => `<line x1="${x}" y1="20" x2="${x}" y2="${l}" stroke="${C.ink}" stroke-width="5"/><circle cx="${x}" cy="${l}" r="${r}" fill="${C.ink}"/>`;
+    const gears = on === 'cola' ? wheel(-70, 62) + wheel(205, 22, 7) : on === 'tri' ? wheel(-190, 62, 10) + wheel(10, 62) : wheel(-120, 62) + wheel(90, 62) + `<line x1="20" y1="12" x2="20" y2="64" stroke="${C.muted}" stroke-width="3"/><circle cx="20" cy="66" r="6" fill="${C.muted}"/>`;
+    s += `<g transform="translate(360 ${gy - 75}) rotate(${tilt} ${on === 'cola' ? -70 : 0} 62)">${body}${gears}</g>`;
+    s += T(40, 40, 'centro de gravedad', {c: C.hot, s: 14}) + `<circle cx="28" cy="35" r="6" fill="${C.hot}"/>`;
+    if (on === 'cola') s += arrow(250, gy + 30, 180, gy + 30, C.hot, 4, 'ar-hot') + T(260, gy + 35, 'frenada', {c: C.hot, s: 14}) + `<path d="M150 150 A90 90 0 0 0 110 250" fill="none" stroke="${C.hot}" stroke-width="3" marker-end="url(#ar-hot)"/>` + T(60, 140, 'tiende a volcar', {c: C.hot, s: 14});
+    if (on === 'tri') s += arrow(330, gy + 30, 260, gy + 30, C.ok, 4, 'ar-ok') + T(340, gy + 35, 'frenada: la rueda de morro lo sujeta', {c: C.ok, s: 14});
+    svg.innerHTML = s;
+    const d = D[on];
+    $('#gearinfo').innerHTML = `<h3>${d.n}</h3><div class="hint">${d.st}</div><ul class="small" style="font-size:16.5px">${d.ok.map(x => `<li style="margin-bottom:4px"><span class="yes">+</span> ${x}</li>`).join('')}${d.no.map(x => `<li style="margin-bottom:4px"><span class="no">−</span> ${x}</li>`).join('')}</ul><img src="img/${d.img}.jpg" alt="" style="flex:1;max-height:none;min-height:0">`;
+    $$('#gearbtn button').forEach(b => b.classList.toggle('on', b.dataset.k === on));
+  }
+  $('#gearbtn').onclick = e => { const b = e.target.closest('button'); if (b) { on = b.dataset.k; draw(); } };
+  draw();
+};
+
+/* ---------- 9. fuselage structure ---------- */
+const FUSI = {
+    skin: {n: 'Revestimiento', c: '#1c5d85', g: 'skin', d: 'La piel exterior. Soporta los esfuerzos de <b>torsión</b> y mantiene la <b>presión de cabina</b>. En un semimonocasco trabaja junto con los refuerzos.'},
+    frame: {n: 'Cuadernas', c: '#b3261e', g: 'frames', d: 'Anillos transversales. Dan la forma de la sección, soportan las cargas de la presurización y reparten las cargas concentradas.'},
+    str: {n: 'Larguerillos', c: '#d9661f', g: 'stringers', d: 'Perfiles longitudinales finos pegados al revestimiento. Reparten las <b>cargas axiales</b> debidas a la flexión y evitan que la piel pandee.'},
+    lon: {n: 'Largueros', c: '#6b4fb3', g: 'longerons', d: 'Elementos longitudinales más robustos que los larguerillos, con la misma misión: cargas axiales inducidas por la flexión.'},
+    bulk: {n: 'Mampara de presión', c: '#1f8a4c', g: 'pressure bulkhead', d: 'Cierra por delante y por detrás la zona presurizada. Es una estructura grande, que reparte la carga de presión en el revestimiento.'},
+    floor: {n: 'Vigas y paneles de suelo', c: '#b0408f', g: 'floor beams', d: 'Separan la cabina de la bodega y atan las cuadernas de lado a lado.'},
+  };
+VIZ.fussvg = svg => {
+  const I = FUSI;
+  const fx = [150, 230, 310, 390, 470], cy = 230, ry = 150, rx = 46;
+  let s = `<rect width="640" height="470" fill="#fbfcfd"/>`;
+  s += `<g class="pk" data-k="skin"><path d="M${fx[0]} ${cy - ry} L${fx[4]} ${cy - ry} A${rx} ${ry} 0 0 1 ${fx[4]} ${cy + ry} L${fx[0]} ${cy + ry} A${rx} ${ry} 0 0 1 ${fx[0]} ${cy - ry} Z" fill="${I.skin.c}" fill-opacity=".16" stroke="${I.skin.c}" stroke-width="3"/></g>`;
+  s += `<g class="pk" data-k="bulk"><ellipse cx="${fx[4]}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${I.bulk.c}" fill-opacity=".55" stroke="${I.bulk.c}" stroke-width="3"/>${[0, 30, 60, 90, 120, 150].map(a => `<line x1="${fx[4]}" y1="${cy}" x2="${fx[4] + rx * Math.cos(a * Math.PI / 180)}" y2="${cy + ry * Math.sin(a * Math.PI / 180)}" stroke="#fff"/><line x1="${fx[4]}" y1="${cy}" x2="${fx[4] - rx * Math.cos(a * Math.PI / 180)}" y2="${cy - ry * Math.sin(a * Math.PI / 180)}" stroke="#fff"/>`).join('')}</g>`;
+  let st = '', lo = '';
+  for (let a = -80; a <= 80; a += 16) { const t = a * Math.PI / 180, big = Math.abs(a) === 48; const ln = `<line x1="${fx[0] - rx * Math.cos(t)}" y1="${cy + ry * Math.sin(t)}" x2="${fx[4] - rx * Math.cos(t)}" y2="${cy + ry * Math.sin(t)}" stroke="${big ? I.lon.c : I.str.c}" stroke-width="${big ? 6 : 2.5}"/>`; if (big) lo += ln; else st += ln; }
+  s += `<g class="pk" data-k="str">${st}</g><g class="pk" data-k="lon">${lo}</g>`;
+  s += `<g class="pk" data-k="floor">${fx.slice(0, 4).map(x => `<line x1="${x - rx * .86}" y1="${cy + 55}" x2="${x + rx * .1}" y2="${cy + 55}" stroke="${I.floor.c}" stroke-width="5"/>`).join('')}<polygon points="${fx[0] - rx * .86},${cy + 55} ${fx[3] - rx * .86},${cy + 55} ${fx[3] + rx * .1},${cy + 55} ${fx[0] + rx * .1},${cy + 55}" fill="${I.floor.c}" opacity=".3"/></g>`;
+  s += `<g class="pk" data-k="frame">${fx.slice(0, 4).map(x => `<ellipse cx="${x}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${I.frame.c}" stroke-width="6"/>`).join('')}</g>`;
+  s += T(320, 440, 'Tramo de fuselaje, esquema simplificado', {a: 'middle', c: C.muted, s: 13});
+  svg.innerHTML = s;
+  picker(svg, $('#fusinfo'), I, 'frame');
+  $('#fusinfo').insertAdjacentHTML('beforeend', '');
+};
+
+/* ---------- 10. wing box ---------- */
+const BOXI = {
+    spar: {n: 'Largueros', c: '#b3261e', g: 'spars', d: 'Vigas que van de la raíz a la punta. Soportan sobre todo la <b>flexión</b>. El delantero y el trasero cierran el cajón de torsión.'},
+    rib: {n: 'Costillas', c: '#1f8a4c', g: 'ribs', d: 'Dan la forma del perfil, pasan las cargas aerodinámicas a los largueros y reparten las cargas concentradas. Llevan orificios de aligeramiento y de paso.'},
+    str: {n: 'Larguerillos', c: '#d9661f', g: 'stringers', d: 'Rigidizan el revestimiento para que no pandee al comprimirse.'},
+    skin: {n: 'Revestimiento', c: '#1c5d85', g: 'skin', d: 'Paneles superior e inferior. Con los largueros forman un tubo cerrado que resiste la <b>torsión</b>, y colaboran en la flexión.'},
+    le: {n: 'Borde de ataque', c: '#2f9bd6', g: 'leading edge', d: 'Delante del larguero delantero. Aloja los slats y el sistema antihielo.'},
+    te: {n: 'Borde de salida', c: '#6b4fb3', g: 'trailing edge', d: 'Detrás del larguero trasero. Aloja flaps, alerones y spoilers con sus actuadores.'},
+    fuel: {n: 'Tanque integrado', c: '#b0408f', g: 'fuel tank', d: 'El interior del cajón, sellado, es el depósito de combustible. Su peso alivia la flexión del ala.'},
+  };
+VIZ.boxsvg = svg => {
+  const I = BOXI;
+  const top = x => 190 - 78 * Math.sin(Math.PI * Math.pow((x - 60) / 580, .62)), bot = x => 190 + 34 * Math.sin(Math.PI * Math.pow((x - 60) / 580, .7));
+  const prof = (a, b, f) => { let p = ''; for (let x = a; x <= b; x += 10) p += `${x},${f(x)} `; return p; };
+  const xs = 200, xe = 430;
+  let s = `<rect width="700" height="470" fill="#fbfcfd"/>` + T(350, 40, 'Sección del ala (corte por una costilla)', {a: 'middle', c: C.muted, s: 14});
+  s += `<g class="pk" data-k="le"><polygon points="${prof(60, xs, top)} ${prof(60, xs, bot).trim().split(' ').reverse().join(' ')}" fill="${I.le.c}" fill-opacity=".45" stroke="${I.le.c}" stroke-width="2"/></g>`;
+  s += `<g class="pk" data-k="te"><polygon points="${prof(xe, 640, top)} ${prof(xe, 640, bot).trim().split(' ').reverse().join(' ')}" fill="${I.te.c}" fill-opacity=".4" stroke="${I.te.c}" stroke-width="2"/></g>`;
+  s += `<g class="pk" data-k="fuel"><polygon points="${prof(xs, xe, x => top(x) + 34)} ${prof(xs, xe, bot).trim().split(' ').reverse().join(' ')}" fill="${I.fuel.c}" fill-opacity=".3"/></g>`;
+  s += `<g class="pk" data-k="rib"><polygon points="${prof(xs, xe, top)} ${prof(xs, xe, bot).trim().split(' ').reverse().join(' ')}" fill="${I.rib.c}" fill-opacity=".18" stroke="${I.rib.c}" stroke-width="1.5" stroke-dasharray="5 4"/>${[250, 315, 380].map(x => `<ellipse cx="${x}" cy="${(top(x) + bot(x)) / 2}" rx="20" ry="${(bot(x) - top(x)) / 2 - 22}" fill="#fbfcfd" stroke="${I.rib.c}" stroke-width="2.5"/>`).join('')}</g>`;
+  s += `<g class="pk" data-k="skin"><polyline points="${prof(xs, xe, top)}" fill="none" stroke="${I.skin.c}" stroke-width="6"/><polyline points="${prof(xs, xe, bot)}" fill="none" stroke="${I.skin.c}" stroke-width="6"/></g>`;
+  let st = ''; for (let x = xs + 30; x < xe; x += 32) st += `<path d="M${x - 7} ${top(x) + 4} h14 M${x} ${top(x) + 4} v14" stroke="${I.str.c}" stroke-width="4" fill="none"/><path d="M${x - 7} ${bot(x) - 4} h14 M${x} ${bot(x) - 4} v-14" stroke="${I.str.c}" stroke-width="4" fill="none"/>`;
+  s += `<g class="pk" data-k="str">${st}</g>`;
+  s += `<g class="pk" data-k="spar">${[xs, xe].map(x => `<path d="M${x - 12} ${top(x) + 3} h24 M${x} ${top(x) + 3} V${bot(x) - 3} M${x - 12} ${bot(x) - 3} h24" stroke="${I.spar.c}" stroke-width="7" fill="none"/>`).join('')}</g>`;
+  s += T(xs, 262, 'larguero delantero', {a: 'middle', s: 13, c: C.muted}) + T(xe, 262, 'larguero trasero', {a: 'middle', s: 13, c: C.muted}) + `<line x1="${xs}" y1="284" x2="${xe}" y2="284" stroke="${C.ink}" marker-start="url(#ar-ink)" marker-end="url(#ar-ink)"/>` + T((xs + xe) / 2, 304, 'cajón de torsión', {a: 'middle', w: 600});
+  // planform inset
+  s += `<g transform="translate(150 330)"><polygon points="0,0 400,40 400,80 0,110" fill="${C.soft}" stroke="${C.ink}"/><g class="pk" data-k="spar"><line x1="0" y1="26" x2="400" y2="50" stroke="${I.spar.c}" stroke-width="4"/><line x1="0" y1="78" x2="400" y2="68" stroke="${I.spar.c}" stroke-width="4"/></g><g class="pk" data-k="rib">${Array.from({length: 11}, (_, i) => { const x = i * 40; return `<line x1="${x}" y1="${26 + x * .06}" x2="${x}" y2="${78 - x * .025}" stroke="${I.rib.c}" stroke-width="2.5"/>`; }).join('')}</g></g>` + T(350, 462, 'Vista en planta de una semiala: largueros y costillas', {a: 'middle', c: C.muted, s: 13});
+  svg.innerHTML = s;
+  picker(svg, $('#boxinfo'), I, 'spar');
+};
+
+/* ---------- 11. systems ---------- */
+VIZ.sysbtn = box => switcher(box, [
+  ['Mandos de vuelo', 's_mandos', 'Transmite las órdenes del piloto a las superficies de control: antes con cables y poleas, hoy con señales eléctricas y ordenadores (<i>fly-by-wire</i>).', 'Mandos de vuelo eléctricos'],
+  ['Eléctrico', 's_elec', 'Alimenta instrumentos, equipos de navegación y comunicaciones, electromecanismos, válvulas del aire acondicionado, iluminación…', 'Sistema de potencia eléctrica'],
+  ['Combustible', 's_comb', 'Depósitos y redes de carga y de suministro al motor: bocas de llenado, bombas, conducciones, válvulas, filtros e indicadores. Los depósitos son <b>integrales</b>: parte de la estructura. Se reposta desde un solo punto.', 'Sistema de combustible del A400M'],
+  ['Hidráulico', 's_hid', 'Mueve los controles primarios (alerones, timones) y secundarios (flaps, spoilers), el tren, los frenos, la dirección de la rueda de morro y las compuertas. Varios circuitos independientes por seguridad.', 'Sistema hidráulico del A400M: circuitos azul y amarillo'],
+  ['Neumático', 's_apu', 'Usa aire a presión, normalmente sangrado de los motores. En algunos aviones acciona frenos, dirección o compuertas, pero no suele ser el sistema primario.', 'Sangrado de aire y distribución neumática'],
+  ['Acondicionamiento de cabina', 's_aire', 'Presuriza la cabina para que se pueda respirar a gran altitud y controla la temperatura y la humedad.', 'Aire acondicionado y presurización del A400M'],
+  ['Potencia auxiliar (APU)', 'apu', 'Pequeña turbina, normalmente en la cola, que da potencia eléctrica y neumática cuando los motores están parados.', 'Escape de la APU en el cono de cola'],
+  ['Emergencia', 's_489', 'No son de uso continuado: oxígeno, antihielo, antiincendios. La seguridad también se consigue con <b>redundancia</b>: varios ordenadores, actuadores y circuitos para cada función.', 'Arquitectura redundante de mandos de vuelo del A400M'],
+], {info: '#sysinfo', img: '#sysimg', cap: '#syscap'});
+
+/* ---------- 12. instrument panel ---------- */
+VIZ.pansvg = svg => {
+  const V = $('#pnV'), H = $('#pnH'), Z = $('#pnZ'), P = $('#pnP'), R = $('#pnR'), Y = $('#pnY');
+  const dial = (cx, cy, name) => `<circle cx="${cx}" cy="${cy}" r="92" fill="#1d262d" stroke="#5a6976" stroke-width="5"/>` + T(cx, cy + 122, name, {a: 'middle', w: 600, s: 15});
+  const hand = (cx, cy, ang, len, w = 5, col = '#fff') => `<line x1="${cx}" y1="${cy}" x2="${cx + len * Math.sin(ang * Math.PI / 180)}" y2="${cy - len * Math.cos(ang * Math.PI / 180)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const ticks = (cx, cy, n, lab, a0 = 0, sweep = 360) => Array.from({length: n}, (_, i) => { const a = (a0 + sweep * i / n) * Math.PI / 180; return `<line x1="${cx + 80 * Math.sin(a)}" y1="${cy - 80 * Math.cos(a)}" x2="${cx + 90 * Math.sin(a)}" y2="${cy - 90 * Math.cos(a)}" stroke="#fff" stroke-width="2"/>` + (lab(i) !== '' ? `<text x="${cx + 66 * Math.sin(a)}" y="${cy - 66 * Math.cos(a) + 5}" text-anchor="middle" style="font:500 14px var(--f-mono);fill:#fff">${lab(i)}</text>` : ''); }).join('');
+  function draw() {
+    const v = +V.value, h = +H.value, z = +Z.value, p = +P.value, r = +R.value, y = +Y.value;
+    let s = `<rect width="760" height="460" fill="#e9eef2"/><defs><clipPath id="adi"><circle cx="380" cy="110" r="88"/></clipPath></defs>`;
+    // airspeed
+    s += dial(130, 110, 'Anemómetro (kt)') + ticks(130, 110, 8, i => i * 50, 0, 320) + hand(130, 110, v / 400 * 320, 70);
+    // attitude
+    s += `<circle cx="380" cy="110" r="92" fill="#1d262d" stroke="#5a6976" stroke-width="5"/><g clip-path="url(#adi)"><g transform="rotate(${-r} 380 110) translate(0 ${p * 3.2})"><rect x="180" y="-190" width="400" height="300" fill="#4a90c2"/><rect x="180" y="110" width="400" height="300" fill="#8a5a2b"/><line x1="180" y1="110" x2="580" y2="110" stroke="#fff" stroke-width="2"/>${[-20, -10, 10, 20].map(k => `<line x1="${380 - 22}" y1="${110 - k * 3.2}" x2="${380 + 22}" y2="${110 - k * 3.2}" stroke="#fff" stroke-width="2"/><text x="${380 + 28}" y="${110 - k * 3.2 + 4}" style="font:500 11px var(--f-mono);fill:#fff">${Math.abs(k)}</text>`).join('')}</g></g><path d="M330 110 h34 l16 12 l16 -12 h34" fill="none" stroke="#f2c14e" stroke-width="5"/>` + T(380, 232, 'Indicador de actitud', {a: 'middle', w: 600, s: 15});
+    // altimeter
+    s += dial(630, 110, 'Altímetro (ft)') + ticks(630, 110, 10, i => i) + hand(630, 110, h / 10000 * 360, 46, 7) + hand(630, 110, (h % 1000) / 1000 * 360, 74, 4) + `<rect x="${630 - 36}" y="130" width="72" height="24" rx="4" fill="#000" stroke="#5a6976"/><text x="630" y="148" text-anchor="middle" style="font:500 15px var(--f-mono);fill:#7be08c">${String(h).padStart(5, '0')}</text>`;
+    // heading
+    s += `<circle cx="255" cy="340" r="92" fill="#1d262d" stroke="#5a6976" stroke-width="5"/><g transform="rotate(${-y} 255 340)">${Array.from({length: 12}, (_, i) => { const a = i * 30 * Math.PI / 180, l = ['N', '3', '6', 'E', '12', '15', 'S', '21', '24', 'W', '30', '33'][i]; return `<line x1="${255 + 80 * Math.sin(a)}" y1="${340 - 80 * Math.cos(a)}" x2="${255 + 90 * Math.sin(a)}" y2="${340 - 90 * Math.cos(a)}" stroke="#fff" stroke-width="2"/><text x="${255 + 64 * Math.sin(a)}" y="${340 - 64 * Math.cos(a) + 5}" text-anchor="middle" transform="rotate(${i * 30} ${255 + 64 * Math.sin(a)} ${340 - 64 * Math.cos(a)})" style="font:600 15px var(--f-mono);fill:${i % 3 ? '#fff' : '#f2c14e'}">${l}</text>`; }).join('')}</g><path d="M255 300 l10 26 l-10 -6 l-10 6 z M255 320 v40 M238 340 h34 M246 366 h18" stroke="#f2c14e" stroke-width="3" fill="#f2c14e"/><path d="M255 244 l7 12 h-14 z" fill="#fff"/>` + T(255, 462 - 2, 'Indicador de rumbo', {a: 'middle', w: 600, s: 15});
+    // vertical speed
+    s += `<circle cx="505" cy="340" r="92" fill="#1d262d" stroke="#5a6976" stroke-width="5"/>${[-3, -2, -1, 0, 1, 2, 3].map(k => { const a = (-90 + k * 50) * Math.PI / 180; return `<text x="${505 + 68 * Math.sin(a)}" y="${340 - 68 * Math.cos(a) + 5}" text-anchor="middle" style="font:500 14px var(--f-mono);fill:#fff">${Math.abs(k)}</text><line x1="${505 + 82 * Math.sin(a)}" y1="${340 - 82 * Math.cos(a)}" x2="${505 + 90 * Math.sin(a)}" y2="${340 - 90 * Math.cos(a)}" stroke="#fff" stroke-width="2"/>`; }).join('')}` + hand(505, 340, -90 + z / 1000 * 50, 70) + `<text x="535" y="318" style="font:500 11px var(--f-mono);fill:#fff">SUBE</text><text x="535" y="370" style="font:500 11px var(--f-mono);fill:#fff">BAJA</text>` + T(505, 460, 'Variómetro (×1000 ft/min)', {a: 'middle', w: 600, s: 15});
+    svg.innerHTML = s;
+    $('#pnVo').textContent = v + ' kt'; $('#pnHo').textContent = fmt(h) + ' ft'; $('#pnZo').textContent = (z > 0 ? '+' : '') + z + ' ft/min'; $('#pnPo').textContent = p + '°'; $('#pnRo').textContent = r + '°'; $('#pnYo').textContent = String(y).padStart(3, '0') + '°';
+    const dirs = ['norte', 'noreste', 'este', 'sureste', 'sur', 'suroeste', 'oeste', 'noroeste'];
+    $('#pnout').innerHTML = `Vuela a <b>${fmt(v * 1.852)} km/h</b> y <b>${fmt(h * .3048)} m</b>, ${z > 50 ? 'subiendo' : z < -50 ? 'bajando' : 'nivelado'}, con el morro ${p > 0 ? p + '° arriba' : p < 0 ? -p + '° abajo' : 'en el horizonte'}, ${r ? `alabeado ${Math.abs(r)}° a la ${r > 0 ? 'derecha' : 'izquierda'}` : 'con las alas niveladas'}, rumbo ${dirs[Math.round(y / 45) % 8]}.${Math.abs(r) > 5 ? ' Un avión alabeado está virando: el rumbo cambiaría.' : ''}`;
+  }
+  [V, H, Z, P, R, Y].forEach(i => i.oninput = draw); draw();
+};
+
+/* ---------- 13. cockpit evolution ---------- */
+VIZ.cabtl = box => {
+  const E = [
+    [1903, 'Wright Flyer', 'Sin cabina: el piloto va tumbado sobre el ala inferior y controla el alabeo moviendo las caderas.', 1, 'c_wright', 'wright_canard'],
+    [1917, 'Curtiss JN-4 «Jenny»', 'Cabina abierta con un puñado de instrumentos y una palanca de madera.', 1, 'c_jenny', 'jenny'],
+    [1927, 'Spirit of St. Louis', 'Lindbergh cruza el Atlántico sin visión frontal: un depósito ocupa el morro y usa un periscopio.', 1, 'c_spirit', 'spirit'],
+    [1940, 'Supermarine Spitfire', 'Cabina cerrada y un panel ya organizado: los instrumentos de vuelo básicos agrupados en el centro.', 1, 'c_spitfire', 'spitfire'],
+    [1939, 'Boeing 314 Clipper', 'Vuelos transoceánicos: cinco tripulantes técnicos, con comandante, copiloto, navegante, radiotelegrafista y mecánico de vuelo. Se navega con las estrellas.', 5, 'c_clipper', 'clipper'],
+    [1952, 'De Havilland Comet', 'Primer reactor comercial en servicio (primer vuelo en 1949). Pilotos lado a lado, cada uno con sus «cuernos».', 4, 'c_comet', 'comet'],
+    [1958, 'Boeing 707', 'Cuatro tripulantes: dos pilotos, mecánico de vuelo y navegante, con una cúpula para observar las estrellas.', 4, 'c_707', 'b707'],
+    [1965, 'Douglas DC-9', 'Dos pilotos. El navegante desaparece con la navegación inercial y por radio; en los años 80 las cabinas nuevas dejan de necesitar mecánico de vuelo.', 2, 'c_dc9', 'dc9'],
+    [1989, 'Boeing 747-400', 'La cabina digital permite que un avión de este tamaño lo vuelen dos pilotos: el 747-300 necesitaba tres tripulantes.', 2, 'c_747400', 'b747400'],
+    [1988, 'Airbus A320', 'Cabina de cristal y mandos de vuelo eléctricos con palanca lateral: la referencia de todas las cabinas posteriores.', 2, 'c_a320', 'a320'],
+  ].sort((a, b) => a[0] - b[0]);
+  const X = y => 3 + 94 * (y - 1900) / 92;
+  box.innerHTML = '<div class="axis" style="top:46px"></div>' + E.map((e, i) => `<button data-i="${i}" style="left:${X(e[0])}%;top:34px" aria-label="${e[0]}"></button><span style="left:${X(e[0])}%;top:${i % 2 ? 72 : 8}px">${e[0]}</span>`).join('');
+  function sel(i) {
+    const e = E[i]; $$('button', box).forEach(b => b.classList.toggle('on', +b.dataset.i === i));
+    $('#cabinfo').innerHTML = `<div class="info" style="flex:1"><div style="font:600 46px/1 var(--f-display);color:var(--sc)">${e[0]}</div><h3>${e[1]}</h3><div>${e[2]}</div><div style="display:flex;align-items:center;gap:8px;margin-top:4px">Tripulación técnica: ${Array.from({length: e[3]}, () => `<span style="width:20px;height:20px;border-radius:50%;background:var(--sc);display:inline-block"></span>`).join('')} <b>${e[3]}</b></div><div style="margin-top:auto;display:flex;gap:8px"><button class="btn" id="cbp">‹ Anterior</button><button class="btn on" id="cbn">Siguiente ›</button></div></div>`;
+    $('#cabimg').src = 'img/' + e[4] + '.jpg'; $('#cabimg2').src = 'img/' + e[5] + '.jpg';
+    $('#cbp').onclick = () => sel((i + E.length - 1) % E.length); $('#cbn').onclick = () => sel((i + 1) % E.length);
+  }
+  box.onclick = e => { const b = e.target.closest('button'); if (b) sel(+b.dataset.i); };
+  sel(0);
+};
+
+VIZ.b747 = box => {
+  const D = [['Indicadores y relojes', 107, 34], ['Pasos ante fuego de motor', 15, 4], ['Pasos para vaciar combustible', 11, 7], ['Pasos ante descompresión', 20, 3], ['Pasos ante fuego en bodega', 16, 2], ['Ordenadores de control de vuelo', 14, 3], ['Tripulantes técnicos', 3, 2]];
+  box.innerHTML = D.map(([n, a, b]) => `<div>${n}</div><div><div class="b" style="width:100%;background:#8d979f">${a}</div><div class="b" style="width:${Math.max(7, 100 * b / a)}%;background:var(--sc);margin-top:3px">${b}</div></div>`).join('');
+};
+
+/* ---------- 14. helicopter ---------- */
+VIZ.hubbtn = box => {
+  const A = [['Cabeceo o paso (feather)', 'Cambia el ángulo de ataque de la pala. Es la base del control de vuelo.'], ['Batimiento (flap)', 'La pala sube y baja libremente: no pasa momentos de vuelco al fuselaje en vuelo de avance y amortigua perturbaciones.'], ['Arrastre (lead/lag)', 'La pala adelanta o retrasa en su plano: alivia esfuerzos.']];
+  const has = [[1, 1, 1], [1, 2, 0], [1, 0, 0]];
+  switcher(box, [
+    ['Articulado', 'b_art', 'El más común. Cada pala tiene sus tres articulaciones. Transmite pocos esfuerzos, pero es mecánicamente complejo.', 'Buje articulado'],
+    ['Semirrígido', 'b_semi', 'Más simple: articulación de paso y un <b>balancín</b> común (las dos palas basculan juntas). Transmite más esfuerzos al eje.', 'Buje semirrígido'],
+    ['Rígido', 'b_rig', 'El más simple: solo la articulación de paso. La flexibilidad de las palas hace el resto. Es el que más esfuerzos transmite al fuselaje, y el de respuesta más rápida.', 'Buje rígido'],
+  ], {info: '#hubinfo', img: '#hubimg', cap: '#hubcap'}, i => {
+    $('#hubtab tbody').innerHTML = A.map((a, k) => `<tr><td><b>${a[0]}</b></td><td>${a[1]}</td><td class="${has[i][k] ? 'yes' : 'no'}">${has[i][k] === 2 ? 'balancín' : has[i][k] ? 'sí' : 'no'}</td></tr>`).join('');
+  });
+  box.style.flexDirection = 'row';
+};
+
+VIZ.aposvg = svg => {
+  const P = $('#apP'), Tq = $('#apT'); let ang = 0, last = 0;
+  const K = [['Rotor de cola', 'cola_foto', 'Un pequeño rotor en el extremo del puro de cola da una fuerza lateral. Suele ser de buje rígido. Variando su paso con los pedales se controla la guiñada.'],
+    ['Fenestrón', 'fenestron', 'El rotor de cola va <b>carenado</b> dentro de la deriva: más seguro en tierra y más silencioso.'],
+    ['NOTAR', 'notar', '<i>No tail rotor</i>: un chorro de aire soplado a lo largo del puro de cola y una tobera en el extremo sustituyen al rotor.']];
+  let ki = 0;
+  $('#apbtn').innerHTML = K.map((k, i) => `<button data-i="${i}">${k[0]}</button>`).join('');
+  $('#apbtn').onclick = e => { const b = e.target.closest('button'); if (b) { ki = +b.dataset.i; info(); } };
+  const info = () => { $$('#apbtn button').forEach((b, i) => b.classList.toggle('on', i === ki)); $('#apinfo').innerHTML = `<div>${K[ki][2]}</div><img src="img/${K[ki][1]}.jpg" alt="" style="max-height:120px">`; };
+  function draw(t) {
+    const p = +P.value, tq = +Tq.value, net = p - tq;
+    if (svg.closest('.slide').classList.contains('on')) { ang += net * 0.012; ang = Math.max(-170, Math.min(170, ang)); if (Math.abs(net) < 1) ang *= .96; }
+    const cx = 300, cy = 220;
+    let s = `<rect width="640" height="440" fill="#eef5fa"/>` + T(20, 30, 'Vista desde arriba', {c: C.muted, s: 14});
+    s += `<g transform="rotate(${ang} ${cx} ${cy})"><ellipse cx="${cx}" cy="${cy - 10}" rx="42" ry="70" fill="#c9d5de" stroke="${C.ink}" stroke-width="2"/><rect x="${cx - 7}" y="${cy + 50}" width="14" height="150" fill="#c9d5de" stroke="${C.ink}" stroke-width="2"/><rect x="${cx + 7}" y="${cy + 176}" width="6" height="34" fill="${C.ink}"/>
+      ${tq > 1 ? arrow(cx + 16, cy + 192, cx + 16 + tq * .9, cy + 192, C.ind, 5, 'ar') : ''}</g>`;
+    s += `<circle cx="${cx}" cy="${cy}" r="150" fill="${C.veh}" fill-opacity=".07" stroke="${C.veh}" stroke-dasharray="6 6"/>`;
+    s += `<path d="M${cx + 130} ${cy - 76} A150 150 0 0 0 ${cx + 76} ${cy - 130}" fill="none" stroke="${C.veh}" stroke-width="4" marker-end="url(#ar-acc)"/>` + T(cx + 138, cy - 100, 'giro del rotor', {c: C.veh, s: 14});
+    s += `<path d="M${cx - 66} ${cy - 64} A92 92 0 0 1 ${cx - 90} ${cy + 20}" fill="none" stroke="${C.hot}" stroke-width="${2 + p / 16}" marker-end="url(#ar-hot)"/>` + T(cx - 100, cy - 70, 'par de reacción', {c: C.hot, s: 14, a: 'end'});
+    s += T(cx + 120, cy + 200, 'tracción del rotor de cola', {c: C.ind, s: 14});
+    svg.innerHTML = s;
+    $('#apPo').textContent = p + ' %'; $('#apTo').textContent = tq + ' %';
+    $('#apout').innerHTML = Math.abs(net) < 1 ? `<span class="big" style="color:${C.ok}">Equilibrado</span><br>El momento del rotor de cola iguala al par de reacción: el fuselaje no gira.` : `<span class="big" style="color:${C.hot}">El morro gira a la ${net > 0 ? 'derecha' : 'izquierda'}</span><br>${net > 0 ? 'Falta' : 'Sobra'} tracción antipar. Así se <b>controla la guiñada</b> con los pedales.`;
+    requestAnimationFrame(draw);
+  }
+  info(); draw();
+};
+
+VIZ.helsvg = svg => {
+  const Cc = $('#hlC'), Y = $('#hlY'), P = $('#hlP');
+  function draw() {
+    const c = +Cc.value, y = +Y.value, p = +P.value, r = y * Math.PI / 180, tv = c * Math.cos(r), th = c * Math.sin(r), need = c, yaw = need - p;
+    const cx = 340, cy = 250, sc = 1.25;
+    let s = `<rect width="720" height="440" fill="#eef5fa"/><line x1="0" y1="400" x2="720" y2="400" stroke="${C.line}" stroke-width="3"/>`;
+    s += `<g transform="rotate(${y * .5} ${cx} ${cy})"><path d="M${cx - 110} ${cy + 10} Q${cx - 120} ${cy - 30} ${cx - 60} ${cy - 40} L${cx + 30} ${cy - 40} Q${cx + 60} ${cy - 30} ${cx + 70} ${cy - 12} L${cx + 250} ${cy - 22} L${cx + 262} ${cy - 62} L${cx + 276} ${cy - 62} L${cx + 268} ${cy - 6} L${cx + 60} ${cy + 26} Q${cx} ${cy + 44} ${cx - 70} ${cy + 40} Q${cx - 104} ${cy + 36} ${cx - 110} ${cy + 10} Z" fill="#c9d5de" stroke="${C.ink}" stroke-width="2"/>
+      <path d="M${cx - 100} ${cy + 4} Q${cx - 96} ${cy - 28} ${cx - 56} ${cy - 32} L${cx - 40} ${cy + 4} Z" fill="#9fd0ea" stroke="${C.ink}"/><line x1="${cx - 80}" y1="${cy + 62}" x2="${cx + 50}" y2="${cy + 62}" stroke="${C.ink}" stroke-width="4"/><line x1="${cx - 50}" y1="${cy + 40}" x2="${cx - 56}" y2="${cy + 62}" stroke="${C.ink}" stroke-width="3"/><line x1="${cx + 20}" y1="${cy + 36}" x2="${cx + 26}" y2="${cy + 62}" stroke="${C.ink}" stroke-width="3"/>
+      <circle cx="${cx + 268}" cy="${cy - 40}" r="${14 + p / 10}" fill="${C.ind}" fill-opacity=".25" stroke="${C.ind}" stroke-width="2"/><line x1="${cx - 14}" y1="${cy - 40}" x2="${cx - 14}" y2="${cy - 72}" stroke="${C.ink}" stroke-width="6"/></g>`;
+    const hx = cx - 14 + 0, hy = cy - 74;
+    s += `<g transform="rotate(${-y} ${hx} ${hy})"><line x1="${hx - 190}" y1="${hy}" x2="${hx + 190}" y2="${hy}" stroke="${C.ink}" stroke-width="${3 + (c - 60) / 16}" stroke-linecap="round"/><ellipse cx="${hx}" cy="${hy}" rx="190" ry="10" fill="${C.veh}" fill-opacity=".12"/>${arrow(hx, hy, hx, hy - c * sc, C.pro, 5, 'ar-pro')}</g>`;
+    s += T(hx - Math.sin(-r) * -c * sc + 12 - Math.sin(r) * c * sc * 2 * 0, hy - c * sc - 6, 'T', {c: C.pro, w: 600, s: 20});
+    s += arrow(cx - 150, cy, cx - 150, cy + 100 * sc * .8, C.hot, 5, 'ar-hot') + T(cx - 164, cy + 60, 'W', {c: C.hot, w: 600, s: 20, a: 'end'});
+    s += T(20, 30, 'Vista lateral · el morro está a la izquierda', {c: C.muted, s: 14});
+    svg.innerHTML = s;
+    $('#hlCo').textContent = c + ' %'; $('#hlYo').textContent = y ? Math.abs(y) + '° ' + (y < 0 ? 'adelante' : 'atrás') : 'centrado'; $('#hlPo').textContent = p + ' %';
+    const vert = tv > 101 ? ['Sube', C.ok] : tv < 99 ? ['Baja', C.hot] : ['Mantiene altura', C.muted];
+    const hor = Math.abs(th) < 1 ? 'no se desplaza' : th < 0 ? 'acelera hacia delante' : 'acelera hacia atrás';
+    const yw = Math.abs(yaw) < 2 ? 'rumbo estable' : yaw > 0 ? 'el morro gira a la derecha: falta pedal' : 'el morro gira a la izquierda: sobra pedal';
+    $('#hlout').innerHTML = `<span class="big" style="color:${vert[1]}">${vert[0]}</span><br><b>Colectivo</b>: tracción T = ${c} % del peso.<br><b>Cíclico</b>: T<sub>V</sub> = ${fmt(tv)} %, T<sub>H</sub> = ${fmt(Math.abs(th))} % → ${hor}.<br><b>Pedales</b>: par ${need} %, antipar ${p} % → ${yw}.`;
+  }
+  $('#hl0').onclick = () => { Cc.value = 100; Y.value = 0; P.value = 100; draw(); };
+  [Cc, Y, P].forEach(i => i.oninput = draw); draw();
+};
+
+/* ---------- quizzes ---------- */
+VIZ.quiz1 = r => quiz(r, [
+  {img: 'f_avion', q: 'En vuelo horizontal, rectilíneo y uniforme se cumple…', o: ['L = D y T = W', 'L = W y T = D', 'L = T y W = D', 'L > W y T > D'], a: 1, e: 'La sustentación equilibra el peso y el empuje equilibra la resistencia.'},
+  {img: 'ejes', q: 'El giro que sube o baja el morro se llama…', o: ['Balance', 'Guiñada', 'Cabeceo', 'Resbalamiento'], a: 2, e: 'Cabeceo (pitch), alrededor del eje transversal.'},
+  {img: 'f_avion', q: 'Un avión de 60 t vuela nivelado con L/D = 15. ¿Qué empuje necesita?', o: ['60 t', '15 t', '4 t', '0,25 t'], a: 2, e: 'T = D = W / (L/D) = 60 / 15 = 4 toneladas de fuerza.'},
+  {img: 'f_heli', q: 'En un helicóptero, la sustentación y el empuje los genera…', o: ['El rotor principal', 'El rotor de cola', 'El fuselaje', 'Una hélice propulsora'], a: 0, e: 'El rotor es a la vez sistema sustentador y propulsor: T_V = W y T_H = D.'},
+  {img: 'cierva', q: 'En un autogiro el rotor…', o: ['Lo mueve el motor', 'Gira libre por el avance de la aeronave', 'Solo sirve para el control', 'Da el empuje horizontal'], a: 1, e: 'El motor mueve una hélice; el rotor autorrota y da la sustentación.'},
+  {img: 'ejes_viento', q: 'Con viento en cara, respecto a volar sin viento…', o: ['Baja la autonomía y el alcance no cambia', 'Bajan las dos', 'Baja el alcance y la autonomía no cambia', 'No cambia ninguna'], a: 2, e: 'El tiempo en el aire depende del combustible y del consumo; la distancia sobre el suelo, además, del viento.'},
+]);
+VIZ.quiz2 = r => quiz(r, [
+  {img: 'ctl_esq', q: '¿Qué superficie controla el balance?', o: ['Timón de profundidad', 'Timón de dirección', 'Alerones', 'Flaps'], a: 2, e: 'Los alerones, en los extremos del ala, se mueven en sentidos opuestos.'},
+  {img: 'cab_avioneta', q: 'Los pedales accionan…', o: ['Los alerones', 'El timón de dirección', 'El timón de profundidad', 'Los spoilers'], a: 1, e: 'Timón de dirección: momento de guiñada.'},
+  {img: 'flaps_bs', q: '¿Para qué sirven flaps y slats?', o: ['Para reducir la resistencia en crucero', 'Para dar más sustentación a baja velocidad', 'Para controlar la guiñada', 'Para frenar en tierra'], a: 1, e: 'Son dispositivos hipersustentadores: despegue, aproximación y aterrizaje.'},
+  {img: 'ala_disp', q: 'El winglet de la punta del ala…', o: ['Aumenta la sustentación máxima', 'Reduce la resistencia inducida', 'Controla el balance', 'Aloja combustible'], a: 1, e: 'Dificulta el paso de aire del intradós al extradós por la punta.'},
+  {img: 'canard', q: 'Un estabilizador horizontal situado delante del ala se llama…', o: ['Deriva', 'Canard', 'Cola en T', 'Spoiler'], a: 1, e: 'Canard. El Wright Flyer ya lo llevaba.'},
+  {img: 'cessna_cola', q: 'Principal problema del tren con rueda de cola al frenar fuerte:', o: ['El avión puede volcar hacia delante', 'Se bloquea la rueda de morro', 'Aumenta la sustentación', 'No tiene ninguno'], a: 0, e: 'El centro de gravedad queda detrás del tren principal y nada sujeta el morro.'},
+  {img: 'planta', q: 'Un ala de 30 m de envergadura y 100 m² tiene un alargamiento de…', o: ['3,3', '9', '30', '0,3'], a: 1, e: 'Λ = b²/S = 900/100 = 9.'},
+]);
+VIZ.quiz3 = r => quiz(r, [
+  {img: 'fus_estr', q: 'Los anillos transversales del fuselaje se llaman…', o: ['Largueros', 'Costillas', 'Cuadernas', 'Larguerillos'], a: 2, e: 'Cuadernas (frames). Las costillas son su equivalente en el ala.'},
+  {img: 'largueros', q: '¿Qué elemento del ala soporta sobre todo la flexión?', o: ['Las costillas', 'Los largueros', 'El borde de ataque', 'Los flaps'], a: 1, e: 'Los largueros van de la raíz a la punta y forman el cajón del ala.'},
+  {img: 'tanques', q: '¿Por qué se lleva el combustible en el ala?', o: ['Porque allí hace más frío', 'Alivia la flexión del ala y libera espacio en la cabina', 'Porque está más cerca de la APU', 'Para aumentar la resistencia'], a: 1, e: 'Su peso se opone a la sustentación justo donde esta actúa.'},
+  {img: 's_hid', q: '¿Qué sistema mueve normalmente el tren, los frenos y las superficies de control?', o: ['Neumático', 'Hidráulico', 'De combustible', 'De oxígeno'], a: 1, e: 'El hidráulico, con varios circuitos independientes.'},
+  {img: 'apu', q: 'La APU sirve para…', o: ['Dar empuje extra en el despegue', 'Dar potencia eléctrica y neumática con los motores parados', 'Presurizar los depósitos', 'Mover el timón de dirección'], a: 1, e: 'Unidad de potencia auxiliar, normalmente en el cono de cola.'},
+  {img: 'plato', q: '¿Qué mando sube o baja todo el plato oscilante a la vez?', o: ['Cíclico', 'Colectivo', 'Pedales', 'Gases'], a: 1, e: 'El colectivo cambia el paso de todas las palas por igual; el cíclico inclina el plato.'},
+  {img: 'antipar', q: 'El rotor de cola sirve para…', o: ['Dar empuje hacia delante', 'Compensar el par de reacción y controlar la guiñada', 'Controlar el cabeceo', 'Refrigerar el motor'], a: 1, e: 'Sin él, el fuselaje giraría en sentido contrario al rotor principal.'},
+  {img: 'b_rig', q: '¿Qué buje transmite más esfuerzos al fuselaje?', o: ['Articulado', 'Semirrígido', 'Rígido', 'Todos igual'], a: 2, e: 'El rígido solo tiene la articulación de paso.'},
+]);
+
+/* ---------- start ---------- */
+function start() {
+  if (window.renderMathInElement) try { renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}], throwOnError: false}); } catch (e) {}
+  fit();
+  go(Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1));
+}
+if (document.readyState === 'complete') start(); else addEventListener('load', start);
+})();
+
+</script>
+</body>
+</html>

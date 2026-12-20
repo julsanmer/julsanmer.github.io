@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tema 1 · Introducción general del entorno aeroespacial</title>
+<meta name="claude:search" content="Presentación interactiva en HTML del Tema 1 de Introducción a la Ingeniería Aeroespacial: clasificación de vehículos aeroespaciales, sistemas de propulsión, infraestructuras terrestres, tráfico aéreo e industria. Se navega con flechas o deslizando, e incluye visualizadores con deslizadores, mapas clicables y preguntas de repaso, sobre fondo claro.">
+<!--
+  Tema 1 como presentación HTML interactiva (escenario de 1280 x 720).
+  Teclas: flechas / RePág / AvPág / espacio = avanzar o retroceder; Inicio / Fin; f = pantalla completa; número + Intro = ir a la diapositiva.
+  Las imágenes están en img/. Las fórmulas usan KaTeX (cdnjs); sin red se ven como texto.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Saira+Semi+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{
+  --bg:#f3f6f8; --panel:#ffffff; --ink:#14202a; --muted:#5a6976; --line:#d4dce2; --soft:#e6edf2;
+  --accent:#1c5d85; --hot:#b3261e; --ok:#17794a;
+  --veh:#1c5d85; --pro:#d9661f; --inf:#1f8a4c; --atc:#b0408f; --ind:#6b4fb3;
+  --f-display:"Saira Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#dfe6ec;overflow:hidden}
+body{font:400 25px/1.32 var(--f-body);color:var(--ink)}
+.stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0;background:var(--bg);overflow:hidden;box-shadow:0 6px 30px rgba(20,32,42,.18)}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:30px 56px 46px;--sc:var(--accent)}
+.slide.on{display:flex}
+.slide[data-s="veh"]{--sc:var(--veh)} .slide[data-s="pro"]{--sc:var(--pro)} .slide[data-s="inf"]{--sc:var(--inf)} .slide[data-s="atc"]{--sc:var(--atc)} .slide[data-s="ind"]{--sc:var(--ind)}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;margin:0;letter-spacing:.005em;text-wrap:balance}
+h2{font-size:42px;line-height:1.08;margin-bottom:18px}
+h2 small{display:block;font:500 16px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--sc);margin-bottom:9px}
+h3{font-size:27px;margin:0 0 8px;color:var(--sc)}
+p{margin:0 0 12px}
+ul{margin:0;padding-left:1.05em}
+li{margin:0 0 10px}
+li::marker{color:var(--sc)}
+b,strong{font-weight:600}
+em.k{font-style:normal;color:var(--hot);font-weight:500}
+.muted{color:var(--muted)} .small{font-size:19px;line-height:1.3} .mono{font-family:var(--f-mono)}
+.cols{display:flex;gap:32px;flex:1;min-height:0}
+.cols>*{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+.cols .narrow{flex:0 0 420px} .cols .wide{flex:1.6}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 20px}
+.formula{background:var(--panel);border:2px solid var(--sc);border-radius:14px;padding:8px 20px;display:inline-block;font-size:26px}
+.take{margin-top:auto;padding-top:10px;font-size:22px;border-top:1px solid var(--line);color:var(--ink)}
+.take b{color:var(--sc)}
+figure{margin:0;display:flex;flex-direction:column;min-width:0;min-height:0;flex:1}
+.frame{position:relative;flex:1;min-height:0;background:#fff;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.frame>img{position:absolute;left:6px;top:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:contain}
+.frame.cover>img{left:0;top:0;width:100%;height:100%;object-fit:cover}
+figcaption{font-size:16.5px;color:var(--muted);margin-top:5px;line-height:1.2}
+.gal{display:grid;gap:12px;flex:1;min-height:0}
+.gal>figure{min-height:0}
+.gal .frame,.cols>figure .frame,.cols>div>figure .frame{background:none;border:0;border-radius:0}
+.gal .frame>img,.cols .frame>img{left:0;top:0;width:100%;height:100%}
+.gal:not(.r2)>figure{justify-content:center}
+.gal:not(.r2) .frame{flex:0 1 auto}
+.gal:not(.r2) .frame>img{position:static;display:block;width:100%;height:auto;max-height:430px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))} .g3{grid-template-columns:repeat(3,minmax(0,1fr))} .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.r2{grid-template-rows:repeat(2,minmax(0,1fr))}
+.src{margin-top:auto;padding-top:6px;border-top:1px solid var(--line);font-size:15.5px;color:var(--muted)}
+/* title, contents and section slides */
+.slide.title{justify-content:center;padding-left:90px;background:linear-gradient(90deg,var(--bg) 0 58%,transparent 58%)}
+.slide.title .hero{position:absolute;right:0;top:0;bottom:0;width:42%;background:#fff}
+.slide.title .hero img{width:100%;height:100%;object-fit:cover}
+.slide.title h1{font-size:66px;line-height:1.02;max-width:640px;position:relative}
+.slide.title .sub{font:500 18px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:20px}
+.slide.title .who{margin-top:38px;font-size:20px;color:var(--muted);max-width:620px}
+.slide.sec{justify-content:center;padding:0 90px;background:var(--panel)}
+.slide.sec::before{content:"";position:absolute;left:0;top:0;bottom:0;width:22px;background:var(--sc)}
+.slide.sec .num{font:700 150px/1 var(--f-display);color:var(--sc);opacity:.18;position:absolute;right:80px;top:60px}
+.slide.sec h2{font-size:68px;margin-bottom:22px;max-width:900px}
+.slide.sec p{font-size:27px;max-width:860px;color:var(--muted)}
+.slide.sec .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.chip{font:500 18px/1 var(--f-body);padding:9px 14px;border-radius:30px;background:var(--soft);color:var(--ink);border:0;cursor:pointer}
+.chip:hover{background:var(--sc);color:#fff}
+.toc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;flex:1;min-height:0;margin-top:6px}
+.toc button{all:unset;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-top:8px solid var(--c);border-radius:12px;padding:16px 16px;display:flex;flex-direction:column;gap:8px;font-size:18px;line-height:1.3;color:var(--muted)}
+.toc button:hover{box-shadow:0 4px 14px rgba(0,0,0,.1)}
+.toc b{font:600 26px/1.1 var(--f-display);color:var(--ink)}
+.toc .n{font:700 40px/1 var(--f-display);color:var(--c)}
+.toc img{width:100%;flex:1;min-height:0;object-fit:cover;border-radius:8px;margin-top:6px}
+/* cards */
+.cards{display:grid;gap:12px;flex:1;min-height:0}
+.card{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--sc);border-radius:10px;padding:10px 14px;font-size:19px;line-height:1.28;display:flex;flex-direction:column;min-height:0}
+.card b.t{font:600 24px/1.1 var(--f-display);margin-bottom:4px}
+.card img{width:100%;flex:1;min-height:0;object-fit:cover;border-radius:6px;margin-top:8px}
+.card.ic img{object-fit:contain;background:#fff}
+/* tables */
+table.t{border-collapse:collapse;width:100%;font-size:21px}
+table.t td,table.t th{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+table.t th{font:500 15px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+table.t tr.hl td{background:color-mix(in srgb,var(--sc) 12%,white)}
+table.t tbody tr{cursor:pointer}
+.yes{color:var(--ok);font-weight:600} .no{color:var(--hot);font-weight:600}
+/* interactive widgets */
+.viz{flex:1;min-height:0;display:flex;gap:22px}
+.viz .pane{background:var(--panel);border:1px solid var(--line);border-radius:14px;position:relative;overflow:hidden;min-width:0}
+.viz .ctl{flex:0 0 360px;display:flex;flex-direction:column;gap:12px;font-size:19px}
+.viz svg{display:block;width:100%;height:100%}
+.ctl label{display:flex;justify-content:space-between;font-size:17px;color:var(--muted)}
+.ctl label output{font-family:var(--f-mono);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--sc);height:28px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.btn{font:500 16px/1 var(--f-body);padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.seg button.on,.btn.on{background:var(--sc);border-color:var(--sc);color:#fff}
+.readout{background:var(--soft);border-radius:10px;padding:10px 14px;font-size:18px;line-height:1.35}
+.readout .big{font:600 30px/1.1 var(--f-display);color:var(--sc)}
+.hint{font-size:15.5px;color:var(--muted)}
+.info{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--sc);border-radius:10px;padding:12px 16px;font-size:19px;line-height:1.32;display:flex;flex-direction:column;gap:6px;min-height:0}
+.info h3{margin:0}
+.info img{width:100%;max-height:220px;object-fit:contain;border-radius:6px;background:#fff}
+/* quiz */
+.quiz{display:flex;gap:24px;flex:1;min-height:0}
+.quiz .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quiz .opts button{font:500 20px/1.2 var(--f-body);padding:14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;text-align:left;color:var(--ink)}
+.quiz .opts button.right{background:#dff3e8;border-color:var(--ok)}
+.quiz .opts button.wrong{background:#fbe4e2;border-color:var(--hot)}
+.quiz .fb{min-height:56px;font-size:19px}
+/* timeline */
+.tl{position:relative;height:150px;margin:6px 0 10px}
+.tl .axis{position:absolute;left:0;right:0;top:70px;height:4px;background:var(--line);border-radius:2px}
+.tl button{position:absolute;top:58px;width:28px;height:28px;margin-left:-14px;border-radius:50%;border:4px solid var(--panel);background:var(--sc);cursor:pointer;box-shadow:0 0 0 1px var(--line)}
+.tl button.on{background:var(--hot);transform:scale(1.25)}
+.tl span{position:absolute;font:500 15px/1.1 var(--f-mono);color:var(--muted);transform:translateX(-50%);white-space:nowrap}
+/* chrome */
+.foot{position:absolute;left:56px;right:56px;bottom:13px;display:flex;justify-content:space-between;font:500 13px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);pointer-events:none}
+.bar{position:absolute;left:0;bottom:0;height:4px;background:var(--accent);transition:width .25s}
+.navb{position:absolute;bottom:6px;display:flex;gap:6px;left:50%;transform:translateX(-50%)}
+.navb button{width:34px;height:26px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font:500 16px/1 var(--f-body);cursor:pointer;padding:0}
+.katex{font-size:1.05em}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* image mosaics */
+.mos{display:grid;gap:10px;flex:1;min-height:0;min-width:0}
+.mos>figure{position:relative;min-height:0;min-width:0;border-radius:10px;overflow:hidden;background:#fff;border:1px solid var(--line);display:block}
+.mos .frame{position:absolute;inset:0;border:0;border-radius:0;background:none}
+.mos .frame>img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;max-height:none}
+.mos>figure.soft .frame::before{content:"";position:absolute;inset:-28px;background:var(--bgimg) center/cover no-repeat;filter:blur(20px) brightness(.92) saturate(.9)}
+.mos>figure.soft .frame>img{object-fit:contain}
+.mos>figure.ct .frame{inset:6px 6px 30px 6px}
+.mos>figure.ct .frame>img{object-fit:contain}
+.mos figcaption{position:absolute;left:0;right:0;bottom:0;margin:0;padding:18px 10px 6px;color:#fff;font-size:15px;line-height:1.2;background:linear-gradient(transparent,rgba(12,24,34,.78))}
+.mos>figure.ct figcaption{background:none;color:var(--muted);padding:4px 10px 6px}
+.m2{grid-template-columns:repeat(2,minmax(0,1fr))} .m2v{grid-template-rows:repeat(2,minmax(0,1fr))}
+.m3{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))} .m3>figure:first-child{grid-row:span 2}
+.m4{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.m6{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.m8{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.m4r{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+/* text columns beside image mosaics: larger type and vertical rhythm */
+.cols:has(>.mos)>div:not(.mos){justify-content:flex-start}
+.cols:has(>.mos)>div:not(.mos)>ul{font-size:21.5px;line-height:1.38;display:flex;flex-direction:column;gap:22px;padding-top:6px}
+.cols:has(>.mos)>div:not(.mos)>ul>li{margin:0}
+.cols:has(>.mos)>div:not(.mos)>ul ul{margin-top:10px;font-size:20px}
+.cols:has(>.mos)>div:not(.mos)>ul ul li{margin-bottom:8px}
+.cols:has(>.mos)>div:not(.mos)>.info{margin-bottom:18px!important;padding:16px 18px;font-size:20.5px}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+<svg width="0" height="0" style="position:absolute"><defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker>
+  <marker id="ar-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#14202a"/></marker>
+  <marker id="ar-hot" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker>
+  <marker id="ar-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#17794a"/></marker>
+  <marker id="ar-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c5d85"/></marker>
+  <marker id="ar-pro" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9661f"/></marker>
+</defs></svg>
+
+<!-- ===================== PORTADA Y CONTENIDO ===================== -->
+<section class="slide title on" data-title="Portada">
+  <div class="hero"><img src="img/v22_vuelo.jpg" alt="V-22 Osprey en vuelo"></div>
+  <div class="sub">Introducción a la Ingeniería Aeroespacial · Tema 1</div>
+  <h1>Introducción general del entorno aeroespacial</h1>
+  <div class="who">Sergio Esteban Roncero · Francisco Gavilán Jiménez<br>Departamento de Ingeniería Aeroespacial y Mecánica de Fluidos · Escuela Técnica Superior de Ingeniería · Universidad de Sevilla</div>
+  <div class="who small" style="margin-top:20px">Flechas o deslizar para avanzar · las diapositivas marcadas con ▶ son interactivas</div>
+</section>
+
+<section class="slide" data-title="Contenido">
+  <h2><small>Mapa del tema</small>Cinco preguntas para entender el sector</h2>
+  <div class="toc">
+    <button style="--c:var(--veh)" data-go="sec-veh"><span class="n">1</span><b>¿Cómo vuela?</b>Volar es vencer al peso: flotar, sustentarse con un ala, empujar con un cohete u orbitar. De ahí sale la clasificación de los vehículos.<img src="img/a380.jpg" alt=""></button>
+    <button style="--c:var(--pro)" data-go="sec-pro"><span class="n">2</span><b>¿Qué lo empuja?</b>Sistemas de propulsión: hélice, chorro y cohete.<img src="img/ge90.jpg" alt=""></button>
+    <button style="--c:var(--inf)" data-go="sec-inf"><span class="n">3</span><b>¿Qué necesita en tierra?</b>Aeropuertos, bases de lanzamiento, centros de control y seguimiento.<img src="img/ksc.jpg" alt=""></button>
+    <button style="--c:var(--atc)" data-go="sec-atc"><span class="n">4</span><b>¿Cómo se ordena el cielo?</b>Gestión del tráfico aéreo y, cada vez más, del tráfico espacial.<img src="img/torre.jpg" alt=""></button>
+    <button style="--c:var(--ind)" data-go="sec-ind"><span class="n">5</span><b>¿Quién lo hace?</b>Industria: diseño, ensayos, producción y mantenimiento.<img src="img/a400m_fal.jpg" alt=""></button>
+  </div>
+</section>
+
+<!-- ===================== 1. VEHÍCULOS ===================== -->
+<section class="slide sec" data-s="veh" id="sec-veh" data-title="Vehículos">
+  <div class="num">1</div>
+  <h2>¿Cómo vuela? Los vehículos aeroespaciales</h2>
+  <p>Todo lo que vuela tiene que <b>vencer a su peso</b>. Según de dónde saca la fuerza para hacerlo se ordenan los vehículos; después, por dónde operan y a qué velocidad.</p>
+  <div class="chips"><button class="chip" data-go="v-peso">Vencer al peso</button><button class="chip" data-go="v-mapa">Mapa interactivo</button><button class="chip" data-go="v-arq">Aerostatos</button><button class="chip" data-go="v-aerod">Aerodinos</button><button class="chip" data-go="v-mach">Velocidad</button><button class="chip" data-go="v-rot">Ala giratoria</button><button class="chip" data-go="v-esp">Espaciales y cohetes</button></div>
+</section>
+
+<section class="slide" data-s="veh" id="v-peso" data-title="Vencer al peso">
+  <h2><small>▶ Interactivo · la idea de partida</small>Volar es vencer al peso</h2>
+  <div class="viz">
+    <div class="pane" style="flex:1"><svg id="pesosvg" viewBox="0 0 640 470"></svg></div>
+    <div class="ctl" style="flex:0 0 440px">
+      <div class="seg" id="pesobtn"></div>
+      <div class="info" id="pesoinfo" style="flex:1"></div>
+    </div>
+  </div>
+  <div class="take" style="font-size:21px">El peso <b>W = m·g</b> siempre tira hacia abajo. Lo que distingue a un vehículo de otro es <b>de dónde sale la fuerza</b> que lo compensa.</div>
+</section>
+
+<section class="slide" data-s="veh" id="v-mapa" data-title="Mapa de vehículos">
+  <h2><small>▶ Interactivo · clasificación</small>Un mapa de todos los vehículos del tema</h2>
+  <div class="viz">
+    <div class="pane" style="flex:1.45"><svg id="tree" viewBox="0 0 760 540"></svg></div>
+    <div class="info" id="treeinfo" style="flex:1"></div>
+  </div>
+  <div class="hint" style="margin-top:6px">Pulsa una caja para ver su definición. «Ir a la diapositiva» lleva a su explicación.</div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Dos formas de sostenerse">
+  <h2><small>La primera gran división</small>Dos formas de sostenerse en el aire</h2>
+  <div class="cols">
+    <div>
+      <h3>Aerostatos: flotan</h3>
+      <p class="small">La aeronave en conjunto es <b>menos densa</b> que el aire que desplaza. La sustentación es <b>estática</b> (principio de Arquímedes): existe aunque la aeronave esté parada.</p>
+      <figure><div class="frame"><img src="img/globo_aire.jpg" alt="Globo de aire caliente" loading="lazy"></div><figcaption>Globo de aire caliente</figcaption></figure>
+    </div>
+    <div>
+      <h3>Aerodinos: se apoyan en el aire</h3>
+      <p class="small">Son <b>más densos</b> que el aire. La sustentación es <b>dinámica</b>: aparece solo cuando un ala (fija o giratoria) se mueve respecto al aire.</p>
+      <figure><div class="frame"><img src="img/cessna.jpg" alt="Cessna 182: ala fija" loading="lazy"></div><figcaption>Cessna 182: ala fija</figcaption></figure>
+    </div>
+  </div>
+  <div class="take">Idea clave: <b>flotar</b> (aerostato) frente a <b>empujar aire hacia abajo con un ala</b> (aerodino). El resto de la clasificación de aeronaves cuelga de esta división.</div>
+</section>
+
+<section class="slide" data-s="veh" id="v-arq" data-title="Arquímedes">
+  <h2><small>▶ Interactivo · aerostatos</small>¿Sube o baja el globo? Principio de Arquímedes</h2>
+  <div class="viz">
+    <div class="pane" style="flex:1"><svg id="arqsvg" viewBox="0 0 640 520"></svg></div>
+    <div class="ctl">
+      <div class="seg" id="arqgas"><button data-g="aire" class="on">Aire caliente</button><button data-g="he">Helio</button><button data-g="h2">Hidrógeno</button></div>
+      <div id="arqTrow"><label>Temperatura interior <output id="arqTo"></output></label><input type="range" id="arqT" min="15" max="120" value="100"></div>
+      <label>Volumen de la envoltura <output id="arqVo"></output></label><input type="range" id="arqV" min="500" max="6000" step="100" value="2800">
+      <label>Masa de estructura + carga <output id="arqMo"></output></label><input type="range" id="arqM" min="100" max="2500" step="10" value="700">
+      <div class="readout" id="arqout"></div>
+      <div class="hint">Nivel del mar, aire exterior a 15 °C (ρ = 1,225 kg/m³). Helio e hidrógeno a la misma presión y temperatura que el aire.</div>
+    </div>
+  </div>
+  <div class="take" style="font-size:21px">Fuerza neta hacia arriba: &nbsp;$F = V\,g\,(\rho_\text{aire}-\rho_\text{gas}) - m\,g$. &nbsp;Por eso un globo de aire caliente necesita mucho más volumen que uno de helio.</div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Globos">
+  <h2><small>Aerostatos</small>Globos: sin propulsión, a merced del viento</h2>
+  <div class="cols">
+    <div class="narrow">
+      <ul class="small">
+        <li><b>Envoltura</b> con un gas más ligero que el aire (aire caliente, helio).</li>
+        <li><b>Barquilla</b> o carga suspendida.</li>
+        <li>Sin propulsor: se dejan llevar por las corrientes y solo controlan su <b>altura</b> (calentando el aire o soltando lastre y gas).</li>
+        <li><b>Usos:</b> deporte y turismo, meteorología (globos sonda estratosféricos), publicidad.</li>
+        <li>Los hermanos <b>Montgolfier</b> hicieron la primera demostración pública con un globo de aire caliente en <b>1783</b>.</li>
+      </ul>
+    </div>
+    <div class="mos m3">
+      <figure><div class="frame"><img src="img/globo_aire.jpg" alt="Globo de aire caliente" loading="lazy"></div><figcaption>Globo de aire caliente</figcaption></figure>
+      <figure class="ct"><div class="frame"><img src="img/montgolfier.jpg" alt="Montgolfier, grabado de época" loading="lazy"></div><figcaption>Montgolfier, grabado de época</figcaption></figure>
+      <figure><div class="frame"><img src="img/globo_meteo.jpg" alt="Lanzamiento de un globo meteorológico" loading="lazy"></div><figcaption>Lanzamiento de un globo meteorológico</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Dirigibles">
+  <h2><small>Aerostatos</small>Dirigibles: un globo con motor y timón</h2>
+  <div class="cols">
+    <div class="narrow">
+      <ul class="small">
+        <li>Aerostato con <b>propulsión</b> y <b>capacidad de maniobra</b>: puede gobernarse como una aeronave.</li>
+        <li>Forma alargada para reducir la <b>resistencia aerodinámica</b> al avanzar.</li>
+        <li>Gas sustentador: hoy <b>helio</b>, que no arde. El Hindenburg (1937) usaba hidrógeno, y su incendio marcó el fin de la era de los grandes dirigibles de pasajeros.</li>
+      </ul>
+    </div>
+    <div class="mos m3">
+      <figure><div class="frame"><img src="img/hindenburg.jpg" alt="Hindenburg, Lakehurst 1937" loading="lazy"></div><figcaption>Hindenburg, Lakehurst 1937</figcaption></figure>
+      <figure class="ct"><div class="frame"><img src="img/dirigible_fr.jpg" alt="Globo dirigible francés (s. XIX)" loading="lazy"></div><figcaption>Globo dirigible francés (s. XIX)</figcaption></figure>
+      <figure><div class="frame"><img src="img/dirigible_futuro.jpg" alt="¿Dirigibles del futuro?" loading="lazy"></div><figcaption>¿Dirigibles del futuro?</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="veh" id="v-aerod" data-title="Aerodinos">
+  <h2><small>Aerodinos</small>Más densos que el aire: la sustentación la generan las alas</h2>
+  <div class="cols">
+    <div class="wide">
+      <div class="cards" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <div class="card"><b class="t">Sin motor</b><div>Veleros y planeadores: transforman altura en distancia o aprovechan corrientes ascendentes.</div><img src="img/planeador.jpg" alt=""></div>
+        <div class="card"><b class="t">Ala fija</b><div>Aeroplanos. Se clasifican por dónde aterrizan (tierra, agua o ambos) y por su velocidad.</div><img src="img/b787.jpg" alt=""></div>
+        <div class="card"><b class="t">Ala giratoria</b><div>Autogiro, girodino, helicóptero y convertibles: las palas giran alrededor de un eje.</div><img src="img/bell206.jpg" alt=""></div>
+      </div>
+    </div>
+    <div class="narrow" style="flex:0 0 300px">
+      <div class="box small">
+        <b>Con motor</b>
+        <ul style="margin-top:6px">
+          <li>Ala fija
+            <ul><li>Anfibios, hidroaviones</li><li>Baja velocidad, subsónicos, supersónicos, hipersónicos</li></ul></li>
+          <li>Ala giratoria</li>
+          <li>Ornitóptero (alas batientes)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Anfibios e hidroaviones">
+  <h2><small>Ala fija · dónde aterrizan</small>Anfibios e hidroaviones</h2>
+  <div class="cols">
+    <div>
+      <h3>Anfibio: tierra y agua</h3>
+      <p class="small">Tiene casco o flotadores <b>y</b> tren de aterrizaje: opera desde pistas, hierba o agua.</p>
+      <div class="mos m2v"><figure><div class="frame"><img src="img/cl215.jpg" alt="Canadair CL-215" loading="lazy"></div><figcaption>Canadair CL-215</figcaption></figure><figure><div class="frame"><img src="img/be200.jpg" alt="Beriev Be-200 descargando agua" loading="lazy"></div><figcaption>Beriev Be-200 descargando agua</figcaption></figure></div>
+    </div>
+    <div>
+      <h3>Hidroavión: solo agua</h3>
+      <p class="small">Lleva <b>flotadores</b> o casco en lugar de ruedas: despega y amera en el agua.</p>
+      <div class="mos m2v"><figure><div class="frame"><img src="img/twin_otter.jpg" alt="DHC-6 Twin Otter con flotadores" loading="lazy"></div><figcaption>DHC-6 Twin Otter con flotadores</figcaption></figure><figure><div class="frame"><img src="img/spruce_goose.jpg" alt="Hughes H-4 «Spruce Goose» (único vuelo, 2-11-1947)" loading="lazy"></div><figcaption>Hughes H-4 «Spruce Goose» (único vuelo, 2-11-1947)</figcaption></figure></div>
+    </div>
+  </div>
+  <div class="take">El hidroavión más grande jamás construido, el <b>Spruce Goose</b>, tiene más envergadura que un A380 (97,5 m frente a 79,8 m).</div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Efecto suelo">
+  <h2><small>Ala fija · casos especiales</small>Vehículos de efecto suelo (WIG)</h2>
+  <div class="cols">
+    <div class="narrow">
+      <ul class="small">
+        <li><b>Wing In Ground effect:</b> vuelan muy cerca de la superficie. El suelo (o el agua) limita los torbellinos de punta de ala y aumenta la presión bajo ella: <b>más sustentación y menos resistencia inducida</b>.</li>
+        <li>Versiones soviéticas: los <b>ekranoplanos</b> (el «Monstruo del Caspio»).</li>
+        <li>Propuesta de Boeing Phantom Works: <b>Pelican ULTRA</b>, carga de 1400 t, alcance de 16 000 km y 152 m de envergadura.</li>
+      </ul>
+    </div>
+    <div class="mos m4">
+      <figure><div class="frame"><img src="img/kaspian.jpg" alt="Ekranoplano KM, «Monstruo del Caspio»" loading="lazy"></div><figcaption>Ekranoplano KM, «Monstruo del Caspio»</figcaption></figure>
+      <figure><div class="frame"><img src="img/ekranoplano.jpg" alt="Ekranoplano en vuelo" loading="lazy"></div><figcaption>Ekranoplano en vuelo</figcaption></figure>
+      <figure><div class="frame"><img src="img/pelican.jpg" alt="Boeing Pelican (concepto)" loading="lazy"></div><figcaption>Boeing Pelican (concepto)</figcaption></figure>
+      <figure><div class="frame"><img src="img/aerocon.jpg" alt="US Aerocon (concepto)" loading="lazy"></div><figcaption>US Aerocon (concepto)</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="veh" id="v-mach" data-title="Regímenes de velocidad">
+  <h2><small>▶ Interactivo · ala fija según velocidad</small>Número de Mach: de la avioneta al X-43A</h2>
+  <div class="viz" style="flex-direction:column;gap:12px">
+    <div class="pane" style="flex:1"><svg id="machsvg" viewBox="0 0 1160 300"></svg></div>
+    <div style="display:flex;flex-direction:row;gap:22px;align-items:flex-start;flex:0 0 auto" class="ctl">
+      <div style="flex:1"><label>Número de Mach <output id="machMo"></output></label><input type="range" id="machM" min="0" max="10" step="0.01" value="0.85"></div>
+      <div style="flex:1"><label>Altitud <output id="machHo"></output></label><input type="range" id="machH" min="0" max="30" step="0.5" value="11"></div>
+      <div class="readout" id="machout" style="flex:1.3;min-height:88px"></div>
+    </div>
+  </div>
+  <div class="take" style="font-size:20px">$M = V/a$, con $a=\sqrt{\gamma R T}$. La velocidad del sonido baja con la temperatura, así que el mismo Mach son menos km/h en altura. Pulsa un avión para saltar a su Mach.</div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Baja velocidad">
+  <h2><small>Ala fija · M &lt; 0,3 aprox.</small>Aviones de baja velocidad</h2>
+  <div class="cols">
+    <div class="narrow">
+      <ul class="small">
+        <li>Propulsión casi siempre por <b>hélice</b> (motor alternativo).</li>
+        <li><b>17 de diciembre de 1903:</b> primer vuelo propulsado y controlado de los hermanos Wright (Kitty Hawk), 12 s y 37 m.</li>
+        <li>Hoy el vuelo a motor de baja velocidad es una actividad <b>asequible</b>: avionetas, paramotores, ultraligeros y alas delta con motor.</li>
+      </ul>
+    </div>
+    <div class="mos m4">
+      <figure><div class="frame"><img src="img/wright.jpg" alt="Wright Flyer, 1903" loading="lazy"></div><figcaption>Wright Flyer, 1903</figcaption></figure>
+      <figure><div class="frame"><img src="img/cessna.jpg" alt="Cessna 182" loading="lazy"></div><figcaption>Cessna 182</figcaption></figure>
+      <figure><div class="frame"><img src="img/paramotor.jpg" alt="Paramotor" loading="lazy"></div><figcaption>Paramotor</figcaption></figure>
+      <figure><div class="frame"><img src="img/ala_delta_motor.jpg" alt="Ala delta con motor" loading="lazy"></div><figcaption>Ala delta con motor</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Subsónicos">
+  <h2><small>Ala fija · M ≈ 0,3 a 0,85</small>Aviones subsónicos: la gran mayoría de la flota actual</h2>
+  <div class="cols">
+    <div class="narrow" style="flex:0 0 360px">
+      <ul class="small">
+        <li>Vuelan cerca de la velocidad del sonido, típicamente <b>M ≈ 0,78 a 0,85</b> en crucero.</li>
+        <li>El <b>Messerschmitt Me 262</b> voló con turborreactores el 18 de julio de 1942: el primer caza a reacción operativo.</li>
+        <li>Toda la aviación comercial actual: familias B737, B747, B787, A320, A380…</li>
+      </ul>
+    </div>
+    <div class="mos m6">
+      <figure><div class="frame"><img src="img/me262.jpg" alt="Messerschmitt Me 262" loading="lazy"></div><figcaption>Messerschmitt Me 262</figcaption></figure>
+      <figure><div class="frame"><img src="img/b737.jpg" alt="Boeing 737" loading="lazy"></div><figcaption>Boeing 737</figcaption></figure>
+      <figure><div class="frame"><img src="img/b747.jpg" alt="Boeing 747" loading="lazy"></div><figcaption>Boeing 747</figcaption></figure>
+      <figure><div class="frame"><img src="img/a380.jpg" alt="Airbus A380" loading="lazy"></div><figcaption>Airbus A380</figcaption></figure>
+      <figure><div class="frame"><img src="img/b787.jpg" alt="Boeing 787" loading="lazy"></div><figcaption>Boeing 787</figcaption></figure>
+      <figure><div class="frame"><img src="img/a380_frente.jpg" alt="A380, vista frontal" loading="lazy"></div><figcaption>A380, vista frontal</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Comparativa de tamaños">
+  <h2><small>▶ Interactivo · escala</small>¿Cómo de grandes son? Comparativa en planta</h2>
+  <div class="viz">
+    <div class="pane" style="flex:1"><svg id="sizesvg" viewBox="0 0 760 520"></svg></div>
+    <div class="ctl" style="flex:0 0 340px">
+      <div class="hint">Marca los aviones que quieras superponer (misma escala, siluetas simplificadas).</div>
+      <div id="sizebtns" style="display:flex;flex-direction:column;gap:6px"></div>
+      <div class="readout" id="sizeout"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Supersónicos">
+  <h2><small>Ala fija · M &gt; 1</small>Aviones supersónicos: romper la barrera del sonido</h2>
+  <div class="cols">
+    <div>
+      <ul class="small">
+        <li><b>14 de octubre de 1947:</b> Chuck Yeager supera por primera vez Mach 1 en vuelo horizontal con el avión cohete <b>Bell X-1</b>.</li>
+        <li><b>Tu-144</b> (URSS): primer vuelo el 31-12-1968, dos meses antes que el Concorde; supera Mach 1 el 5-6-1969 y Mach 2 el 26-5-1970, primer transporte comercial en hacerlo.</li>
+        <li><b>Concorde</b>: crucero a M 2,04, en servicio de 1976 a 2003.</li>
+        <li>Grandes problemas: <b>estampido sónico</b>, consumo y ruido, que limitaron su uso comercial.</li>
+      </ul>
+    </div>
+    <div class="mos m3" style="flex:1.3">
+      <figure><div class="frame"><img src="img/concorde.jpg" alt="Concorde" loading="lazy"></div><figcaption>Concorde</figcaption></figure>
+      <figure><div class="frame"><img src="img/bellx1.jpg" alt="Bell X-1" loading="lazy"></div><figcaption>Bell X-1</figcaption></figure>
+      <figure><div class="frame"><img src="img/tu144.jpg" alt="Tupolev Tu-144" loading="lazy"></div><figcaption>Tupolev Tu-144</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Supersónicos II">
+  <h2><small>Ala fija · M &gt; 1</small>Más rápido y más alto: SR-71 y SpaceShipOne</h2>
+  <div class="cols">
+    <div>
+      <ul class="small">
+        <li><b>Lockheed SR-71 Blackbird:</b> reconocimiento estratégico, Mach 3+ (unos 3500 km/h a 24 000 m).</li>
+        <li><b>SpaceShipOne</b> (Scaled Composites): el 4-10-2004 alcanzó el espacio por segunda vez en 15 días y ganó el Ansari X Prize, dotado con 10 millones de dólares. Primer vehículo tripulado de capital privado en llegar al espacio; máximo M 3,09.</li>
+        <li>Lo lanza en altura un avión nodriza, el White Knight.</li>
+      </ul>
+    </div>
+    <div class="mos m2v" style="flex:1.3">
+      <figure><div class="frame"><img src="img/sr71.jpg" alt="Lockheed SR-71" loading="lazy"></div><figcaption>Lockheed SR-71</figcaption></figure>
+      <figure><div class="frame"><img src="img/ss1.jpg" alt="SpaceShipOne" loading="lazy"></div><figcaption>SpaceShipOne</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Hipersónicos">
+  <h2><small>Ala fija · M &gt; 5</small>Aviones hipersónicos</h2>
+  <div class="cols">
+    <div>
+      <ul class="small">
+        <li>Más de <b>cinco veces</b> la velocidad del sonido.</li>
+        <li>Propulsión cohete (a veces combinada con estatorreactores); funcionan solo unos minutos.</li>
+        <li><b>North American X-15</b> (vuelos 1959–1968): récord de velocidad de M 6,7 (7274 km/h) y de altura de 107 960 m.</li>
+        <li><b>NASA X-43A</b> (2004): con un <b>scramjet</b> alcanzó M 6,8 en marzo y M 9,6 (unos 11 000 km/h) el 16 de noviembre.</li>
+      </ul>
+    </div>
+    <div class="mos m4" style="flex:1.3">
+      <figure><div class="frame"><img src="img/x15.jpg" alt="X-15" loading="lazy"></div><figcaption>X-15</figcaption></figure>
+      <figure><div class="frame"><img src="img/x43_vuelo.jpg" alt="X-43A tras la separación" loading="lazy"></div><figcaption>X-43A tras la separación</figcaption></figure>
+      <figure class="ct"><div class="frame"><img src="img/x43_perfil.jpg" alt="Perfil de misión del X-43A" loading="lazy"></div><figcaption>Perfil de misión del X-43A</figcaption></figure>
+      <figure><div class="frame"><img src="img/x43.jpg" alt="X-43A (recreación)" loading="lazy"></div><figcaption>X-43A (recreación)</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Línea temporal">
+  <h2><small>▶ Interactivo · historia</small>Dos siglos de hitos en una línea</h2>
+  <div class="tl" id="tl"><div class="axis"></div></div>
+  <div class="cols" style="gap:24px">
+    <div class="narrow" id="tlinfo" style="flex:0 0 480px"></div>
+    <figure><div class="frame"><img id="tlimg" src="img/montgolfier.jpg" alt=""></div></figure>
+  </div>
+</section>
+
+<section class="slide" data-s="veh" id="v-rot" data-title="Ala giratoria">
+  <h2><small>▶ Interactivo · ala giratoria</small>Cuatro maneras de usar un rotor</h2>
+  <p class="small">Aerodinos cuya sustentación procede del giro de palas alrededor de un eje. La diferencia está en <b>qué rotor tiene motor</b> y <b>quién produce la sustentación y el empuje</b>.</p>
+  <div class="cols">
+    <div class="wide">
+      <table class="t" id="rottab">
+        <thead><tr><th>Tipo</th><th>Rotor sustentador</th><th>Empuje horizontal</th><th>Vuelo a punto fijo</th></tr></thead>
+        <tbody>
+          <tr data-i="cierva_c19" data-c="La Cierva C.19"><td><b>Autogiro</b></td><td>Libre, en <b>autorrotación</b></td><td>Hélice con motor</td><td class="no">No</td></tr>
+          <tr data-i="rotodyne" data-c="Fairey Rotodyne"><td><b>Girodino</b></td><td>Con motor</td><td>Hélices con motor</td><td class="yes">Sí</td></tr>
+          <tr data-i="bell206" data-c="Bell 206 Jet Ranger"><td><b>Helicóptero</b></td><td>Con motor</td><td>El mismo rotor, inclinado</td><td class="yes">Sí</td></tr>
+          <tr data-i="v22" data-c="Bell-Boeing V-22 Osprey"><td><b>Convertible</b></td><td>Rotores basculantes</td><td>Los mismos rotores, girados</td><td class="yes">Sí</td></tr>
+        </tbody>
+      </table>
+      <div class="hint" style="margin-top:8px">Pulsa una fila para ver un ejemplo.</div>
+    </div>
+    <figure><div class="frame"><img id="rotimg" src="img/cierva_c19.jpg" alt=""></div><figcaption id="rotcap">La Cierva C.19</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Autogiro">
+  <h2><small>Ala giratoria</small>Autogiro: un invento español</h2>
+  <div class="cols">
+    <div class="narrow">
+      <ul class="small">
+        <li>Dos sistemas de alas giratorias:
+          <ul><li>Una <b>hélice con motor</b> da el empuje para vencer la resistencia.</li>
+          <li>Un <b>rotor libre</b>, sin potencia, da la sustentación por <b>autorrotación</b>: es el aire que lo atraviesa el que lo hace girar.</li></ul></li>
+        <li>No puede hacer <b>vuelo estacionario</b>.</li>
+        <li>Inventado por <b>Juan de la Cierva</b>: el C.4 voló en Getafe en enero de 1923.</li>
+      </ul>
+    </div>
+    <div class="mos m3">
+      <figure><div class="frame"><img src="img/cierva_c19.jpg" alt="La Cierva C.19" loading="lazy"></div><figcaption>La Cierva C.19</figcaption></figure>
+      <figure><div class="frame"><img src="img/cierva_c4.jpg" alt="La Cierva C.4" loading="lazy"></div><figcaption>La Cierva C.4</figcaption></figure>
+      <figure><div class="frame"><img src="img/autogiro_moderno.jpg" alt="ELA-07, autogiro actual" loading="lazy"></div><figcaption>ELA-07, autogiro actual</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Girodino y helicóptero">
+  <h2><small>Ala giratoria</small>Girodino y helicóptero</h2>
+  <div class="cols">
+    <div>
+      <h3>Girodino</h3>
+      <p class="small">Dos sistemas, <b>ambos con motor</b>: el rotor da sobre todo la sustentación y las hélices el empuje.</p>
+      <figure><div class="frame"><img src="img/rotodyne.jpg" alt="Fairey Rotodyne" loading="lazy"></div><figcaption>Fairey Rotodyne</figcaption></figure>
+    </div>
+    <div>
+      <h3>Helicóptero</h3>
+      <p class="small">El <b>rotor principal</b> da sustentación <b>y</b> empuje. El <b>rotor antipar</b> (de cola) compensa el par que el motor transmite al fuselaje. Hay configuraciones sin rotor de cola (NOTAR) o con varios rotores principales.</p>
+      <div class="mos m2"><figure><div class="frame"><img src="img/bell206.jpg" alt="Bell 206B Jet Ranger III" loading="lazy"></div><figcaption>Bell 206B Jet Ranger III</figcaption></figure><figure><div class="frame"><img src="img/notar.jpg" alt="MD 520N con sistema NOTAR" loading="lazy"></div><figcaption>MD 520N con sistema NOTAR</figcaption></figure></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Configuraciones de rotor">
+  <h2><small>▶ Interactivo · helicópteros</small>Configuraciones del rotor principal</h2>
+  <div class="cols">
+    <div class="narrow" style="flex:0 0 380px">
+      <div class="seg" id="cfgbtn" style="flex-direction:column;align-items:stretch"></div>
+      <div class="info" id="cfginfo" style="margin-top:12px"></div>
+    </div>
+    <figure><div class="frame"><img id="cfgimg" src="img/monorrotor.jpg" alt=""></div><figcaption id="cfgcap"></figcaption></figure>
+  </div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Convertible">
+  <h2><small>▶ Interactivo · convertibles</small>Inclinar el rotor: de helicóptero a avión</h2>
+  <div class="viz">
+    <div class="pane" style="flex:1"><svg id="convsvg" viewBox="0 0 700 480"></svg></div>
+    <div class="ctl">
+      <label>Inclinación de las góndolas <output id="convAo"></output></label><input type="range" id="convA" min="0" max="90" value="90">
+      <label>Velocidad de avance <output id="convVo"></output></label><input type="range" id="convV" min="0" max="500" step="5" value="0">
+      <div class="readout" id="convout"></div>
+      <div class="hint">Modelo didáctico: empuje del rotor fijo, sustentación del ala ∝ V². Peso = 100 %.</div>
+    </div>
+  </div>
+  <div class="take" style="font-size:20px">Un único sistema de rotores da <b>sustentación</b> (vertical, en despegue) y <b>empuje</b> (horizontal, en crucero). En crucero la sustentación pasa al ala fija.</div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Rotor y ala inclinables">
+  <h2><small>Ala giratoria · convertibles</small>Rotor inclinable frente a ala inclinable</h2>
+  <div class="cols">
+    <div>
+      <h3>Rotor inclinable (tilt-rotor)</h3>
+      <ul class="small"><li>Solo giran las <b>góndolas</b> con los rotores, en la punta del ala.</li><li>Velocidades de avance considerables (≈ 550 km/h).</li><li>Problemas aeroelásticos en la conversión; más peso y complejidad.</li></ul>
+      <div class="mos m2"><figure><div class="frame"><img src="img/v22_carga.jpg" alt="V-22 Osprey" loading="lazy"></div><figcaption>V-22 Osprey</figcaption></figure><figure class="ct"><div class="frame"><img src="img/xv3.jpg" alt="Bell XV-3, secuencia de conversión" loading="lazy"></div><figcaption>Bell XV-3, secuencia de conversión</figcaption></figure></div>
+    </div>
+    <div>
+      <h3>Ala inclinable (tilt-wing)</h3>
+      <ul class="small"><li>Gira <b>el ala entera</b> con las hélices montadas.</li><li>El eje de giro está sobre el fuselaje: más sencillo y ligero.</li><li>Riesgo de <b>entrada en pérdida</b> del ala durante la conversión.</li></ul>
+      <div class="mos m2"><figure><div class="frame"><img src="img/cl84.jpg" alt="Canadair CL-84" loading="lazy"></div><figcaption>Canadair CL-84</figcaption></figure><figure><div class="frame"><img src="img/x18.jpg" alt="Hiller X-18" loading="lazy"></div><figcaption>Hiller X-18</figcaption></figure></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Ornitóptero">
+  <h2><small>Aerodinos</small>Ornitóptero: volar como un pájaro</h2>
+  <div class="cols">
+    <div class="narrow">
+      <ul class="small">
+        <li>Obtiene sustentación y empuje del <b>batimiento de sus alas</b>, como las aves.</li>
+        <li>Complejidad mecánica y estructural enorme y <b>rendimientos muy bajos</b>.</li>
+        <li>Hoy interesa sobre todo en <b>microvehículos</b> que imitan a insectos.</li>
+      </ul>
+    </div>
+    <div class="mos m4">
+      <figure><div class="frame"><img src="img/orni_schmid.jpg" alt="Ornitóptero de Schmid, 1942" loading="lazy"></div><figcaption>Ornitóptero de Schmid, 1942</figcaption></figure>
+      <figure><div class="frame"><img src="img/orni_utias.jpg" alt="Ornitóptero UTIAS" loading="lazy"></div><figcaption>Ornitóptero UTIAS</figcaption></figure>
+      <figure><div class="frame"><img src="img/orni_rojo.jpg" alt="Microornitóptero" loading="lazy"></div><figcaption>Microornitóptero</figcaption></figure>
+      <figure><div class="frame"><img src="img/orni_amarillo.jpg" alt="Microornitóptero" loading="lazy"></div><figcaption>Microornitóptero</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="veh" id="v-esp" data-title="Vehículos espaciales">
+  <h2><small>Más allá de la atmósfera</small>Vehículos espaciales</h2>
+  <div class="cards" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    <div class="card"><b class="t">Satélites</b><div>Telecomunicaciones, observación de la Tierra, astronomía, navegación.</div><img src="img/hubble.jpg" alt="Hubble"><span class="hint">Telescopio Hubble</span></div>
+    <div class="card"><b class="t">Estaciones orbitales</b><div>Salyut, Skylab, Mir, ISS, Tiangong.</div><img src="img/iss.jpg" alt="ISS"><span class="hint">Estación Espacial Internacional</span></div>
+    <div class="card"><b class="t">Sondas interplanetarias</b><div>Exploran otros cuerpos del sistema solar.</div><img src="img/sonda.jpg" alt="Sonda"><span class="hint">Sonda interplanetaria</span></div>
+    <div class="card"><b class="t">Módulos de descenso</b><div>Llevan carga o tripulación de vuelta a una superficie.</div><img src="img/soyuz.jpg" alt="Soyuz"><span class="hint">Soyuz</span></div>
+  </div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Lanzadores">
+  <h2><small>Vehículos cohete</small>Lanzadores: subir carga a órbita</h2>
+  <div class="cols">
+    <div class="narrow" style="flex:0 0 330px">
+      <ul class="small">
+        <li>Varias <b>etapas</b> que se desprenden al agotarse.</li>
+        <li>De pequeños (Pegasus, lanzado desde un avión) a gigantes (Saturn V, SLS, Starship).</li>
+        <li>Se comparan por <b>altura</b> y por <b>masa puesta en órbita baja</b>.</li>
+      </ul>
+      <figure><div class="frame"><img src="img/pegasus.jpg" alt="Pegasus bajo el ala de su avión nodriza" loading="lazy"></div><figcaption>Pegasus bajo el ala de su avión nodriza</figcaption></figure>
+    </div>
+    <div class="mos m2">
+      <figure class="ct"><div class="frame"><img src="img/lanzadores1.jpg" alt="Lanzadores de gran capacidad, a escala" loading="lazy"></div><figcaption>Lanzadores de gran capacidad, a escala</figcaption></figure>
+      <figure class="ct"><div class="frame"><img src="img/lanzadores2.jpg" alt="Lanzadores pequeños y medianos, a escala" loading="lazy"></div><figcaption>Lanzadores pequeños y medianos, a escala</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Transbordadores">
+  <h2><small>Vehículos cohete</small>Transbordadores: Space Shuttle y Buran</h2>
+  <div class="mos m4r">
+    <figure><div class="frame"><img src="img/shuttle.jpg" alt="Space Shuttle en la plataforma" loading="lazy"></div><figcaption>Space Shuttle en la plataforma</figcaption></figure>
+    <figure><div class="frame"><img src="img/buran.jpg" alt="Buran sobre el lanzador Energía" loading="lazy"></div><figcaption>Buran sobre el lanzador Energía</figcaption></figure>
+    <figure class="ct"><div class="frame"><img src="img/shuttle_conf.jpg" alt="Configuración del Shuttle" loading="lazy"></div><figcaption>Configuración del Shuttle</figcaption></figure>
+    <figure class="ct"><div class="frame"><img src="img/shuttle_mision.jpg" alt="Perfil de misión del Shuttle" loading="lazy"></div><figcaption>Perfil de misión del Shuttle</figcaption></figure>
+  </div>
+  <div class="take">Primer intento de lanzador <b>parcialmente reutilizable</b>: el orbitador y los aceleradores sólidos se recuperaban; el tanque externo, no.</div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Misiles">
+  <h2><small>▶ Interactivo · vehículos cohete</small>Misiles: balísticos frente a crucero</h2>
+  <div class="viz">
+    <div class="pane" style="flex:1"><svg id="missvg" viewBox="0 0 760 380"></svg></div>
+    <div class="ctl" style="flex:0 0 380px">
+      <div class="seg" id="misbtn"><button data-m="bal" class="on">Balístico</button><button data-m="cru">Crucero</button><button class="btn" id="misgo">▶ Lanzar</button></div>
+      <div class="info" id="misinfo"></div>
+    </div>
+  </div>
+  <div class="take" style="font-size:20px">Misil: <b>proyectil autopropulsado</b> que puede ser guiado hacia su objetivo durante toda o parte de su trayectoria.</div>
+</section>
+
+<section class="slide" data-s="veh" data-title="Repaso vehículos">
+  <h2><small>▶ Repaso</small>¿Qué tipo de vehículo es?</h2>
+  <div class="quiz" id="quizveh"></div>
+</section>
+
+<!-- ===================== 2. PROPULSIÓN ===================== -->
+<section class="slide sec" data-s="pro" id="sec-pro" data-title="Propulsión">
+  <div class="num">2</div>
+  <h2>Clasificación general de los sistemas de propulsión</h2>
+  <p>Cada vehículo lleva el sistema adecuado a su <b>régimen de vuelo</b> y a su <b>misión</b>. Todos se basan en la misma idea: acelerar una masa de fluido hacia atrás.</p>
+  <div class="chips"><button class="chip" data-go="p-prin">El principio</button><button class="chip" data-go="p-rango">¿Cuál cuándo?</button><button class="chip" data-go="p-arq">Arquitecturas</button><button class="chip" data-go="p-coh">Cohetes</button></div>
+</section>
+
+<section class="slide" data-s="pro" id="p-prin" data-title="Principio del empuje">
+  <h2><small>El principio común</small>Empujar es acelerar aire (o gases) hacia atrás</h2>
+  <div class="cols">
+    <div>
+      <p class="small">Por la tercera ley de Newton, si el motor acelera hacia atrás un gasto másico $\dot m$ desde la velocidad de vuelo $V_0$ hasta $V_s$, el vehículo recibe un empuje</p>
+      <p class="c"><span class="formula">$T \approx \dot m\,(V_s - V_0)$</span></p>
+      <ul class="small">
+        <li><b>Hélice:</b> mueve <b>mucho aire</b> con un incremento de velocidad <b>pequeño</b>. Muy eficiente a baja velocidad.</li>
+        <li><b>Chorro:</b> mueve menos aire con un incremento <b>grande</b>. Necesario para volar rápido.</li>
+        <li><b>Cohete:</b> lleva consigo combustible <b>y oxidante</b>; no necesita aire y funciona en el vacío.</li>
+      </ul>
+    </div>
+    <div class="narrow" style="flex:0 0 430px">
+      <div class="box small">
+        <b>Clasificación clásica</b>
+        <ul style="margin-top:6px">
+          <li><b>Por hélice</b>: motor alternativo + hélice</li>
+          <li><b>Mixta</b> (hélice + chorro): turbohélice, turboeje</li>
+          <li><b>Por chorro</b>
+            <ul><li>Aerorreactores: turborreactor, turbofán (con o sin postcombustor), estatorreactor, pulsorreactor</li>
+            <li>Motores cohete: químicos (líquido, sólido), eléctricos, nucleares</li></ul></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="pro" id="p-rango" data-title="Rango de uso">
+  <h2><small>▶ Interactivo · elección del motor</small>¿Qué motor sirve a cada velocidad?</h2>
+  <div class="viz" style="flex-direction:column;gap:10px">
+    <div class="pane" style="flex:1"><svg id="rangesvg" viewBox="0 0 1160 380"></svg></div>
+    <div class="ctl" style="flex-direction:row;align-items:center;gap:22px;flex:0 0 auto">
+      <div style="flex:1"><label>Mach de vuelo <output id="rangeMo"></output></label><input type="range" id="rangeM" min="0" max="25" step="0.05" value="0.8"></div>
+      <div class="readout" id="rangeout" style="flex:1.4"></div>
+    </div>
+  </div>
+  <div class="hint">Rangos orientativos de funcionamiento. La eficiencia (impulso específico) cae de izquierda a derecha: a cada velocidad conviene el motor más eficiente que pueda funcionar.</div>
+</section>
+
+<section class="slide" data-s="pro" id="p-arq" data-title="Arquitecturas">
+  <h2><small>▶ Interactivo · arquitecturas</small>Los mismos bloques, combinados de forma distinta</h2>
+  <div class="seg" id="engbtn" style="margin-bottom:10px"></div>
+  <div class="viz">
+    <div class="pane" style="flex:1"><svg id="engsvg" viewBox="0 0 820 340"></svg></div>
+    <div class="info" id="enginfo" style="flex:0 0 360px"></div>
+  </div>
+</section>
+
+<section class="slide" data-s="pro" data-title="Turborreactor">
+  <h2><small>Propulsión por chorro</small>Turborreactor</h2>
+  <div class="cols">
+    <div>
+      <ul class="small">
+        <li>Turbina de gas de funcionamiento <b>continuo</b>, a diferencia del motor alternativo (explosiones discontinuas).</li>
+        <li>Mismas fases que un motor alternativo: <b>admisión, compresión, combustión-expansión y escape</b>.</li>
+        <li>La turbina solo extrae la energía necesaria para mover el compresor; el chorro de gases da <b>todo el empuje</b>.</li>
+        <li>Primeros motores a reacción de la aviación comercial. Inconvenientes: <b>mucho ruido</b> y <b>alto consumo</b>.</li>
+      </ul>
+    </div>
+    <div class="wide" style="flex:1.2"><figure><div class="frame"><img src="img/turborreactor.jpg" alt="Esquema de un turborreactor" loading="lazy"></div><figcaption>Esquema de un turborreactor</figcaption></figure></div>
+  </div>
+</section>
+
+<section class="slide" data-s="pro" data-title="Turbofán">
+  <h2><small>Propulsión por chorro</small>Turbofán: el motor de la aviación comercial</h2>
+  <div class="cols">
+    <div>
+      <ul class="small">
+        <li>Un gran <b>ventilador (fan)</b> delante divide el aire en dos flujos: <b>primario</b> (pasa por el núcleo) y <b>secundario o de derivación</b> (bypass), que rodea el núcleo.</li>
+        <li><b>Relación de derivación</b> (BPR) = aire secundario / aire primario. Civiles modernos: 5 a 12.</li>
+        <li>Frente al turborreactor: <b>menos consumo</b> (queroseno Jet A-1), más económico, menos emisiones y <b>menos ruido</b>.</li>
+      </ul>
+    </div>
+    <div class="mos m2v" style="flex:1.3">
+      <figure class="ct"><div class="frame"><img src="img/turbofan_esq.jpg" alt="Esquema de un turbofán de dos ejes" loading="lazy"></div><figcaption>Esquema de un turbofán de dos ejes</figcaption></figure>
+      <figure><div class="frame"><img src="img/ge90.jpg" alt="GE90 en banco de pruebas" loading="lazy"></div><figcaption>GE90 en banco de pruebas</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="pro" data-title="Despiece turbofán">
+  <h2><small>▶ Interactivo · turbofán</small>Las partes de un turbofán</h2>
+  <div class="cols">
+    <div class="wide" style="flex:1.3"><figure><div class="frame"><img src="img/turbofan_num.jpg" alt="Corte de un turbofán con sus componentes numerados" loading="lazy"></div><figcaption>Corte de un turbofán con sus componentes numerados</figcaption></figure></div>
+    <div class="narrow" style="flex:0 0 420px">
+      <table class="t" id="tfparts" style="font-size:19px">
+        <tbody>
+          <tr data-g="C"><td>1</td><td>Góndola</td><td class="muted">fija</td></tr>
+          <tr data-g="A"><td>2</td><td>Fan</td><td class="muted">eje de baja</td></tr>
+          <tr data-g="A"><td>3</td><td>Compresor de baja</td><td class="muted">eje de baja</td></tr>
+          <tr data-g="B"><td>4</td><td>Compresor de alta</td><td class="muted">eje de alta</td></tr>
+          <tr data-g="C"><td>5</td><td>Cámara de combustión</td><td class="muted">fija</td></tr>
+          <tr data-g="B"><td>6</td><td>Turbina de alta</td><td class="muted">eje de alta</td></tr>
+          <tr data-g="A"><td>7</td><td>Turbina de baja</td><td class="muted">eje de baja</td></tr>
+          <tr data-g="C"><td>8</td><td>Tobera del núcleo</td><td class="muted">fija</td></tr>
+          <tr data-g="C"><td>9</td><td>Tobera del fan</td><td class="muted">fija</td></tr>
+        </tbody>
+      </table>
+      <div class="seg" id="tfgrp" style="margin-top:10px"><button data-g="A">A · eje de baja</button><button data-g="B">B · eje de alta</button><button data-g="C">C · partes fijas</button></div>
+      <div class="hint" style="margin-top:6px">La turbina de baja mueve el fan; la de alta, el compresor de alta. Son dos ejes concéntricos que giran a distinta velocidad.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="pro" data-title="Turbohélice y turboeje">
+  <h2><small>Propulsión mixta</small>Turbohélice y turboeje</h2>
+  <div class="cols">
+    <div>
+      <h3>Turbohélice</h3>
+      <p class="small">La turbina extrae casi toda la energía de los gases para mover una <b>hélice</b> mediante una reductora. Muy eficiente, pero limitado a velocidades moderadas: aviones regionales y de transporte militar (C-130 Hercules, <b>A400M</b>, que se ensambla en Sevilla).</p>
+      <div class="mos m2"><figure class="ct"><div class="frame"><img src="img/turbohelice.jpg" alt="Esquema de turbohélice" loading="lazy"></div><figcaption>Esquema de turbohélice</figcaption></figure><figure><div class="frame"><img src="img/a400m.jpg" alt="Airbus A400M" loading="lazy"></div><figcaption>Airbus A400M</figcaption></figure></div>
+    </div>
+    <div>
+      <h3>Turboeje</h3>
+      <p class="small">Turbina de gas que entrega su potencia a un <b>eje</b>, no directamente a una hélice. Una turbina libre mueve el rotor de un helicóptero. Más compacto y ligero que un turbohélice.</p>
+      <div class="mos m2"><figure class="ct"><div class="frame"><img src="img/turboeje.jpg" alt="Esquema de turboeje" loading="lazy"></div><figcaption>Esquema de turboeje</figcaption></figure><figure><div class="frame"><img src="img/heli_ec.jpg" alt="Helicóptero con turboeje" loading="lazy"></div><figcaption>Helicóptero con turboeje</figcaption></figure></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="pro" data-title="Pulso y estato">
+  <h2><small>Propulsión por chorro sin turbomáquinas</small>Pulsorreactor, estatorreactor y scramjet</h2>
+  <div class="cards" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="card ic"><b class="t">Pulsorreactor</b><div>Combustión <b>discontinua</b>. Los primeros tenían válvulas que se fatigaban (V-1); después se hicieron sin válvulas, muy duraderos.</div><img src="img/pulso.jpg" alt=""><img src="img/pulso_v1.jpg" alt="" style="object-fit:cover"></div>
+    <div class="card ic"><b class="t">Estatorreactor (ramjet)</b><div>Sin compresor ni turbina: el aire se comprime por la <b>propia velocidad</b> de vuelo al frenarse en la toma. Funcionamiento continuo; no da empuje parado.</div><img src="img/ramjet.jpg" alt=""></div>
+    <div class="card ic"><b class="t">Scramjet</b><div>Estatorreactor con <b>combustión supersónica</b>: el flujo entra en la cámara a M &gt; 1. Útil a muy alta velocidad (M ≈ 5 en adelante).</div><img src="img/scramjet.jpg" alt=""><img src="img/x43_cfd.jpg" alt=""></div>
+  </div>
+</section>
+
+<section class="slide" data-s="pro" id="p-coh" data-title="Motores cohete">
+  <h2><small>Motores cohete</small>Tres familias de cohetes</h2>
+  <div class="cards" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="card"><b class="t">Químicos</b><div>La energía sale de una reacción química entre combustible y oxidante. Propulsante <b>líquido</b> o <b>sólido</b>. Son los de todos los lanzadores.</div><img src="img/mercury.jpg" alt=""></div>
+    <div class="card"><b class="t">Eléctricos</b><div>Aceleran un gas ionizado con energía eléctrica (termoeléctricos, electrostáticos, electromagnéticos). Empuje diminuto, pero consumo muy bajo: satélites y sondas.</div><img src="img/ionico.jpg" alt=""></div>
+    <div class="card"><b class="t">Nucleares</b><div>Un reactor calienta el propulsante (normalmente hidrógeno). Se ensayaron en tierra (programa NERVA, años 60) pero no han volado.</div><img src="img/nerva.jpg" alt=""></div>
+  </div>
+</section>
+
+<section class="slide" data-s="pro" data-title="Sólido y líquido">
+  <h2><small>Motores cohete químicos</small>Propulsante sólido frente a líquido</h2>
+  <div class="cols">
+    <div>
+      <h3>Sólido</h3>
+      <div class="cols" style="gap:14px"><div class="small"><ul><li>Combustible y oxidante mezclados en un <b>grano sólido</b> dentro de la carcasa.</li><li>Sencillo, almacenable y de gran empuje.</li><li>Una vez encendido <b>no se puede detener</b> ni regular.</li></ul></div><figure><div class="frame"><img src="img/solido.jpg" alt="Antes y después de la combustión" loading="lazy"></div><figcaption>Antes y después de la combustión</figcaption></figure></div>
+    </div>
+    <div>
+      <h3>Líquido</h3>
+      <div class="cols" style="gap:14px"><div class="small"><ul><li>Combustible y oxidante en <b>tanques separados</b>; bombas o presurización los llevan a la cámara.</li><li>Se puede <b>regular, apagar y reencender</b>.</li><li>Mucho más complejo (turbobombas, refrigeración).</li></ul></div><figure><div class="frame"><img src="img/liquido.jpg" alt="Esquema con tanques, bombas y cámara" loading="lazy"></div><figcaption>Esquema con tanques, bombas y cámara</figcaption></figure></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="pro" data-title="Ventajas del cohete">
+  <h2><small>Motores cohete</small>Ventajas e inconvenientes</h2>
+  <div class="cols">
+    <div class="box">
+      <h3 style="color:var(--ok)">Ventajas</h3>
+      <ul class="small">
+        <li>La mayor <b>relación empuje/peso</b> de todos los motores.</li>
+        <li><b>No usa oxígeno atmosférico</b>: la altitud no le quita potencia y funciona en el vacío.</li>
+        <li>Respuesta casi instantánea.</li>
+        <li>Pocas partes móviles (ninguna en los de propulsante sólido): funcionamiento sencillo y robusto.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3 style="color:var(--hot)">Inconvenientes</h3>
+      <ul class="small">
+        <li>El que <b>más propulsante consume</b> por unidad de empuje: debe cargar también el oxidante.</li>
+        <li>El <b>más ruidoso</b>: chorro supersónico a muy alta velocidad.</li>
+        <li>Los de propulsante sólido no se pueden apagar una vez encendidos.</li>
+      </ul>
+    </div>
+    <div class="narrow" style="flex:0 0 260px"><figure><div class="frame"><img src="img/lanz_shuttle.jpg" alt="Despegue del Shuttle: motores líquidos y aceleradores sólidos a la vez" loading="lazy"></div><figcaption>Despegue del Shuttle: motores líquidos y aceleradores sólidos a la vez</figcaption></figure></div>
+  </div>
+</section>
+
+<section class="slide" data-s="pro" data-title="Repaso propulsión">
+  <h2><small>▶ Repaso</small>¿Qué motor elegirías?</h2>
+  <div class="quiz" id="quizpro"></div>
+</section>
+
+<!-- ===================== 3. INFRAESTRUCTURAS ===================== -->
+<section class="slide sec" data-s="inf" id="sec-inf" data-title="Infraestructuras">
+  <div class="num">3</div>
+  <h2>Infraestructuras terrestres</h2>
+  <p>Ningún vehículo aeroespacial opera solo: necesita instalaciones en tierra para despegar, ser guiado, seguido y mantenido.</p>
+  <div class="chips"><button class="chip" data-go="i-mapa">Mapa del aeropuerto</button><button class="chip" data-go="i-lat">Bases de lanzamiento</button><button class="chip" data-go="i-dsn">Red de espacio profundo</button></div>
+</section>
+
+<section class="slide" data-s="inf" data-title="Infraestructuras: resumen">
+  <h2><small>Infraestructuras terrestres</small>Qué necesita cada tipo de vehículo</h2>
+  <div class="cols">
+    <div>
+      <h3>Aeronaves</h3>
+      <div class="cards" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <div class="card"><b class="t">Aeropuertos y aeródromos</b><img src="img/aeropuerto.jpg" alt=""></div>
+        <div class="card"><b class="t">Ayudas a la navegación</b><img src="img/torre.jpg" alt=""></div>
+        <div class="card"><b class="t">Inspección y mantenimiento</b><img src="img/fal2.jpg" alt=""></div>
+      </div>
+    </div>
+    <div>
+      <h3>Vehículos espaciales</h3>
+      <div class="cards" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <div class="card"><b class="t">Bases de lanzamiento</b><img src="img/ksc.jpg" alt=""></div>
+        <div class="card"><b class="t">Centros de control</b><img src="img/mcc_shuttle.jpg" alt=""></div>
+        <div class="card"><b class="t">Estaciones de seguimiento</b><img src="img/madrid_dss.jpg" alt=""></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="inf" data-title="Aeródromo y aeropuerto">
+  <h2><small>Aeronaves</small>Aeródromo y aeropuerto no son lo mismo</h2>
+  <div class="cols">
+    <div>
+      <div class="box small" style="margin-bottom:14px"><b>Aeródromo:</b> área definida de tierra, agua o hielo destinada total o parcialmente a la llegada, salida y movimiento en superficie de aeronaves.</div>
+      <div class="box small" style="margin-bottom:14px"><b>Aeropuerto:</b> aeródromo con instalaciones y servicios <b>permanentes</b> y de <b>carácter público</b> para asistir de modo regular al tráfico aéreo, aparcar y reparar aeronaves y recibir o despachar pasajeros o carga.</div>
+      <p class="small">Todo aeropuerto es un aeródromo; no todo aeródromo es un aeropuerto. Sus instalaciones se dividen en <b>cuatro grandes áreas</b>: lado aire, lado tierra, zona industrial y sistemas de control y navegación.</p>
+    </div>
+    <div class="narrow" style="flex:0 0 480px"><figure><div class="frame"><img src="img/aeropuerto.jpg" alt="Vista aérea de un aeropuerto" loading="lazy"></div><figcaption>Vista aérea de un aeropuerto</figcaption></figure></div>
+  </div>
+</section>
+
+<section class="slide" data-s="inf" id="i-mapa" data-title="Mapa del aeropuerto">
+  <h2><small>▶ Interactivo · aeropuerto</small>Las cuatro áreas de un aeropuerto</h2>
+  <div class="viz">
+    <div class="pane" style="flex:1.35"><svg id="aptsvg" viewBox="0 0 760 500"></svg></div>
+    <div class="info" id="aptinfo" style="flex:1"></div>
+  </div>
+  <div class="hint" style="margin-top:6px">Pulsa una zona del plano.</div>
+</section>
+
+<section class="slide" data-s="inf" data-title="Lado aire y lado tierra">
+  <h2><small>Aeronaves</small>Lado aire y lado tierra en fotos</h2>
+  <div class="mos m8">
+    <figure><div class="frame"><img src="img/pista.jpg" alt="Lado aire · pista de vuelo" loading="lazy"></div><figcaption>Lado aire · pista de vuelo</figcaption></figure>
+    <figure><div class="frame"><img src="img/rodadura.jpg" alt="Lado aire · calles de rodadura" loading="lazy"></div><figcaption>Lado aire · calles de rodadura</figcaption></figure>
+    <figure><div class="frame"><img src="img/plataforma.jpg" alt="Lado aire · plataforma de estacionamiento" loading="lazy"></div><figcaption>Lado aire · plataforma de estacionamiento</figcaption></figure>
+    <figure><div class="frame"><img src="img/torre.jpg" alt="Control · torre" loading="lazy"></div><figcaption>Control · torre</figcaption></figure>
+    <figure><div class="frame"><img src="img/terminal.jpg" alt="Lado tierra · terminal de pasajeros" loading="lazy"></div><figcaption>Lado tierra · terminal de pasajeros</figcaption></figure>
+    <figure><div class="frame"><img src="img/lado_tierra.jpg" alt="Lado tierra · accesos" loading="lazy"></div><figcaption>Lado tierra · accesos</figcaption></figure>
+    <figure><div class="frame"><img src="img/terminal2.jpg" alt="Lado tierra · vestíbulo" loading="lazy"></div><figcaption>Lado tierra · vestíbulo</figcaption></figure>
+    <figure><div class="frame"><img src="img/plataforma2.jpg" alt="Lado aire · plataforma y pasarelas" loading="lazy"></div><figcaption>Lado aire · plataforma y pasarelas</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide" data-s="inf" data-title="Bases de lanzamiento">
+  <h2><small>Vehículos espaciales</small>Bases de lanzamiento</h2>
+  <div class="mos m6">
+    <figure><div class="frame"><img src="img/ksc.jpg" alt="Kennedy Space Center (Florida)" loading="lazy"></div><figcaption>Kennedy Space Center (Florida)</figcaption></figure>
+    <figure><div class="frame"><img src="img/vab.jpg" alt="Edificio de ensamblaje VAB, KSC" loading="lazy"></div><figcaption>Edificio de ensamblaje VAB, KSC</figcaption></figure>
+    <figure><div class="frame"><img src="img/crawler.jpg" alt="Transportador sobre orugas, KSC" loading="lazy"></div><figcaption>Transportador sobre orugas, KSC</figcaption></figure>
+    <figure><div class="frame"><img src="img/kourou.jpg" alt="Centre Spatial Guyanais (Kourou)" loading="lazy"></div><figcaption>Centre Spatial Guyanais (Kourou)</figcaption></figure>
+    <figure><div class="frame"><img src="img/tanegashima.jpg" alt="Tanegashima Space Center (Japón)" loading="lazy"></div><figcaption>Tanegashima Space Center (Japón)</figcaption></figure>
+    <figure><div class="frame"><img src="img/shuttle_pad.jpg" alt="Shuttle en la plataforma 39" loading="lazy"></div><figcaption>Shuttle en la plataforma 39</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide" data-s="inf" id="i-lat" data-title="Latitud de lanzamiento">
+  <h2><small>▶ Interactivo · bases de lanzamiento</small>¿Por qué lanzar cerca del ecuador?</h2>
+  <div class="viz">
+    <div class="pane" style="flex:1"><svg id="latsvg" viewBox="0 0 620 500"></svg></div>
+    <div class="ctl" style="flex:0 0 420px">
+      <label>Latitud de la base <output id="latLo"></output></label><input type="range" id="latL" min="0" max="70" step="0.1" value="28.5">
+      <div class="seg" id="latbtn"></div>
+      <div class="readout" id="latout"></div>
+      <div class="hint">La superficie terrestre gira hacia el este a $v = 465\cos\varphi$ m/s. Un cohete lanzado hacia el este recibe esa velocidad gratis.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="inf" data-title="Centros de control">
+  <h2><small>Vehículos espaciales</small>Centros de control de misión</h2>
+  <div class="mos m3">
+    <figure><div class="frame"><img src="img/mcc_shuttle.jpg" alt="Control de misión del Shuttle" loading="lazy"></div><figcaption>Control de misión del Shuttle</figcaption></figure>
+    <figure><div class="frame"><img src="img/mcc_jsc.jpg" alt="Sala de control de vuelo, Johnson Space Center (Houston)" loading="lazy"></div><figcaption>Sala de control de vuelo, Johnson Space Center (Houston)</figcaption></figure>
+    <figure><div class="frame"><img src="img/mcc_rusia.jpg" alt="Control de vuelo ruso de la ISS" loading="lazy"></div><figcaption>Control de vuelo ruso de la ISS</figcaption></figure>
+  </div>
+  <div class="take">Desde aquí se planifica, se vigila y se mandan órdenes a la nave en todas las fases de la misión.</div>
+</section>
+
+<section class="slide" data-s="inf" id="i-dsn" data-title="Red de espacio profundo">
+  <h2><small>▶ Interactivo · estaciones de seguimiento</small>Tres antenas para no perder nunca una sonda</h2>
+  <div class="viz">
+    <div class="pane" style="flex:1"><svg id="dsnsvg" viewBox="0 0 560 500"></svg></div>
+    <div class="ctl" style="flex:0 0 440px">
+      <label>Hora (UTC) <output id="dsnHo"></output></label><input type="range" id="dsnH" min="0" max="24" step="0.1" value="10">
+      <button class="btn" id="dsnplay">▶ Girar la Tierra</button>
+      <div class="readout" id="dsnout"></div>
+      <div class="gal g3" style="flex:0 0 120px"><figure><div class="frame cover"><img src="img/madrid_dss.jpg" alt="Robledo de Chavela (Madrid)" loading="lazy"></div><figcaption>Robledo de Chavela (Madrid)</figcaption></figure><figure><div class="frame cover"><img src="img/goldstone.jpg" alt="Goldstone (California)" loading="lazy"></div><figcaption>Goldstone (California)</figcaption></figure><figure><div class="frame cover"><img src="img/canberra.jpg" alt="Canberra (Australia)" loading="lazy"></div><figcaption>Canberra (Australia)</figcaption></figure></div>
+    </div>
+  </div>
+  <div class="hint">Vista desde el polo norte. Sonda lejana en el plano del ecuador; se considera visible si está a más de 10° sobre el horizonte.</div>
+</section>
+
+<!-- ===================== 4. TRÁFICO AÉREO ===================== -->
+<section class="slide sec" data-s="atc" id="sec-atc" data-title="Tráfico aéreo">
+  <div class="num">4</div>
+  <h2>Tráfico aéreo y espacial</h2>
+  <p>El espacio aéreo y los aeropuertos son recursos compartidos y limitados. Su uso necesita una ordenación: la <b>gestión del tráfico aéreo</b> (ATM). En órbita empieza a pasar lo mismo, y nace la <b>gestión del tráfico espacial</b> (STM).</p>
+</section>
+
+<section class="slide" data-s="atc" data-title="Gestión del tráfico aéreo">
+  <h2><small>Tráfico aéreo</small>Gestión del tráfico aéreo: tres áreas</h2>
+  <div class="cols">
+    <div class="narrow" style="flex:0 0 430px">
+      <div class="info" style="margin-bottom:12px"><h3>Control del tráfico aéreo</h3><div>Mantener separadas las aeronaves y ordenar el flujo.</div></div>
+      <div class="info" style="margin-bottom:12px"><h3>Operaciones</h3><div>Capacidad del espacio aéreo, retrasos y tiempos de vuelo.</div></div>
+      <div class="info"><h3>Seguridad de vuelo</h3><div>Prevenir incidentes y accidentes.</div></div>
+    </div>
+    <div class="mos m3">
+      <figure><div class="frame"><img src="img/torre_atc.jpg" alt="Torre de control" loading="lazy"></div><figcaption>Torre de control</figcaption></figure>
+      <figure><div class="frame"><img src="img/radar_atc.jpg" alt="Puesto de controlador radar" loading="lazy"></div><figcaption>Puesto de controlador radar</figcaption></figure>
+      <figure class="ct"><div class="frame"><img src="img/cns.jpg" alt="Comunicación, navegación y vigilancia" loading="lazy"></div><figcaption>Comunicación, navegación y vigilancia</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="atc" data-title="Fases del vuelo">
+  <h2><small>▶ Interactivo · tráfico aéreo</small>Un vuelo pasa de mano en mano</h2>
+  <div class="viz" style="flex-direction:column">
+    <div class="pane" style="flex:1"><svg id="atcsvg" viewBox="0 0 1160 330"></svg></div>
+    <div class="info" id="atcinfo" style="flex:0 0 120px"></div>
+  </div>
+  <div class="hint" style="margin-top:4px">Pulsa una fase. Esquema simplificado de las dependencias de control de un vuelo comercial.</div>
+</section>
+
+<section class="slide" data-s="atc" id="a-stm" data-title="Tráfico espacial">
+  <h2><small>Más allá del espacio aéreo</small>¿Y en órbita? Gestión del tráfico espacial</h2>
+  <div class="cards" style="grid-template-columns:repeat(4,minmax(0,1fr));flex:0 0 auto;margin-bottom:12px">
+    <div class="card"><b class="t" style="font-size:38px;color:var(--sc)">≈ 15 700</b><div>satélites en funcionamiento</div></div>
+    <div class="card"><b class="t" style="font-size:38px;color:var(--sc)">≈ 47 600</b><div>objetos seguidos y catalogados desde tierra</div></div>
+    <div class="card"><b class="t" style="font-size:38px;color:var(--sc)">≈ 1,5 millones</b><div>fragmentos de 1 a 10 cm, demasiado pequeños para seguirlos</div></div>
+    <div class="card"><b class="t" style="font-size:38px;color:var(--sc)">&gt; 660</b><div>roturas, explosiones y colisiones registradas</div></div>
+  </div>
+  <table class="t" style="font-size:18.5px">
+    <thead><tr><th style="width:150px"></th><th>Tráfico aéreo (ATM)</th><th>Tráfico espacial (STM)</th></tr></thead>
+    <tbody style="cursor:default">
+      <tr><td><b>¿Quién manda?</b></td><td>Normas de la OACI y un controlador que da instrucciones obligatorias.</td><td>No hay autoridad mundial ni controlador: <b>cada operador decide</b> si maniobra.</td></tr>
+      <tr><td><b>Vigilancia</b></td><td>Radar y ADS-B: el avión coopera y dice dónde está.</td><td>Radares y telescopios siguen los objetos y mantienen un <b>catálogo</b> de órbitas (EE. UU., EU SST).</td></tr>
+      <tr><td><b>Separación</b></td><td>Distancias mínimas fijas entre aeronaves.</td><td><b>Avisos de conjunción</b>: se calcula la probabilidad de colisión y se maniobra si supera un umbral.</td></tr>
+      <tr><td><b>Al terminar</b></td><td>El avión aterriza.</td><td>El satélite sigue en órbita: hay que <b>desorbitarlo</b> (el objetivo en órbita baja pasa de 25 a 5 años).</td></tr>
+    </tbody>
+  </table>
+  <div class="take" style="font-size:19.5px">A casi 8 km/s un fragmento de 1 cm destruye un satélite, y cada colisión crea más fragmentos (<b>síndrome de Kessler</b>). Solo la constelación Starlink hizo más de 207 000 maniobras de evasión entre diciembre de 2025 y mayo de 2026.</div>
+  <div class="hint">Cifras: Oficina de Basura Espacial de la ESA, noviembre de 2026; maniobras según el informe semestral de SpaceX recogido por Space.com.</div>
+</section>
+
+<!-- ===================== 5. INDUSTRIA ===================== -->
+<section class="slide sec" data-s="ind" id="sec-ind" data-title="Industria">
+  <div class="num">5</div>
+  <h2>Industria aeronáutica</h2>
+  <p>Del papel al avión en servicio: <b>diseño y desarrollo</b>, <b>ensayos</b>, <b>producción</b> y <b>mantenimiento</b>.</p>
+</section>
+
+<section class="slide" data-s="ind" data-title="Ciclo de vida">
+  <h2><small>Industria aeronáutica</small>Cuatro actividades encadenadas</h2>
+  <div class="cards" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    <div class="card"><b class="t">1 · Diseño y desarrollo</b><div>Actividad multidisciplinar e iterativa: física del vuelo, propulsión, estructuras, sistemas, aviónica, producción.</div><img src="img/multi.jpg" alt="" style="object-fit:contain;background:#fff"></div>
+    <div class="card"><b class="t">2 · Ensayos</b><div>CFD, túnel aerodinámico, ensayos estructurales y ensayos en vuelo.</div><img src="img/onera_tunel.jpg" alt=""></div>
+    <div class="card"><b class="t">3 · Producción</b><div>Fabricación, montaje y certificación.</div><img src="img/fal3.jpg" alt=""></div>
+    <div class="card"><b class="t">4 · Mantenimiento</b><div>Mantener la aeronave aeronavegable durante décadas de servicio.</div><img src="img/fal2.jpg" alt=""></div>
+  </div>
+</section>
+
+<section class="slide" data-s="ind" data-title="Dream airplanes">
+  <h2><small>▶ Interactivo · diseño</small>«La belleza está en los ojos de quien la mira»</h2>
+  <div class="viz">
+    <div class="pane" style="flex:1"><svg id="dreamsvg" viewBox="0 0 620 500"></svg></div>
+    <div class="info" id="dreaminfo" style="flex:0 0 470px"></div>
+  </div>
+  <div class="take" style="font-size:20px">Cada especialidad dibujaría un «avión de sus sueños» distinto (C. W. Miller, <i>Dream airplanes</i>). El diseño final es un <b>compromiso</b> que se alcanza iterando.</div>
+</section>
+
+<section class="slide" data-s="ind" data-title="Desafío multidisciplinar">
+  <h2><small>Diseño y desarrollo</small>Un desafío multidisciplinar e iterativo</h2>
+  <div class="cols">
+    <div class="narrow" style="flex:0 0 400px">
+      <ul class="small">
+        <li>Colaboran ingenieros de <b>ramas distintas</b>: aerodinámica numérica y experimental, propulsión, aeroelasticidad, leyes de control, envolvente de vuelo, estructuras, ruido, sistemas, costes…</li>
+        <li>No es un proceso directo: cada cambio en una disciplina obliga a <b>revisar las demás</b>.</li>
+      </ul>
+    </div>
+    <div class="mos m2">
+      <figure class="ct"><div class="frame"><img src="img/miller.jpg" alt="Cada disciplina, su avión ideal" loading="lazy"></div><figcaption>Cada disciplina, su avión ideal</figcaption></figure>
+      <figure class="ct"><div class="frame"><img src="img/dream2.jpg" alt="«Dream airplanes», C. W. Miller" loading="lazy"></div><figcaption>«Dream airplanes», C. W. Miller</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-s="ind" data-title="Ensayos">
+  <h2><small>Ensayos aeronáuticos</small>Comprobar antes de volar</h2>
+  <div class="cards" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    <div class="card"><b class="t">CFD</b><div>Mecánica de fluidos computacional: simular el flujo en el ordenador.</div><img src="img/x43_cfd.jpg" alt=""></div>
+    <div class="card"><b class="t">Túnel aerodinámico</b><div>Maquetas a escala en un flujo controlado.</div><img src="img/onera_tunel.jpg" alt=""><span class="hint">Maqueta del A380 · © ONERA</span></div>
+    <div class="card"><b class="t">Ensayos estructurales</b><div>Cargar la estructura real hasta sus límites y en fatiga.</div><img src="img/tunel.jpg" alt=""></div>
+    <div class="card"><b class="t">Ensayos en vuelo</b><div>Prototipos instrumentados para validar todo lo anterior.</div><img src="img/a400m.jpg" alt=""></div>
+  </div>
+</section>
+
+<section class="slide" data-s="ind" data-title="Producción">
+  <h2><small>Producción y mantenimiento</small>Línea de montaje final del A400M en Sevilla</h2>
+  <div class="mos m6">
+    <figure><div class="frame"><img src="img/fal1.jpg" alt="Planta de San Pablo, Sevilla (recreación)" loading="lazy"></div><figcaption>Planta de San Pablo, Sevilla (recreación)</figcaption></figure>
+    <figure><div class="frame"><img src="img/fal3.jpg" alt="Montaje del ala" loading="lazy"></div><figcaption>Montaje del ala</figcaption></figure>
+    <figure><div class="frame"><img src="img/fal4.jpg" alt="Montaje del fuselaje" loading="lazy"></div><figcaption>Montaje del fuselaje</figcaption></figure>
+    <figure><div class="frame"><img src="img/fal2.jpg" alt="Unión de fuselaje y ala" loading="lazy"></div><figcaption>Unión de fuselaje y ala</figcaption></figure>
+    <figure><div class="frame"><img src="img/a400m_fal.jpg" alt="A400M terminado" loading="lazy"></div><figcaption>A400M terminado</figcaption></figure>
+    <figure><div class="frame"><img src="img/a400m.jpg" alt="A400M en vuelo" loading="lazy"></div><figcaption>A400M en vuelo</figcaption></figure>
+  </div>
+  <div class="take">Producción = <b>fabricación</b> de piezas + <b>montaje</b> + <b>certificación</b> de que el avión cumple la normativa.</div>
+</section>
+
+<section class="slide" data-s="ind" data-title="¿Qué es un ingeniero?">
+  <h2><small>Para terminar</small>¿Qué es un ingenier@?</h2>
+  <div class="cols">
+    <div class="small">
+      <p>«Ingeniero» viene del latín <i>ingenium</i> (ingenio, habilidad) e <i>ingeniare</i> (idear, concebir).</p>
+      <p>Aplica conocimiento científico, matemáticas e ingenio para <b>resolver problemas técnicos</b>, teniendo en cuenta las limitaciones de practicidad, normativa, seguridad y coste.</p>
+      <p>Su función principal: diseñar o desarrollar soluciones tecnológicas a necesidades sociales, industriales o económicas, con el menor esfuerzo posible.</p>
+      <div class="box" style="margin-top:10px"><b>Theodore von Kármán</b> (1881–1963), padre del vuelo supersónico: <i>«Los científicos descubren el mundo que existe; los ingenieros crean el mundo que nunca existió».</i></div>
+    </div>
+    <div class="narrow" style="flex:0 0 380px"><figure><div class="frame"><img src="img/karman.jpg" alt="Theodore von Kármán" loading="lazy"></div><figcaption>Theodore von Kármán</figcaption></figure></div>
+  </div>
+</section>
+
+<section class="slide" data-s="ind" data-title="Repaso final">
+  <h2><small>▶ Repaso final</small>Comprueba lo aprendido</h2>
+  <div class="quiz" id="quizfin"></div>
+</section>
+
+<section class="slide" data-title="Resumen">
+  <h2><small>Resumen</small>Lo esencial del tema</h2>
+  <div class="cards" style="grid-template-columns:repeat(5,minmax(0,1fr));align-content:start">
+    <div class="card" style="--sc:var(--veh);font-size:21px"><b class="t">Vehículos</b><div>Volar es vencer al peso. Aerostatos flotan; aerodinos generan sustentación con alas fijas o giratorias. Los de ala fija se ordenan por Mach. Fuera de la atmósfera: satélites, estaciones, sondas, módulos; para llegar: lanzadores.</div></div>
+    <div class="card" style="--sc:var(--pro);font-size:21px"><b class="t">Propulsión</b><div>Todos aceleran masa hacia atrás. Hélice a baja velocidad, turbofán en el transporte, estato/scramjet a muy alto Mach, cohete fuera de la atmósfera.</div></div>
+    <div class="card" style="--sc:var(--inf);font-size:21px"><b class="t">Infraestructuras</b><div>Aeropuertos (lado aire, lado tierra, zona industrial, control). Bases de lanzamiento cerca del ecuador, centros de control y redes de seguimiento.</div></div>
+    <div class="card" style="--sc:var(--atc);font-size:21px"><b class="t">Tráfico</b><div>Aéreo: control, operaciones y seguridad, con una unidad de control por fase del vuelo. Espacial: sin controlador, con catálogos y avisos de colisión.</div></div>
+    <div class="card" style="--sc:var(--ind);font-size:21px"><b class="t">Industria</b><div>Diseño multidisciplinar e iterativo, ensayos, producción y mantenimiento.</div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Bibliografía">
+  <h2><small>Fuentes</small>Bibliografía</h2>
+  <ul class="small" style="columns:2;column-gap:40px">
+    <li>J. D. Anderson. <i>Introduction to Flight</i>. McGraw-Hill, 2000.</li>
+    <li>D. Rivas. <i>Introducción a la Ingeniería Aeroespacial</i>, 2011.</li>
+    <li>S. Esteban, F. Gavilán. Asignatura virtual <i>Aeronaves y Vehículos Espaciales</i>, 2009-2010.</li>
+    <li>O. López García. <i>Helicópteros: teoría y prácticas</i>, 2006-2007.</li>
+    <li>C. W. Miller. <i>Dream airplanes</i>.</li>
+    <li>Wikipedia, es.wikipedia.org</li>
+    <li>The Boeing Company, boeing.com · Airbus, airbus.com</li>
+    <li>NASA, nasa.gov · Scaled Composites, scaled.com</li>
+    <li>Lockheed Martin · Northrop Grumman</li>
+    <li>Enciclopedia Británica, britannica.com</li>
+    <li>ONERA, The French Aerospace Lab, onera.fr (© ONERA)</li>
+  </ul>
+  <div class="src">Imágenes procedentes de la versión en diapositivas del tema (curso 2025-26) y de las fuentes citadas.</div>
+</section>
+
+<section class="slide" data-title="Créditos de imágenes">
+  <h2><small>Fuentes</small>Créditos de las imágenes de Wikimedia Commons</h2>
+  <ul style="columns:2;column-gap:36px;font-size:16px;line-height:1.3">
+    <li><b>La Cierva C.4 (1923)</b>: Agence de presse Meurisse, dominio público. <span class="muted">Hélicoptère espagnol, 1923 - btv1b53239907b.jpg</span></li>
+    <li><b>Canadair CL-84</b>: Bzuk (Wikipedia en inglés), dominio público. <span class="muted">Canadair CL-84.JPG</span></li>
+    <li><b>Kamov Ka-32</b>: Kobel (Wikipedia en alemán), dominio público. <span class="muted">Ka-32A.jpg</span></li>
+    <li><b>Globo meteorológico</b>: Photouploadforscience, CC BY 4.0. <span class="muted">2024-07-02 Weather Balloon Launch 019.jpg</span></li>
+    <li><b>Kaman HH-43</b>: U.S. Air Force, dominio público. <span class="muted">Kaman HH-43 Huskie at Bodø Main Air Station, Norway, 15 June 1968 (176</span></li>
+    <li><b>Hindenburg, 1937</b>: fotografía de prensa de 1937, dominio público. <span class="muted">Hindenburg disaster.jpg</span></li>
+    <li><b>Theodore von Kármán</b>: NASA/JPL-Caltech, dominio público. <span class="muted">Dr. von Kármán, posed in his office chair (cropped).jpg</span></li>
+    <li><b>Despegue del Shuttle (STS-135)</b>: NASA, sin restricciones conocidas. <span class="muted">Launch of STS-135 (19325334642).jpg</span></li>
+    <li><b>Super Lynx</b>: Marinha do Brasil, CC BY-SA 2.0. <span class="muted">AH-11A - Super Lynx (52078899740).jpg</span></li>
+    <li><b>Pista de vuelo</b>: Prayitno, CC BY 2.0. <span class="muted">( SLU ) George F.L. Charles Airport (24196620102).jpg</span></li>
+    <li><b>Benoist XIV, 1914</b>: fotografía de 1914, dominio público. <span class="muted">Benoist Type XIV first airline takeoff.jpg</span></li>
+    <li><b>Sputnik 1 (réplica)</b>: NASA/NSSDC, dominio público. <span class="muted">Sputnik asm.jpg</span></li>
+    <li><b>Apolo 11 en la Luna</b>: NASA, dominio público. <span class="muted">A11USflag.jpg</span></li>
+    <li><b>Aterrizaje del Falcon 9</b>: SpaceX. <span class="muted">imagen aportada por el profesor</span></li>
+    <li><b>Controladores radar</b>: Gobierno federal de EE. UU., dominio público. <span class="muted">Air traffic controllers at the Washington ARTCC.jpg</span></li>
+    <li><b>Calle de rodadura</b>: abdallahh, CC BY 2.0. <span class="muted">Bombardier Dash 8 taxiing at Toronto Island Airport.jpg</span></li>
+    <li><b>Hughes H-4</b>: SDASM Archives, dominio público. <span class="muted">H-4 Hercules 2.jpg</span></li>
+    <li><b>Tanegashima</b>: Shinntarou, CC BY-SA 4.0. <span class="muted">H-ⅡBロケット8号機.jpg</span></li>
+    <li><b>DHC-6 Twin Otter</b>: Trevor MacInnis, GFDL. <span class="muted">DHC-6 Twin Otters on floats.JPG</span></li>
+    <li><b>Hiller X-18</b>: Fxer (Wikipedia en inglés), dominio público. <span class="muted">Hiller X-18 testplatformLarge.jpg</span></li>
+  </ul>
+  <div class="src">Estas 16 imágenes proceden de Wikimedia Commons (commons.wikimedia.org), donde cada archivo figura con el nombre indicado en gris. El resto son las de la versión en diapositivas del tema.</div>
+</section>
+
+<div class="foot"><span id="ftitle">Introducción a la Ingeniería Aeroespacial · Tema 1</span><span id="num"></span></div>
+<div class="bar" id="bar"></div>
+<div class="navb"><button id="bprev" aria-label="Anterior">‹</button><button id="bnext" aria-label="Siguiente">›</button></div>
+</div>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const NS = 'http://www.w3.org/2000/svg';
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt = (x, d = 0) => x.toLocaleString('es-ES', {minimumFractionDigits: d, maximumFractionDigits: d});
+const C = {veh: '#1c5d85', pro: '#d9661f', inf: '#1f8a4c', atc: '#b0408f', ind: '#6b4fb3', ink: '#14202a', muted: '#5a6976', line: '#d4dce2', hot: '#b3261e', ok: '#17794a', soft: '#e6edf2'};
+
+/* ---------------- navigation ---------------- */
+const stage = $('#stage'), slides = $$('.slide');
+let cur = 0, typed = '';
+const inited = new Set();
+function fit() {
+  const W = innerWidth, H = innerHeight, s = Math.min(W / 1280, H / 720);
+  stage.style.transform = `scale(${s}) translate(-50%,-50%)`;
+}
+/* show the whole picture over a blurred copy when a cover crop would cut too much */
+function softFit(im) {
+  if (!im.complete || !im.naturalWidth) { im.addEventListener('load', () => softFit(im), {once: true}); return; }
+  const fr = im.parentElement, fig = fr.parentElement, bw = fr.clientWidth, bh = fr.clientHeight;
+  if (!bw || !bh) return;
+  const a = im.naturalWidth / im.naturalHeight, b = bw / bh, loss = 1 - Math.min(a / b, b / a);
+  fig.classList.toggle('soft', loss > 0.14);
+  if (loss > 0.14) fr.style.setProperty('--bgimg', `url("${im.getAttribute('src')}")`);
+  im.style.transform = loss > 0.14 ? 'scale(1.14)' : '';
+}
+function go(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle('on', k === cur));
+  $('#num').textContent = `${cur + 1} / ${slides.length}`;
+  $('#bar').style.width = `${100 * (cur + 1) / slides.length}%`;
+  history.replaceState(null, '', '#' + (cur + 1));
+  const s = slides[cur];
+  $('#bar').style.background = getComputedStyle(s).getPropertyValue('--sc');
+  $$('.mos>figure:not(.ct) img', s).forEach(softFit);
+  $$('[id]', s).forEach(el => { const f = VIZ[el.id]; if (f && !inited.has(el.id)) { inited.add(el.id); try { f(el); } catch (e) { console.error(e); } } });
+}
+function goId(id) {
+  const k = slides.findIndex(s => s.id === id || s.dataset.title === id);
+  if (k >= 0) go(k);
+}
+function key(k) {
+  if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') go(cur + 1);
+  else if (k === 'ArrowLeft' || k === 'PageUp') go(cur - 1);
+  else if (k === 'Home') go(0);
+  else if (k === 'End') go(slides.length - 1);
+  else if (k === 'f') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }
+  else if (/^[0-9]$/.test(k)) typed += k;
+  else if (k === 'Enter' && typed) { go(+typed - 1); typed = ''; }
+  else return false;
+  return true;
+}
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const t = e.target.tagName;
+  if (t === 'INPUT' && (e.key.startsWith('Arrow') || e.key === ' ')) return;
+  if (t === 'SELECT' || t === 'TEXTAREA') return;
+  if (key(e.key)) e.preventDefault();
+});
+addEventListener('resize', fit);
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) goId(b.dataset.go); });
+$('#bprev').onclick = () => go(cur - 1); $('#bnext').onclick = () => go(cur + 1);
+let sw = null;
+addEventListener('touchstart', e => {
+  const t = e.target;
+  sw = (e.touches.length === 1 && !(t.closest && t.closest('input,button,svg,.tl,.quiz'))) ? {x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now()} : null;
+}, {passive: true});
+addEventListener('touchend', e => {
+  if (!sw) return; const c = e.changedTouches[0], dx = c.clientX - sw.x, dy = c.clientY - sw.y;
+  if (Date.now() - sw.t < 800 && Math.abs(dx) > 45 && Math.abs(dx) > 1.5 * Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+  sw = null;
+}, {passive: true});
+
+/* ---------------- helpers ---------------- */
+const el = (tag, attrs = {}, txt) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (txt != null) n.textContent = txt; return n; };
+const arrow = (x1, y1, x2, y2, col, w = 4, m = 'ar') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w}" marker-end="url(#${m})"/>`;
+function quiz(root, qs) {
+  let i = 0, score = 0, answered = false;
+  function render() {
+    if (i >= qs.length) {
+      root.innerHTML = `<div class="box" style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px"><div style="font:600 60px var(--f-display);color:var(--sc)">${score} / ${qs.length}</div><div>${score === qs.length ? '¡Perfecto!' : score >= qs.length / 2 ? 'Bien. Repasa las que fallaste.' : 'Conviene repasar el bloque.'}</div><button class="btn on" id="qr">Repetir</button></div>`;
+      root.querySelector('#qr').onclick = () => { i = 0; score = 0; render(); };
+      return;
+    }
+    const q = qs[i]; answered = false;
+    root.innerHTML = `${q.img ? `<figure style="flex:0 0 520px"><div class="frame"><img src="img/${q.img}.jpg" alt=""></div></figure>` : ''}
+      <div style="flex:1;display:flex;flex-direction:column;gap:14px">
+        <div class="hint">Pregunta ${i + 1} de ${qs.length} · aciertos: ${score}</div>
+        <div style="font:600 30px/1.15 var(--f-display)">${q.q}</div>
+        <div class="opts">${q.o.map((o, k) => `<button data-k="${k}">${o}</button>`).join('')}</div>
+        <div class="fb"></div>
+        <div style="margin-top:auto"><button class="btn" id="qn" disabled>Siguiente ›</button></div>
+      </div>`;
+    root.querySelectorAll('.opts button').forEach(b => b.onclick = () => {
+      if (answered) return; answered = true;
+      const k = +b.dataset.k, ok = k === q.a;
+      if (ok) score++;
+      b.classList.add(ok ? 'right' : 'wrong');
+      root.querySelector(`.opts button[data-k="${q.a}"]`).classList.add('right');
+      root.querySelector('.fb').innerHTML = `<b style="color:${ok ? C.ok : C.hot}">${ok ? 'Correcto.' : 'No exactamente.'}</b> ${q.e}`;
+      const n = root.querySelector('#qn'); n.disabled = false; n.classList.add('on');
+    });
+    root.querySelector('#qn').onclick = () => { i++; render(); };
+  }
+  render();
+}
+
+const VIZ = {};
+
+/* ---------------- 1. classification tree ---------------- */
+VIZ.tree = svg => {
+  const N = [
+    {id: 'root', l: 'Vehículos|aeroespaciales', c: 0, d: 'Cualquier vehículo diseñado para moverse en la atmósfera, en el espacio o entre ambos. El tema los ordena en tres grandes familias.', img: 'iss'},
+    {id: 'aer', p: 'root', l: 'Aeronaves', c: 1, d: 'Vehículos que se sostienen en la atmósfera gracias al aire, bien por flotación (aerostatos) o por fuerzas aerodinámicas (aerodinos).', img: 'a380', go: 'Dos formas de sostenerse'},
+    {id: 'est', p: 'aer', l: 'Aerostatos', c: 2, d: 'Menos densos que el aire en conjunto: flotan por el principio de Arquímedes. Constan de un gran recipiente con un gas ligero.', img: 'globo_aire', go: 'Arquímedes'},
+    {id: 'glo', p: 'est', l: 'Globos', c: 3, d: 'Aerostatos sin propulsión: se dejan llevar por el viento y solo controlan su altura.', img: 'globo_meteo', go: 'Globos'},
+    {id: 'dir', p: 'est', l: 'Dirigibles', c: 3, d: 'Aerostatos con propulsión y capacidad de maniobra.', img: 'hindenburg', go: 'Dirigibles'},
+    {id: 'din', p: 'aer', l: 'Aerodinos', c: 2, d: 'Más densos que el aire. Obtienen la sustentación de fuerzas aerodinámicas en alas fijas o giratorias.', img: 'b787', go: 'Aerodinos'},
+    {id: 'sin', p: 'din', l: 'Sin motor', c: 3, d: 'Veleros y planeadores: convierten altura en distancia o aprovechan corrientes ascendentes.', img: 'planeador', go: 'Aerodinos'},
+    {id: 'fij', p: 'din', l: 'Ala fija', c: 3, d: 'Aeroplanos. Se clasifican por el medio donde aterrizan (anfibios, hidroaviones) y por su velocidad (baja, subsónica, supersónica, hipersónica).', img: 'concorde', go: 'Regímenes de velocidad'},
+    {id: 'gir', p: 'din', l: 'Ala giratoria', c: 3, d: 'Autogiro, girodino, helicóptero y convertibles: las palas giran alrededor de un eje.', img: 'bell206', go: 'Ala giratoria'},
+    {id: 'orn', p: 'din', l: 'Ornitóptero', c: 3, d: 'Sustentación y empuje mediante alas batientes, como las aves.', img: 'orni_schmid', go: 'Ornitóptero'},
+    {id: 'esp', p: 'root', l: 'Vehículos espaciales', c: 1, d: 'Operan fuera de la atmósfera, en órbita o en trayectorias interplanetarias.', img: 'hubble', go: 'Vehículos espaciales'},
+    {id: 'sat', p: 'esp', l: 'Satélites y estaciones', c: 2, d: 'Satélites (comunicaciones, observación, navegación) y estaciones orbitales (Salyut, Skylab, Mir, ISS, Tiangong).', img: 'iss', go: 'Vehículos espaciales'},
+    {id: 'son', p: 'esp', l: 'Sondas', c: 2, d: 'Sondas interplanetarias que exploran otros cuerpos del sistema solar.', img: 'sonda', go: 'Vehículos espaciales'},
+    {id: 'mod', p: 'esp', l: 'Módulos de descenso', c: 2, d: 'Devuelven carga o tripulación a una superficie, atravesando la atmósfera si la hay.', img: 'soyuz', go: 'Vehículos espaciales'},
+    {id: 'coh', p: 'root', l: 'Vehículos cohete', c: 1, d: 'Propulsados por motores cohete, que no necesitan aire.', img: 'shuttle', go: 'Lanzadores'},
+    {id: 'lan', p: 'coh', l: 'Lanzadores', c: 2, d: 'Ponen cargas en órbita o en trayectorias de escape. Varias etapas.', img: 'lanzadores1', go: 'Lanzadores'},
+    {id: 'mis', p: 'coh', l: 'Misiles', c: 2, d: 'Proyectiles autopropulsados y guiados: balísticos o de crucero.', img: 'tomahawk', go: 'Misiles'},
+  ];
+  const X = [8, 178, 372, 566], Wd = [158, 172, 172, 186];
+  const kids = id => N.filter(n => n.p === id);
+  let y = 26;
+  (function lay(n) { const k = kids(n.id); if (!k.length) { n.y = y; y += 47; } else { k.forEach(lay); n.y = (k[0].y + k[k.length - 1].y) / 2; } })(N[0]);
+  const col = n => n.id === 'root' ? C.ink : ['aer', 'est', 'glo', 'dir', 'din', 'sin', 'fij', 'gir', 'orn'].includes(n.id) ? C.veh : ['esp', 'sat', 'son', 'mod'].includes(n.id) ? C.inf : C.pro;
+  let h = '';
+  N.forEach(n => { if (!n.p) return; const p = N.find(m => m.id === n.p); const x1 = X[p.c] + Wd[p.c], x2 = X[n.c], xm = (x1 + x2) / 2;
+    h += `<path d="M${x1} ${p.y} H${xm} V${n.y} H${x2}" fill="none" stroke="${C.line}" stroke-width="2.5"/>`; });
+  N.forEach(n => { h += `<g class="nd" data-id="${n.id}" style="cursor:pointer"><rect x="${X[n.c]}" y="${n.y - (n.c ? 18 : 26)}" width="${Wd[n.c]}" height="${n.c ? 36 : 52}" rx="8" fill="#fff" stroke="${col(n)}" stroke-width="2"/>
+      <text x="${X[n.c] + Wd[n.c] / 2}" y="${n.y + (n.l.includes('|') ? -3 : 6)}" text-anchor="middle" style="font:500 ${n.c === 0 ? 15 : 16.5}px var(--f-body);fill:${C.ink}">${n.l.split('|').map((t, i) => `<tspan x="${X[n.c] + Wd[n.c] / 2}" dy="${i ? 17 : 0}">${t}</tspan>`).join('')}</text></g>`; });
+  svg.innerHTML = h;
+  const info = $('#treeinfo');
+  function sel(id) {
+    const n = N.find(m => m.id === id);
+    $$('.nd rect', svg).forEach(r => { const on = r.parentNode.dataset.id === id; r.setAttribute('fill', on ? col(n) : '#fff'); r.nextElementSibling.style.fill = on ? '#fff' : C.ink; });
+    const path = []; let m = n; while (m) { path.unshift(m.l.replace('|', ' ')); m = N.find(k => k.id === m.p); }
+    info.innerHTML = `<div class="hint">${path.join(' › ')}</div><h3 style="color:${col(n)}">${n.l.replace('|', ' ')}</h3><div>${n.d}</div><img src="img/${n.img}.jpg" alt="" style="flex:1;max-height:none;min-height:0">${n.go ? `<button class="btn on" data-go="${n.go}" style="align-self:flex-start;background:${col(n)};border-color:${col(n)}">Ir a la diapositiva ›</button>` : ''}`;
+  }
+  svg.addEventListener('click', e => { const g = e.target.closest('.nd'); if (g) sel(g.dataset.id); });
+  sel('root');
+};
+
+/* ---------------- 2. Archimedes balloon ---------------- */
+VIZ.arqsvg = svg => {
+  let gas = 'aire', yb = 0, vy = 0, raf;
+  const rhoA = 1.225, T0 = 288.15;
+  const T = $('#arqT'), V = $('#arqV'), M = $('#arqM');
+  $('#arqgas').onclick = e => { const b = e.target.closest('button'); if (!b) return; gas = b.dataset.g; $$('#arqgas button').forEach(x => x.classList.toggle('on', x === b)); $('#arqTrow').style.opacity = gas === 'aire' ? 1 : .35; T.disabled = gas !== 'aire'; calc(); };
+  [T, V, M].forEach(i => i.oninput = calc);
+  let net = 0;
+  function calc() {
+    const v = +V.value, m = +M.value, t = +T.value;
+    const rg = gas === 'aire' ? rhoA * T0 / (t + 273.15) : gas === 'he' ? 0.169 : 0.085;
+    const buoy = v * rhoA, wgas = v * rg; net = buoy - wgas - m;
+    $('#arqTo').textContent = t + ' °C'; $('#arqVo').textContent = fmt(v) + ' m³'; $('#arqMo').textContent = fmt(m) + ' kg';
+    const st = Math.abs(net) < 0.01 * buoy ? ['En equilibrio', C.muted] : net > 0 ? ['Sube', C.ok] : ['No despega', C.hot];
+    $('#arqout').innerHTML = `<div class="big" style="color:${st[1]}">${st[0]}</div>
+      Aire desplazado: <b>${fmt(buoy)} kg</b><br>Gas interior (ρ = ${fmt(rg, 3)} kg/m³): <b>${fmt(wgas)} kg</b><br>Estructura + carga: <b>${fmt(m)} kg</b><br>Fuerza neta: <b>${net >= 0 ? '+' : ''}${fmt(net * 9.81 / 1000, 2)} kN</b> (${net >= 0 ? '+' : ''}${fmt(net)} kg)`;
+    draw();
+  }
+  function draw() {
+    const v = +V.value, r = 40 + 85 * Math.cbrt(v / 6000), cx = 300;
+    const ground = 470, by = ground - 30 - yb, cy = by - 40 - r;
+    const env = gas === 'aire' ? `<defs><linearGradient id="gst" x1="0" x2="1"><stop offset="0" stop-color="#d9661f"/><stop offset=".25" stop-color="#f2c14e"/><stop offset=".5" stop-color="#b3261e"/><stop offset=".75" stop-color="#f2c14e"/><stop offset="1" stop-color="#d9661f"/></linearGradient></defs>` : `<defs><linearGradient id="gst" x1="0" x2="1"><stop offset="0" stop-color="#9fb4c4"/><stop offset=".5" stop-color="#eef3f6"/><stop offset="1" stop-color="#9fb4c4"/></linearGradient></defs>`;
+    const s = Math.min(1, (+V.value * rhoA) / 7000);
+    const up = 30 + 120 * s, down = 30 + 120 * Math.min(1, (+V.value * rhoA - net) / 7000);
+    svg.innerHTML = `${env}<rect width="640" height="520" fill="#eaf3fa"/><rect y="${ground}" width="640" height="50" fill="#cfe0c3"/>
+      <path d="M${cx - r} ${cy} A${r} ${r} 0 1 1 ${cx + r} ${cy} L${cx + 14} ${by - 8} L${cx - 14} ${by - 8} Z" fill="url(#gst)" stroke="#5a6976" stroke-width="1.5"/>
+      <line x1="${cx - 14}" y1="${by - 8}" x2="${cx - 12}" y2="${by}" stroke="#5a6976"/><line x1="${cx + 14}" y1="${by - 8}" x2="${cx + 12}" y2="${by}" stroke="#5a6976"/>
+      <rect x="${cx - 16}" y="${by}" width="32" height="24" rx="3" fill="#8a5a2b"/>
+      ${arrow(cx + r + 40, cy + 20, cx + r + 40, cy + 20 - up, C.ok, 6, 'ar-ok')}<text x="${cx + r + 52}" y="${cy - up / 2 + 20}" style="font:500 17px var(--f-body);fill:${C.ok}">Empuje de Arquímedes</text>
+      ${arrow(cx - r - 40, cy + 20, cx - r - 40, cy + 20 + down, C.hot, 6, 'ar-hot')}<text x="${cx - r - 52}" y="${cy + 20 + down / 2}" text-anchor="end" style="font:500 17px var(--f-body);fill:${C.hot}">Peso total</text>
+      <text x="20" y="36" style="font:500 15px var(--f-mono);fill:${C.muted}">altura relativa: ${fmt(yb)} px</text>`;
+  }
+  function tick() {
+    if (!svg.closest('.slide').classList.contains('on')) { raf = requestAnimationFrame(tick); return; }
+    const a = Math.max(-1, Math.min(1, net / 300)) * 0.25;
+    vy = vy * 0.94 + a; yb += vy;
+    if (yb < 0) { yb = 0; vy = 0; } if (yb > 260) { yb = 260; vy = 0; }
+    draw(); raf = requestAnimationFrame(tick);
+  }
+  calc(); tick();
+};
+
+/* ---------------- 3. Mach regimes ---------------- */
+VIZ.machsvg = svg => {
+  const W = 1160, x0 = 30, x1 = 1130;
+  const X = m => m <= 1 ? x0 + (x1 - x0) * 0.36 * m : m <= 5 ? x0 + (x1 - x0) * (0.36 + 0.34 * (m - 1) / 4) : x0 + (x1 - x0) * (0.70 + 0.30 * (m - 5) / 5);
+  const R = [[0, .3, 'Baja velocidad', '#e3eef6'], [.3, .8, 'Subsónico', '#cfe2ef'], [.8, 1.2, 'Transónico', '#f6e3cf'], [1.2, 5, 'Supersónico', '#f3d6c2'], [5, 10, 'Hipersónico', '#ecc7c4']];
+  const P = [['Wright Flyer', .04, 0], ['Cessna 182', .22, 1], ['Boeing 737', .78, 0], ['Airbus A380', .85, 2], ['Bell X-1', 1.06, 3], ['Concorde', 2.04, 0], ['Tu-144', 2.15, 2], ['SpaceShipOne', 3.09, 1], ['SR-71', 3.3, 3], ['X-15', 6.7, 0], ['X-43A', 9.6, 1]];
+  const Min = $('#machM'), Hin = $('#machH');
+  function a(h) { const T = h <= 11 ? 288.15 - 6.5 * h : h <= 20 ? 216.65 : 216.65 + (h - 20); return [Math.sqrt(1.4 * 287.05 * T), T]; }
+  function draw() {
+    const m = +Min.value, h = +Hin.value, [as, T] = a(h);
+    let s = R.map(([a0, a1, n, f]) => `<rect x="${X(a0)}" y="40" width="${X(a1) - X(a0)}" height="170" fill="${f}"/><text x="${(X(a0) + X(a1)) / 2}" y="30" text-anchor="middle" style="font:600 17px var(--f-body);fill:${C.ink}">${n}</text>`).join('');
+    [0, .5, 1, 2, 3, 4, 5, 6, 8, 10].forEach(t => s += `<line x1="${X(t)}" y1="210" x2="${X(t)}" y2="218" stroke="${C.muted}"/><text x="${X(t)}" y="236" text-anchor="middle" style="font:500 15px var(--f-mono);fill:${C.muted}">${t}</text>`);
+    s += `<text x="${x1}" y="262" text-anchor="end" style="font:500 15px var(--f-mono);fill:${C.muted}">Mach (escala no lineal)</text>`;
+    P.forEach(([n, pm, row]) => { const x = X(pm), y = 66 + row * 38; s += `<g class="pl" data-m="${pm}" style="cursor:pointer"><line x1="${x}" y1="${y + 6}" x2="${x}" y2="210" stroke="${C.ink}" stroke-dasharray="2 4" opacity=".5"/><circle cx="${x}" cy="${y}" r="7" fill="${C.veh}"/><text x="${x + 11}" y="${y + 5}" style="font:500 15.5px var(--f-body);fill:${C.ink}">${n}</text></g>`; });
+    s += `<line x1="${X(m)}" y1="36" x2="${X(m)}" y2="214" stroke="${C.hot}" stroke-width="4"/><circle cx="${X(m)}" cy="210" r="8" fill="${C.hot}"/>`;
+    svg.innerHTML = s;
+    const reg = R.find(r => m >= r[0] && m < r[1]) || R[4];
+    $('#machMo').textContent = 'M ' + fmt(m, 2); $('#machHo').textContent = fmt(h * 1000) + ' m';
+    $('#machout').innerHTML = `<span class="big">${reg[2]}</span><br>V = <b>${fmt(m * as * 3.6)} km/h</b> · velocidad del sonido a ${fmt(h * 1000)} m: <b>${fmt(as * 3.6)} km/h</b> (T = ${fmt(T - 273.15, 1)} °C)`;
+  }
+  svg.addEventListener('click', e => { const g = e.target.closest('.pl'); if (g) { Min.value = g.dataset.m; draw(); } });
+  Min.oninput = Hin.oninput = draw; draw();
+};
+
+/* ---------------- 4. size comparison ---------------- */
+VIZ.sizesvg = svg => {
+  const A = [
+    {n: 'Hughes H-4 «Spruce Goose»', b: 97.5, L: 66.6, sw: 0, m: '136 t', c: '#8a5a2b', on: true},
+    {n: 'Antonov An-225', b: 88.4, L: 84.0, sw: 30, m: '640 t', c: '#b3261e', on: true},
+    {n: 'Airbus A380', b: 79.8, L: 72.7, sw: 33, m: '575 t', c: '#1c5d85', on: true},
+    {n: 'Boeing 747-400', b: 64.4, L: 70.7, sw: 37, m: '397 t', c: '#d9661f', on: false},
+    {n: 'Boeing 737-800', b: 35.8, L: 39.5, sw: 25, m: '79 t', c: '#1f8a4c', on: false},
+    {n: 'Cessna 182', b: 11.0, L: 8.8, sw: 0, m: '1,4 t', c: '#6b4fb3', on: true},
+  ];
+  const k = 5.2, cx = 380, top = 50;
+  function plan(p) {
+    const {b, L, sw} = p, t = Math.tan(sw * Math.PI / 180), fw = Math.max(0.09 * L, 1.1), cr = L * (sw ? 0.2 : 0.16), ct = cr * 0.32;
+    const yl = 0.36 * L, ytl = yl + (b / 2) * t, ht = 0.17 * b, yh = 0.86 * L, ch = 0.1 * L;
+    const P = (x, y) => `${cx + x * k},${top + y * k}`;
+    const wing = s => `${P(s * fw / 2, yl)} ${P(s * b / 2, ytl)} ${P(s * b / 2, ytl + ct)} ${P(s * fw / 2, yl + cr)}`;
+    const tail = s => `${P(s * fw / 3, yh)} ${P(s * ht, yh + ht * t)} ${P(s * ht, yh + ht * t + ch * 0.5)} ${P(s * fw / 3, yh + ch)}`;
+    return `<g fill="${p.c}" fill-opacity=".14" stroke="${p.c}" stroke-width="2.2"><polygon points="${wing(1)}"/><polygon points="${wing(-1)}"/><polygon points="${tail(1)}"/><polygon points="${tail(-1)}"/>
+      <rect x="${cx - fw / 2 * k}" y="${top}" width="${fw * k}" height="${L * k}" rx="${fw * k / 2}"/></g>`;
+  }
+  const btns = $('#sizebtns');
+  btns.innerHTML = A.map((p, i) => `<label style="display:flex;gap:10px;align-items:center;justify-content:flex-start;font-size:17px;color:${C.ink};cursor:pointer"><input type="checkbox" data-i="${i}" ${p.on ? 'checked' : ''} style="width:20px;height:20px;accent-color:${p.c}"><span style="width:14px;height:14px;border-radius:3px;background:${p.c}"></span>${p.n}</label>`).join('');
+  btns.onchange = e => { A[e.target.dataset.i].on = e.target.checked; draw(); };
+  function draw() {
+    svg.innerHTML = A.filter(p => p.on).map(plan).join('') + `<line x1="40" y1="500" x2="${40 + 10 * k}" y2="500" stroke="${C.ink}" stroke-width="4"/><text x="40" y="490" style="font:500 15px var(--f-mono);fill:${C.ink}">10 m</text>`;
+    $('#sizeout').innerHTML = `<table class="t" style="font-size:15.5px"><thead><tr><th></th><th>Envergadura</th><th>Longitud</th><th>MTOW</th></tr></thead><tbody>${A.filter(p => p.on).map(p => `<tr><td><span style="display:inline-block;width:10px;height:10px;background:${p.c};border-radius:2px"></span></td><td>${fmt(p.b, 1)} m</td><td>${fmt(p.L, 1)} m</td><td>${p.m}</td></tr>`).join('')}</tbody></table>`;
+  }
+  draw();
+};
+
+/* ---------------- 0. beating weight ---------------- */
+VIZ.pesosvg = svg => {
+  const T = (x, y, t, col, anc = 'start', sz = 17) => `<text x="${x}" y="${y}" text-anchor="${anc}" style="font:600 ${sz}px var(--f-body);fill:${col};paint-order:stroke;stroke:#fbfcfd;stroke-width:4px">${t}</text>`;
+  const W = (x, y, l = 95) => arrow(x, y, x, y + l, C.hot, 6, 'ar-hot') + T(x + 12, y + l - 8, 'Peso W', C.hot);
+  const up = (x, y, l, t, anc = 'start') => arrow(x, y, x, y - l, C.veh, 6, 'ar-acc') + T(anc === 'start' ? x + 12 : x - 12, y - l + 18, t, C.veh, anc);
+  const dash = (d, col, dur, w = 2.5) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="9 11" stroke-linecap="round" opacity=".75"><animate attributeName="stroke-dashoffset" from="0" to="-40" dur="${dur}s" repeatCount="indefinite"/></path>`;
+  const M = {
+    flo: {b: 'Flotar', t: 'Flotar: empuje de Arquímedes', f: 'E = ρ<sub>aire</sub> · g · V', d: 'El vehículo desplaza un volumen V de aire que pesa más que él. La fuerza existe <b>aunque esté parado</b>.', q: 'Mucho volumen y un gas menos denso que el aire.', v: 'Globos y dirigibles (aerostatos).',
+      g: () => `<circle cx="320" cy="190" r="112" fill="#f6c7a0" stroke="${C.ink}" stroke-width="2"/><path d="M250 278 L296 350 M390 278 L344 350" stroke="${C.ink}" stroke-width="2"/><rect x="294" y="350" width="52" height="34" rx="4" fill="#c9b37a" stroke="${C.ink}" stroke-width="2"/>` + T(320, 196, 'gas menos denso', C.ink, 'middle', 15) + up(320, 76, 62, 'Empuje E') + W(320, 386, 70)},
+    ala: {b: 'Ala fija', t: 'Ala fija: sustentación', f: 'L = ½ · ρ · V² · S · C<sub>L</sub>', d: 'El ala desvía aire hacia abajo y el aire la empuja hacia arriba. Solo hay sustentación <b>si el avión avanza</b>.', q: 'Velocidad. Por eso hace falta un motor que dé empuje T y venza la resistencia D.', v: 'Aviones y planeadores.',
+      g: () => [120, 160, 310, 350].map((y, i) => dash(`M20 ${y} H620`, '#4a90c2', 1.1)).join('') + `<path d="M170 236 Q175 214 230 212 H420 Q470 214 492 236 Q470 256 420 258 H215 Q180 256 170 236 Z" fill="#dfe7ee" stroke="${C.ink}" stroke-width="2"/><path d="M190 216 L160 168 H186 L232 212 Z" fill="#b8c3cc" stroke="${C.ink}" stroke-width="2"/><path d="M300 240 L250 286 H300 L372 240 Z" fill="#8fa3b3" stroke="${C.ink}" stroke-width="2"/>` +
+        up(330, 208, 120, 'Sustentación L') + W(330, 262, 110) + arrow(494, 236, 590, 236, C.pro, 6, 'ar-pro') + T(540, 222, 'Empuje T', C.pro, 'middle') + arrow(168, 236, 80, 236, C.muted, 6, 'ar') + T(124, 222, 'Resistencia D', C.muted, 'middle') + T(30, 108, 'viento relativo', '#4a90c2', 'start', 15)},
+    rot: {b: 'Ala giratoria', t: 'Ala giratoria: tracción del rotor', f: 'T<sub>rotor</sub> ≥ W', d: 'Las palas son alas que giran: se mueven ellas respecto al aire, <b>no hace falta que el vehículo avance</b>. El rotor impulsa aire hacia abajo.', q: 'Potencia para mover el rotor. Permite el vuelo a punto fijo y el despegue vertical.', v: 'Helicópteros, autogiros, drones multirrotor.',
+      g: () => [230, 290, 350, 410].map(x => dash(`M${x} 150 V330`, '#4a90c2', .7)).join('') + `<ellipse cx="320" cy="140" rx="190" ry="12" fill="#b8c3cc" opacity=".6" stroke="${C.ink}"/><line x1="320" y1="140" x2="320" y2="176" stroke="${C.ink}" stroke-width="5"/><path d="M250 214 Q256 176 320 176 Q388 178 396 214 Q390 246 330 248 H280 Q252 242 250 214 Z" fill="#dfe7ee" stroke="${C.ink}" stroke-width="2"/><path d="M394 206 L520 196 L524 172 L536 172 L534 212 L394 224 Z" fill="#dfe7ee" stroke="${C.ink}" stroke-width="2"/><path d="M270 262 H370 M290 248 V262 M350 248 V262" stroke="${C.ink}" stroke-width="3"/>` +
+        up(320, 128, 100, 'Tracción del rotor T') + W(320, 266, 100) + T(430, 320, 'aire impulsado hacia abajo', '#4a90c2', 'start', 15)},
+    coh: {b: 'Cohete', t: 'Cohete: empuje directo', f: 'T = ṁ · v<sub>e</sub> &gt; W', d: 'No se apoya en el aire: expulsa masa hacia abajo a gran velocidad y la reacción lo empuja hacia arriba. <b>Funciona en el vacío</b>.', q: 'Llevar a bordo combustible y oxidante. Para despegar el empuje debe superar al peso.', v: 'Lanzadores, misiles, módulos de descenso.',
+      g: () => `<polygon points="296,330 320,440 344,330" fill="#f4a11a"><animate attributeName="points" dur=".2s" repeatCount="indefinite" values="296,330 320,440 344,330;296,330 320,410 344,330;296,330 320,440 344,330"/></polygon><polygon points="306,330 320,385 334,330" fill="#fff2b3"/><path d="M290 330 V150 Q292 96 320 66 Q348 96 350 150 V330 Z" fill="#f7f9fb" stroke="${C.ink}" stroke-width="2"/><path d="M290 150 Q292 96 320 66 Q348 96 350 150 Z" fill="${C.hot}" opacity=".85" stroke="${C.ink}"/><path d="M290 280 L258 334 H290 Z M350 280 L382 334 H350 Z" fill="${C.ink}"/>` +
+        up(410, 250, 150, 'Empuje T') + W(205, 210, 95) + T(360, 400, 'gases a v<tspan baseline-shift="sub" font-size="12">e</tspan>', C.pro, 'start', 15)},
+    orb: {b: 'Órbita', t: 'Órbita: caer sin llegar al suelo', f: 'm · g = m · v² / r', d: 'Aquí el peso <b>no se vence</b>: es la fuerza que curva la trayectoria. El satélite cae continuamente, pero va tan rápido que la Tierra se curva bajo él.', q: 'Velocidad horizontal: unos 7,8 km/s en órbita baja. El motor solo hace falta para llegar.', v: 'Satélites, estaciones espaciales.',
+      g: () => `<circle cx="320" cy="697" r="430" fill="#cfe2ef" stroke="${C.ink}" stroke-width="2"/>` + T(320, 440, 'Tierra', C.ink, 'middle', 16) + `<path id="orbp" d="M-40 268 A560 560 0 0 1 680 268" fill="none" stroke="${C.muted}" stroke-width="2" stroke-dasharray="6 7"/><circle r="6" fill="${C.veh}"><animateMotion dur="5s" repeatCount="indefinite" path="M-40 268 A560 560 0 0 1 680 268"/></circle>` +
+        `<rect x="304" y="125" width="32" height="24" fill="#f7f9fb" stroke="${C.ink}" stroke-width="2"/><rect x="262" y="131" width="40" height="12" fill="${C.veh}"/><rect x="338" y="131" width="40" height="12" fill="${C.veh}"/>` + arrow(384, 137, 510, 137, C.veh, 6, 'ar-acc') + T(450, 118, 'v ≈ 7,8 km/s', C.veh, 'middle') + W(320, 154, 80) + T(30, 236, 'órbita', C.muted, 'start', 15)},
+  };
+  const box = $('#pesobtn');
+  box.innerHTML = Object.entries(M).map(([k, m]) => `<button data-k="${k}">${m.b}</button>`).join('');
+  const sel = k => { const m = M[k]; $$('button', box).forEach(b => b.classList.toggle('on', b.dataset.k === k));
+    svg.innerHTML = `<rect width="640" height="470" fill="#fbfcfd"/>` + m.g();
+    $('#pesoinfo').innerHTML = `<h3>${m.t}</h3><div class="readout"><span class="big">${m.f}</span></div><div>${m.d}</div><div><b>Qué necesita:</b> ${m.q}</div><div><b>Quién vuela así:</b> ${m.v}</div>`; };
+  box.onclick = e => { const b = e.target.closest('button'); if (b) sel(b.dataset.k); };
+  sel('flo');
+};
+
+/* ---------------- 5. timeline ---------------- */
+VIZ.tl = box => {
+  const E = [
+    [1783, 'Hermanos Montgolfier', 'Primera demostración pública de un globo de aire caliente (junio) y primer vuelo tripulado (noviembre) en Francia.', 'montgolfier'],
+    [1903, 'Wright Flyer', '17 de diciembre: primer vuelo propulsado, sostenido y controlado de un aparato más pesado que el aire.', 'wright'],
+    [1914, 'Nace la aviación comercial', '1 de enero: primera línea aérea regular de pasajeros, entre San Petersburgo y Tampa (Florida), con un hidrocanoa Benoist XIV. El reactor llega en 1952 con el Comet y el transporte de masas en 1970 con el Boeing 747.', 'tl_benoist'],
+    [1923, 'Autogiro de La Cierva', 'El C.4 de Juan de la Cierva vuela en Getafe: primera aeronave de ala giratoria práctica.', 'cierva_c4'],
+    [1937, 'Hindenburg', 'El incendio del dirigible en Lakehurst marca el fin de los grandes dirigibles de pasajeros.', 'hindenburg'],
+    [1942, 'Messerschmitt Me 262', '18 de julio: primer vuelo con turborreactores del primer caza a reacción operativo.', 'me262'],
+    [1947, 'Bell X-1', '14 de octubre: Chuck Yeager supera Mach 1. El 2 de noviembre vuela (una sola vez) el Spruce Goose.', 'bellx1'],
+    [1957, 'Sputnik 1', '4 de octubre: la Unión Soviética pone en órbita el primer satélite artificial. Empieza la era espacial.', 'tl_sputnik'],
+    [1959, 'X-15', 'Primer vuelo del avión cohete que llegaría a M 6,7 y a 108 km de altura.', 'x15'],
+    [1968, 'Tu-144 y Concorde', 'Primeros vuelos de los dos transportes supersónicos: 31-12-1968 y 2-3-1969.', 'concorde'],
+    [1969, 'Llegada a la Luna', '20 de julio: el módulo lunar del Apolo 11 aluniza en el Mar de la Tranquilidad. Armstrong y Aldrin son los primeros en pisar la Luna.', 'tl_apolo11'],
+    [1981, 'Space Shuttle', '12 de abril: primer lanzamiento del transbordador espacial.', 'shuttle'],
+    [1998, 'Estación Espacial Internacional', 'Se lanza el primer módulo de la ISS.', 'iss'],
+    [2004, 'SpaceShipOne y X-43A', 'Primer vehículo tripulado privado en el espacio; el X-43A vuela a M 9,6 con un scramjet.', 'ss1'],
+    [2009, 'Airbus A400M', '11 de diciembre: primer vuelo, desde Sevilla, del avión de transporte militar ensamblado en San Pablo.', 'a400m'],
+    [2015, 'Falcon 9', '21 de diciembre: la primera etapa de un Falcon 9 aterriza tras poner satélites en órbita. Es la primera recuperación de un lanzador orbital, y abre la reutilización rutinaria. En la imagen, un aterrizaje posterior sobre una barcaza en el mar.', 'tl_falcon9'],
+  ];
+  const X0 = y => y < 1900 ? 2 + 8 * (y - 1780) / 120 : 10 + 88 * (y - 1900) / 118;
+  const P = E.map(e => X0(e[0])); for (let i = 1; i < P.length; i++) P[i] = Math.max(P[i], P[i - 1] + 3.2); for (let i = P.length - 1; i >= 0; i--) { if (P[i] > 98.5 - 3.2 * (P.length - 1 - i)) P[i] = 98.5 - 3.2 * (P.length - 1 - i); }
+  const X = (y, i) => P[i];
+  box.innerHTML = '<div class="axis"></div>' + E.map((e, i) => `<button data-i="${i}" style="left:${X(e[0], i)}%" aria-label="${e[0]}"></button><span style="left:${X(e[0], i)}%;top:${i % 2 ? 98 : 28}px">${e[0]}</span>`).join('');
+  function sel(i) {
+    const e = E[i]; $$('button', box).forEach(b => b.classList.toggle('on', +b.dataset.i === i));
+    $('#tlinfo').innerHTML = `<div class="info" style="flex:1"><div class="big" style="font:600 52px/1 var(--f-display);color:var(--sc)">${e[0]}</div><h3>${e[1]}</h3><div>${e[2]}</div><div style="margin-top:auto;display:flex;gap:8px"><button class="btn" id="tlp">‹ Anterior</button><button class="btn on" id="tln">Siguiente ›</button></div></div>`;
+    $('#tlimg').src = 'img/' + e[3] + '.jpg';
+    $('#tlp').onclick = () => sel((i + E.length - 1) % E.length); $('#tln').onclick = () => sel((i + 1) % E.length);
+  }
+  box.onclick = e => { const b = e.target.closest('button'); if (b) sel(+b.dataset.i); };
+  sel(0);
+};
+
+/* ---------------- 6. rotor table ---------------- */
+VIZ.rottab = t => {
+  const rows = $$('tbody tr', t);
+  const sel = r => { rows.forEach(x => x.classList.toggle('hl', x === r)); $('#rotimg').src = 'img/' + r.dataset.i + '.jpg'; $('#rotcap').textContent = r.dataset.c; };
+  rows.forEach(r => r.onclick = () => sel(r)); sel(rows[0]);
+};
+
+/* ---------------- 7. rotor configurations ---------------- */
+VIZ.cfgbtn = box => {
+  const K = [
+    ['Monorrotor', 'monorrotor', 'Un rotor principal y un <b>rotor antipar</b> de cola que compensa el par. La configuración más común.', 'Helicóptero monorrotor'],
+    ['Coaxial', 'coaxial', 'Dos rotores en el <b>mismo eje</b>, girando en sentidos opuestos: los pares se anulan y no hace falta rotor de cola. Típico de Kamov.', 'Kamov Ka-32, coaxial'],
+    ['Entrelazados', 'entrelazado', 'Dos rotores con ejes ligeramente inclinados cuyas palas <b>se entrecruzan</b> sin chocar. Kaman HH-43.', 'Rotores entrelazados'],
+    ['En tándem', 'chinook', 'Un rotor <b>delante y otro detrás</b>, en sentidos opuestos. Gran capacidad de carga y amplio rango de centrado.', 'Boeing CH-47 Chinook'],
+    ['Laterales', 'mi12', 'Dos rotores <b>a ambos lados</b> del fuselaje, en los extremos de unas alas. El Mi-12, el helicóptero más grande construido.', 'Mil Mi-12'],
+    ['Multirrotores', 'hh43', 'Más de dos rotores. Hoy la configuración típica de los <b>drones</b>: el control se logra variando la velocidad de cada rotor.', 'Ejemplo de birrotor (HH-43): los multirrotores generalizan la idea'],
+  ];
+  box.innerHTML = K.map((k, i) => `<button data-i="${i}" style="text-align:left;font-size:18px">${k[0]}</button>`).join('');
+  const sel = i => { $$('button', box).forEach(b => b.classList.toggle('on', +b.dataset.i === i)); $('#cfginfo').innerHTML = `<h3>${K[i][0]}</h3><div>${K[i][2]}</div>`; $('#cfgimg').src = 'img/' + K[i][1] + '.jpg'; $('#cfgcap').textContent = K[i][3]; };
+  box.onclick = e => { const b = e.target.closest('button'); if (b) sel(+b.dataset.i); };
+  sel(0);
+};
+
+/* ---------------- 8. convertible ---------------- */
+VIZ.convsvg = svg => {
+  const A = $('#convA'), V = $('#convV');
+  function draw() {
+    const th = +A.value, v = +V.value, r = th * Math.PI / 180, T = 110;
+    const Lw = 100 * Math.min(1.6, (v / 300) ** 2), Tv = T * Math.sin(r), Th = T * Math.cos(r), tot = Tv + Lw;
+    const cx = 340, cy = 238, s = 1.4;
+    const ax = Math.cos(r), ay = -Math.sin(r), px = -ay, py = ax;
+    const disc = `<line x1="${cx + 40 * ax + 70 * px}" y1="${cy - 10 + 40 * ay + 70 * py}" x2="${cx + 40 * ax - 70 * px}" y2="${cy - 10 + 40 * ay - 70 * py}" stroke="${C.muted}" stroke-width="5" stroke-dasharray="10 5"/>`;
+    const nac = `<line x1="${cx - 22 * ax}" y1="${cy - 10 - 22 * ay}" x2="${cx + 38 * ax}" y2="${cy - 10 + 38 * ay}" stroke="${C.ink}" stroke-width="16" stroke-linecap="round"/>`;
+    let g = `<rect width="700" height="480" fill="#eef5fa"/><line x1="0" y1="440" x2="700" y2="440" stroke="${C.line}" stroke-width="3"/>`;
+    // airflow: relative wind (flight speed) and rotor slipstream, animated dashes
+    const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const flow = (d, col, w, pxs, op) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="26 14" stroke-linecap="round" opacity="${op}">${still || pxs <= 0 ? '' : `<animate attributeName="stroke-dashoffset" from="0" to="-40" dur="${(40 / pxs).toFixed(3)}s" repeatCount="indefinite"/>`}</path>`;
+    if (v > 0) { const ws = 25 + v * 0.45, wo = Math.min(.75, .25 + v / 500);
+      [50, 95, 140, 335, 380, 420].forEach(y => g += flow(`M700 ${y} H0`, '#6f93ad', 2.5, ws, wo));
+      g += `<text x="688" y="30" text-anchor="end" style="font:500 15px var(--f-body);fill:#4f748f">← viento relativo: ${v} km/h</text>`; }
+    else g += `<text x="688" y="30" text-anchor="end" style="font:500 15px var(--f-body);fill:${C.muted}">sin velocidad de avance: no hay viento relativo</text>`;
+    const hx = cx + 40 * ax, hy = cy - 10 + 40 * ay;
+    [-56, -28, 0, 28, 56].forEach(o => { const x1 = hx + o * px + 95 * ax, y1 = hy + o * py + 95 * ay, x2 = hx + o * .72 * px - 190 * ax, y2 = hy + o * .72 * py - 190 * ay;
+      g += flow(`M${x1.toFixed(1)} ${y1.toFixed(1)} L${(hx + o * px).toFixed(1)} ${(hy + o * py).toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}`, C.pro, 2.5, 170, .55); });
+    g += `<text x="12" y="30" style="font:500 15px var(--f-body);fill:${C.pro}">aire impulsado por el rotor</text>`;
+    g += `<g transform="translate(680 0) scale(-1 1)"><path d="M150 260 Q160 240 200 238 L470 238 Q510 240 540 255 L600 200 L620 200 L600 262 Q560 290 470 292 L200 292 Q160 290 150 260 Z" fill="#c9d5de" stroke="${C.ink}" stroke-width="2"/></g>`;
+    g += `<rect x="285" y="232" width="110" height="12" rx="5" fill="#9fb0bd" stroke="${C.ink}"/>`;
+    g += nac + disc;
+    g += arrow(cx, cy - 10, cx + T * s * ax, cy - 10 + T * s * ay, C.pro, 5, 'ar-pro') + `<text x="${cx + T * s * ax + 10}" y="${cy - 10 + T * s * ay - 6}" style="font:600 18px var(--f-body);fill:${C.pro}">T rotor</text>`;
+    if (Tv > 2) g += arrow(cx - 30, cy - 10, cx - 30, cy - 10 - Tv * s, C.veh, 3, 'ar-acc') + `<text x="${cx - 38}" y="${cy - 14 - Tv * s / 2}" text-anchor="end" style="font:500 15px var(--f-body);fill:${C.veh}">T sen θ</text>`;
+    if (Th > 2) g += arrow(cx, cy + 40, cx + Th * s, cy + 40, C.veh, 3, 'ar-acc') + `<text x="${cx + Th * s / 2}" y="${cy + 62}" text-anchor="middle" style="font:500 15px var(--f-body);fill:${C.veh}">T cos θ</text>`;
+    if (Lw > 2) g += arrow(420, 250, 420, 250 - Lw * s, C.ok, 4, 'ar-ok') + `<text x="430" y="${250 - Lw * s / 2}" style="font:500 16px var(--f-body);fill:${C.ok}">L ala</text>`;
+    g += arrow(250, 292, 250, 292 + 100 * s * 0.9, C.hot, 4, 'ar-hot') + `<text x="240" y="${292 + 70}" text-anchor="end" style="font:500 16px var(--f-body);fill:${C.hot}">W</text>`;
+    g += `<path d="M${cx + 80} ${cy - 10} A80 80 0 0 0 ${cx + 80 * Math.cos(r)} ${cy - 10 - 80 * Math.sin(r)}" fill="none" stroke="${C.muted}" stroke-width="1.5"/><text x="${cx + 90}" y="${cy - 20}" style="font:500 15px var(--f-mono);fill:${C.muted}">θ = ${th}°</text>`;
+    svg.innerHTML = g;
+    $('#convAo').textContent = th + '°'; $('#convVo').textContent = v + ' km/h';
+    const mode = th > 75 ? 'Modo helicóptero' : th < 15 ? 'Modo avión' : 'En conversión';
+    let st = tot >= 100 ? (v < 20 && th > 75 ? 'Despega o se mantiene en vuelo estacionario' : 'Sustentación suficiente') : '<span style="color:' + C.hot + '">Sustentación insuficiente: pierde altura</span>';
+    if (v > 330 && th > 60) st += '<br><span style="color:' + C.hot + '">Rotores casi verticales a alta velocidad: resistencia enorme</span>';
+    $('#convout').innerHTML = `<span class="big">${mode}</span><br>Sustentación del rotor: <b>${fmt(Tv)} %</b> del peso<br>Sustentación del ala: <b>${fmt(Math.min(Lw, 160))} %</b><br>Empuje horizontal: <b>${fmt(Th)} %</b><br>${st}<br><span class="hint">${v > 0 ? `El viento relativo llega al disco del rotor a ${th}° de su eje: ${th > 75 ? 'de canto, como en un helicóptero' : th < 15 ? 'de frente, como en una hélice' : 'en oblicuo'}.` : 'Con velocidad nula el rotor solo ve el aire que él mismo aspira.'}</span>`;
+  }
+  A.oninput = V.oninput = draw; draw();
+};
+
+/* ---------------- 9. missiles ---------------- */
+VIZ.missvg = svg => {
+  let m = 'bal', raf;
+  const D = {
+    bal: {t: 'Misil balístico', d: 'Se propulsa solo en la <b>fase inicial</b>. Después sigue una trayectoria balística, gobernada por la gravedad, sin usar la aerodinámica para cambiar el rumbo. Puede salir de la atmósfera. Precursor: la <b>V-2</b> (1944).', img: 'v2'},
+    cru: {t: 'Misil de crucero', d: 'Propulsado durante <b>toda la trayectoria</b>. Vuela como un avión, con alas y superficies de control, a menudo a muy baja altura siguiendo el terreno. Precursor: la bomba volante <b>V-1</b>; actual: <b>Tomahawk</b>.', img: 'tomahawk'},
+  };
+  const path = () => {
+    const pts = [];
+    if (m === 'bal') for (let i = 0; i <= 100; i++) { const x = 60 + 6.4 * i, y = 320 - 0.11 * (i * (100 - i)); pts.push([x, y]); }
+    else for (let i = 0; i <= 100; i++) { const x = 60 + 6.4 * i, gnd = 320 - 18 * Math.sin(i / 7) - 10 * Math.sin(i / 3.1), y = i < 6 ? 320 - i * 9 : i > 96 ? gnd - (100 - i) * 8 : gnd - 34; pts.push([x, y]); }
+    return pts;
+  };
+  function base(p, k = 101) {
+    const pw = m === 'bal' ? 22 : 101;
+    const terr = m === 'cru' ? `<path d="M0 380 ${Array.from({length: 101}, (_, i) => `L${60 + 6.4 * i} ${320 - 18 * Math.sin(i / 7) - 10 * Math.sin(i / 3.1) + 8}`).join(' ')} L760 380 Z" fill="#cfe0c3"/>` : `<rect y="324" width="760" height="60" fill="#cfe0c3"/>`;
+    const seg = (a, b) => p.slice(a, b).map((q, i) => (i ? 'L' : 'M') + q[0] + ' ' + q[1]).join(' ');
+    let s = `<rect width="760" height="380" fill="#eef5fa"/>${terr}`;
+    if (m === 'bal') s += `<line x1="0" y1="70" x2="760" y2="70" stroke="${C.muted}" stroke-dasharray="4 6"/><text x="20" y="62" style="font:500 15px var(--f-body);fill:${C.muted}">límite de la atmósfera (sin escala)</text>`;
+    s += `<path d="${seg(0, Math.min(k, pw))}" fill="none" stroke="${C.pro}" stroke-width="6"/>`;
+    if (k > pw) s += `<path d="${seg(pw - 1, k)}" fill="none" stroke="${C.ink}" stroke-width="3" stroke-dasharray="8 6"/>`;
+    s += `<circle cx="60" cy="322" r="7" fill="${C.ink}"/><text x="50" y="350" style="font:500 15px var(--f-body);fill:${C.ink}">lanzamiento</text><text x="700" y="350" text-anchor="middle" style="font:500 15px var(--f-body);fill:${C.hot}">objetivo</text><circle cx="700" cy="322" r="7" fill="${C.hot}"/>`;
+    s += `<g transform="translate(20 24)"><rect width="22" height="6" fill="${C.pro}" y="-3"/><text x="30" y="5" style="font:500 15px var(--f-body);fill:${C.ink}">con propulsión</text><line x1="160" x2="182" stroke="${C.ink}" stroke-width="3" stroke-dasharray="6 4"/><text x="190" y="5" style="font:500 15px var(--f-body);fill:${C.ink}">sin propulsión</text></g>`;
+    return s;
+  }
+  const red = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function missile(p, i, sc = 1) {
+    const pw = m === 'bal' ? 22 : 101, on = i < pw;
+    const q = p[i], a0 = p[Math.max(0, i - 1)], b0 = p[Math.min(100, i + 1)];
+    const ang = Math.atan2(b0[1] - a0[1], b0[0] - a0[0]) * 180 / Math.PI;
+    const an = red ? '' : `<animate attributeName="points" dur="0.18s" repeatCount="indefinite" values="${m === 'bal' ? '-24,-5 -52,0 -24,5;-24,-5 -40,0 -24,5;-24,-5 -52,0 -24,5' : '-25,-3.5 -46,0 -25,3.5;-25,-3.5 -36,0 -25,3.5;-25,-3.5 -46,0 -25,3.5'}"/>`;
+    const fl = !on ? '' : m === 'bal'
+      ? `<polygon points="-24,-5 -52,0 -24,5" fill="#f4a11a">${an}</polygon><polygon points="-24,-3 -38,0 -24,3" fill="#fff2b3"/>`
+      : `<polygon points="-25,-3.5 -46,0 -25,3.5" fill="#f4a11a">${an}</polygon><polygon points="-25,-2 -34,0 -25,2" fill="#fff2b3"/>`;
+    const body = m === 'bal'
+      ? `<path d="M-24 -6 H10 Q22 -5 30 0 Q22 5 10 6 H-24 Z" fill="#f7f9fb" stroke="${C.ink}" stroke-width="1.6"/><path d="M10 -6 Q22 -5 30 0 Q22 5 10 6 Z" fill="${C.hot}" stroke="${C.ink}" stroke-width="1.2"/><path d="M-12 -6 L-24 -15 V-6 Z M-12 6 L-24 15 V6 Z" fill="${C.ink}"/><rect x="-27" y="-4" width="4" height="8" fill="${on ? C.ink : C.muted}"/><rect x="-6" y="-6" width="5" height="12" fill="${C.ink}" opacity=".75"/>`
+      : `<path d="M-25 -4 H16 Q25 -3 29 0 Q25 3 16 4 H-25 Z" fill="#f7f9fb" stroke="${C.ink}" stroke-width="1.6"/><path d="M4 -1 L-8 -19 H-13 L-7 -1 Z" fill="${C.ink}"/><path d="M-18 -4 L-25 -13 H-27 L-25 -4 Z" fill="${C.ink}"/><path d="M-14 4 q5 5 10 0 Z" fill="${C.ink}" opacity=".75"/><path d="M16 -4 Q25 -3 29 0 Q25 3 16 4 Z" fill="${C.hot}" opacity=".85"/>`;
+    return `<g transform="translate(${q[0].toFixed(1)} ${q[1].toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${sc})">${fl}${body}</g>`;
+  }
+  const lab = (x, y, t, col, anc = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anc}" style="font:600 14.5px var(--f-body);fill:${col};paint-order:stroke;stroke:#eef5fa;stroke-width:4px">${t}</text>`;
+  function draw(k = 101) { const p = path(); let s = base(p, k);
+    if (m === 'bal' && k >= 22) { const c = p[21]; s += `<circle cx="${c[0]}" cy="${c[1]}" r="5" fill="#fff" stroke="${C.pro}" stroke-width="3"/>` + lab(c[0] + 14, c[1] + 22, 'corte del motor', C.pro, 'start'); }
+    if (k < 101) { const i = Math.max(0, k - 1); s += missile(p, i, 1.25);
+      const q = p[i], on = i < (m === 'bal' ? 22 : 101);
+      s += lab(Math.min(640, Math.max(120, q[0])), Math.max(96, q[1] - 36), on ? (m === 'bal' ? 'motor encendido' : 'motor encendido todo el vuelo') : 'motor apagado, vuelo balístico', on ? C.pro : C.ink); }
+    else if (m === 'bal') { s += missile(p, 10, 1.2) + missile(p, 50, 1.2) + missile(p, 86, 1.2);
+      s += lab(p[10][0] - 30, p[10][1] - 8, 'propulsado', C.pro, 'end') + lab(p[50][0], p[50][1] + 34, 'sin llama: solo gravedad', C.ink) + lab(p[86][0] + 30, p[86][1] - 6, 'reentrada', C.ink, 'start'); }
+    else { s += missile(p, 30, 1.3) + missile(p, 68, 1.3); s += lab(p[30][0], p[30][1] - 38, 'motor siempre encendido', C.pro) + lab(p[68][0], p[68][1] - 38, 'alas: sustentación', C.ink); }
+    svg.innerHTML = s;
+    $('#misinfo').innerHTML = `<h3>${D[m].t}</h3><div>${D[m].d}</div><img src="img/${D[m].img}.jpg" alt="" style="max-height:200px">`; }
+  $('#misbtn').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'misgo') { cancelAnimationFrame(raf); let k = 1; const st = () => { draw(k); k++; if (k <= 101) raf = requestAnimationFrame(() => setTimeout(st, 18)); }; st(); return; }
+    m = b.dataset.m; $$('#misbtn [data-m]').forEach(x => x.classList.toggle('on', x === b)); draw(); };
+  draw();
+};
+
+/* ---------------- quizzes ---------------- */
+VIZ.quizveh = r => quiz(r, [
+  {img: 'hindenburg', q: '¿Cómo se sostiene este vehículo?', o: ['Aerostato: flota por Arquímedes', 'Aerodino de ala fija', 'Ornitóptero', 'Vehículo cohete'], a: 0, e: 'Es un dirigible: un aerostato con propulsión.'},
+  {img: 'cierva_c19', q: 'El rotor superior no tiene motor. ¿Qué es?', o: ['Helicóptero', 'Girodino', 'Autogiro', 'Convertible'], a: 2, e: 'En el autogiro el rotor gira en autorrotación y una hélice da el empuje.'},
+  {img: 'v22_vuelo', q: '¿Qué tipo de aeronave es el V-22 Osprey?', o: ['Ala inclinable', 'Rotor inclinable', 'Helicóptero en tándem', 'Girodino'], a: 1, e: 'Solo giran las góndolas con los rotores: es un convertible de rotor inclinable.'},
+  {img: 'be200', q: 'Puede operar desde una pista o desde un lago. Es un…', o: ['Hidroavión', 'Anfibio', 'WIG', 'Avión de baja velocidad'], a: 1, e: 'El anfibio tiene casco y tren de aterrizaje; el hidroavión solo opera en el agua.'},
+  {img: 'x15', q: 'El X-15 alcanzó M 6,7. ¿En qué régimen vuela?', o: ['Transónico', 'Supersónico', 'Hipersónico', 'Subsónico'], a: 2, e: 'Por encima de M 5 se habla de régimen hipersónico.'},
+  {img: 'iss', q: '¿En qué familia encaja la ISS?', o: ['Vehículo cohete', 'Aerostato', 'Vehículo espacial: estación orbital', 'Sonda interplanetaria'], a: 2, e: 'Es una estación orbital, dentro de los vehículos espaciales.'},
+  {img: 'tomahawk', q: 'Vuela con alas a baja altura y se propulsa todo el trayecto. Es un…', o: ['Misil balístico', 'Misil de crucero', 'Lanzador', 'Pulsorreactor'], a: 1, e: 'Los misiles de crucero vuelan como aviones; los balísticos solo se propulsan al inicio.'},
+  {img: 'kaspian', q: '¿Qué aprovecha el ekranoplano?', o: ['El efecto suelo', 'La flotación de un gas ligero', 'La autorrotación', 'La combustión supersónica'], a: 0, e: 'Volando muy cerca de la superficie gana sustentación y reduce la resistencia inducida.'},
+]);
+VIZ.quizpro = r => quiz(r, [
+  {img: 'a400m', q: 'Transporte regional o militar a unos 500-700 km/h con máxima eficiencia:', o: ['Turbohélice', 'Turborreactor', 'Estatorreactor', 'Cohete sólido'], a: 0, e: 'La hélice mueve mucho aire con poco incremento de velocidad: muy eficiente a velocidad moderada.'},
+  {img: 'a380', q: 'Avión de pasajeros de largo alcance a M 0,85:', o: ['Turborreactor puro', 'Turbofán de alta derivación', 'Pulsorreactor', 'Motor alternativo'], a: 1, e: 'El turbofán consume menos y hace menos ruido que el turborreactor a esa velocidad.'},
+  {img: 'heli_ec', q: 'Para mover el rotor de un helicóptero:', o: ['Turbofán', 'Turboeje', 'Estatorreactor', 'Cohete eléctrico'], a: 1, e: 'El turboeje entrega su potencia en un eje, no en forma de chorro.'},
+  {img: 'x43_vuelo', q: 'Vehículo atmosférico de ensayo a M 9:', o: ['Turbofán', 'Turbohélice', 'Scramjet', 'Pulsorreactor'], a: 2, e: 'A esas velocidades la combustión debe ser supersónica.'},
+  {img: 'ionico', q: 'Corregir la órbita de un satélite durante 15 años gastando muy poco propulsante:', o: ['Cohete químico sólido', 'Cohete eléctrico', 'Estatorreactor', 'Turborreactor'], a: 1, e: 'Empuje muy pequeño pero consumo bajísimo: ideal en el espacio.'},
+  {img: 'ssme', q: 'Una etapa que debe poder apagarse y reencenderse:', o: ['Cohete de propulsante sólido', 'Cohete de propulsante líquido', 'Pulsorreactor', 'Estatorreactor'], a: 1, e: 'El sólido no puede detenerse una vez encendido.'},
+]);
+VIZ.quizfin = r => quiz(r, [
+  {img: 'aeropuerto', q: '¿Qué tiene un aeropuerto que no tiene cualquier aeródromo?', o: ['Una pista', 'Instalaciones y servicios permanentes de carácter público', 'Una superficie de agua', 'Hangares privados'], a: 1, e: 'Todo aeropuerto es un aeródromo con servicios permanentes y públicos para el tráfico regular.'},
+  {img: 'kourou', q: '¿Por qué Kourou (5° N) es una base excelente?', o: ['Por el clima seco', 'Porque está cerca del ecuador', 'Porque está a gran altitud', 'Porque no hay viento'], a: 1, e: 'Lanzando hacia el este recibe casi 465 m/s de la rotación terrestre y puede llegar a órbitas ecuatoriales.'},
+  {img: 'madrid_dss', q: 'La red de espacio profundo tiene tres complejos separados unos 120° en longitud para…', o: ['Repartir costes entre países', 'Tener siempre al menos uno que vea la sonda', 'Evitar interferencias entre ellos', 'Triangular la posición de la Tierra'], a: 1, e: 'Mientras la Tierra gira, cada sonda queda siempre sobre el horizonte de alguno de ellos.'},
+  {img: 'torre_atc', q: '¿Cuál NO es una de las áreas de la gestión del tráfico aéreo vistas en el tema?', o: ['Control del tráfico aéreo', 'Operaciones', 'Seguridad de vuelo', 'Fabricación de aeronaves'], a: 3, e: 'La fabricación pertenece a la industria aeronáutica.'},
+  {img: 'miller', q: 'El diseño de una aeronave es un proceso…', o: ['Lineal, de una sola pasada', 'Multidisciplinar e iterativo', 'Que hace solo el aerodinámico', 'Que empieza por la fabricación'], a: 1, e: 'Cada especialidad querría un avión distinto; se itera hasta un compromiso.'},
+  {img: 'cierva_c19', q: '¿Puede un autogiro quedarse inmóvil en el aire?', o: ['Sí, como un helicóptero', 'No: necesita avanzar para que el rotor autorrote', 'Solo con viento en cola', 'Solo si es coaxial'], a: 1, e: 'El rotor no tiene motor; sin avance no hay flujo que lo haga girar.'},
+]);
+
+/* ---------------- 10. engine Mach ranges ---------------- */
+VIZ.rangesvg = svg => {
+  const E = [
+    ['Motor alternativo + hélice', 0, .5, '#8a5a2b', 'avionetas'],
+    ['Turbohélice', 0, .7, '#d9661f', 'regionales, transporte militar'],
+    ['Turbofán (alta derivación)', 0, .9, '#1c5d85', 'aviación comercial'],
+    ['Turborreactor / turbofán con postcombustor', 0, 3, '#2f6fb7', 'cazas, Concorde, SR-71'],
+    ['Estatorreactor', 1.5, 6, '#b0408f', 'misiles; necesita velocidad inicial'],
+    ['Scramjet', 5, 15, '#b3261e', 'experimental (X-43A)'],
+    ['Motor cohete', 0, 25, '#14202a', 'lanzadores, también en el vacío'],
+  ];
+  const x0 = 360, x1 = 1140, X = m => x0 + (x1 - x0) * Math.sqrt(m / 25);
+  const Min = $('#rangeM');
+  function draw() {
+    const m = +Min.value;
+    let s = '';
+    [0, .5, 1, 2, 3, 5, 10, 15, 20, 25].forEach(t => s += `<line x1="${X(t)}" y1="10" x2="${X(t)}" y2="330" stroke="${C.line}" stroke-dasharray="3 5"/><text x="${X(t)}" y="352" text-anchor="middle" style="font:500 15px var(--f-mono);fill:${C.muted}">${t}</text>`);
+    s += `<text x="${x1}" y="374" text-anchor="end" style="font:500 14px var(--f-mono);fill:${C.muted}">Mach (escala raíz cuadrada)</text>`;
+    const ok = [];
+    E.forEach(([n, a, b, c, u], i) => {
+      const y = 18 + i * 45, on = m >= a && m <= b; if (on) ok.push([n, u, c]);
+      s += `<text x="0" y="${y + 21}" style="font:${on ? 600 : 400} 17px var(--f-body);fill:${C.ink}" opacity="${on ? 1 : .55}">${n}</text>
+        <rect x="${X(a)}" y="${y}" width="${Math.max(6, X(b) - X(a))}" height="30" rx="7" fill="${c}" opacity="${on ? .95 : .3}"/>`;
+    });
+    s += `<line x1="${X(m)}" y1="6" x2="${X(m)}" y2="334" stroke="${C.hot}" stroke-width="3.5"/>`;
+    svg.innerHTML = s;
+    $('#rangeMo').textContent = 'M ' + fmt(m, 2);
+    $('#rangeout').innerHTML = ok.length ? `Funcionan a M ${fmt(m, 2)}: ${ok.map(o => `<b style="color:${o[2]}">${o[0]}</b>`).join(', ')}.<br>El más eficiente de ellos: <b>${ok[0][0]}</b> (${ok[0][1]}).` : '—';
+  }
+  Min.oninput = draw; draw();
+};
+
+/* ---------------- 11. engine architectures ---------------- */
+VIZ.engbtn = box => {
+  const svg = $('#engsvg'), cy = 170;
+  const comp = (a, b, h0, h1) => `<polygon points="${a},${cy - h0} ${b},${cy - h1} ${b},${cy + h1} ${a},${cy + h0}" fill="#9bd3a0" stroke="#3d7a45"/>` + Array.from({length: 6}, (_, i) => { const x = a + (b - a) * (i + .5) / 6, h = h0 + (h1 - h0) * (i + .5) / 6; return i % 2 ? `<line x1="${x}" y1="${cy - h}" x2="${x}" y2="${cy + h}" stroke="#3d7a45" stroke-width="2"/>` : `<line class="ebl" x1="${x}" y1="${cy - h + 1}" x2="${x}" y2="${cy + h - 1}" stroke="#3d7a45" stroke-width="${(b - a) / 6 * .62}"/>`; }).join('');
+  const flames = (x, ys, len, w = 9) => ys.map((y, i) => `<path class="eflm" style="animation-delay:${-i * .07}s" d="M${x} ${y} q${len * .35} ${-w} ${len} 0 q${-len * .65} ${w} ${-len} 0 Z" fill="#ffe08a" stroke="#b3261e" stroke-width="1.5"/>`).join('');
+  const fl = (d, hot, dur) => `<path class="efl" d="${d}" stroke="${hot ? '#b3261e' : '#1c5d85'}" style="animation-duration:${dur}s"/>`;
+  const coreFlow = (a, x0, o = 40) => [-1, 1].map(k => fl(`M${x0} ${cy + k * o} L${a} ${cy + k * o} L${a + 170} ${cy + k * 24}`, 0, .9) + fl(`M${a + 170} ${cy + k * 24} L${a + 255} ${cy + k * 24} L${a + 330} ${cy + k * 34} L${a + 400} ${cy + k * 22}`, 1, .4)).join('');
+  const css = `<style>.efl{fill:none;stroke-width:3;stroke-dasharray:10 12;stroke-linecap:round;animation:efl linear infinite}@keyframes efl{to{stroke-dashoffset:-22}}.ebl{stroke-dasharray:4 5;animation:ebl .35s linear infinite}@keyframes ebl{to{stroke-dashoffset:-9}}.eflm{transform-box:fill-box;transform-origin:left center;animation:eflm .22s ease-in-out infinite alternate}@keyframes eflm{from{transform:scaleX(.7)}to{transform:scaleX(1.12)}}.eprop{transform-box:fill-box;transform-origin:center;animation:eprop .5s linear infinite}@keyframes eprop{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.12)}}@media (prefers-reduced-motion:reduce){.efl,.ebl,.eflm,.eprop{animation:none}}</style>`;
+  const comb = (a, b, h) => `<rect x="${a}" y="${cy - h}" width="${b - a}" height="${2 * h}" fill="#f6a04d" stroke="#b35b12"/>` + flames(a + 8, [cy - 22, cy + 22], b - a - 22);
+  const turb = (a, b, h0, h1, f = '#e88d8d') => `<polygon points="${a},${cy - h0} ${b},${cy - h1} ${b},${cy + h1} ${a},${cy + h0}" fill="${f}" stroke="#9c3434"/>` + Array.from({length: 3}, (_, i) => { const x = a + (b - a) * (i + .5) / 3, h = h0 + (h1 - h0) * (i + .5) / 3; return i % 2 ? `<line x1="${x}" y1="${cy - h}" x2="${x}" y2="${cy + h}" stroke="#9c3434" stroke-width="2"/>` : `<line class="ebl" x1="${x}" y1="${cy - h + 1}" x2="${x}" y2="${cy + h - 1}" stroke="#9c3434" stroke-width="${(b - a) / 3 * .6}"/>`; }).join('');
+  const shaft = (a, b, col = '#5a6976', w = 6) => `<line x1="${a}" y1="${cy}" x2="${b}" y2="${cy}" stroke="${col}" stroke-width="${w}"/>`;
+  const lab = (x, t, y = 320) => `<text x="${x}" y="${y}" text-anchor="middle" style="font:500 15px var(--f-body);fill:${C.ink}">${t}</text>`;
+  const inA = (x, y, l = 60) => arrow(x - l, y, x, y, '#4a90c2', 4, 'ar-acc');
+  const outA = (x, y, l = 70, c = C.hot, m = 'ar-hot') => arrow(x, y, x + l, y, c, 4, m);
+  const casing = (pts) => `<path d="${pts}" fill="none" stroke="${C.ink}" stroke-width="3"/>`;
+  const core = (a = 230) => comp(a, a + 170, 62, 38) + comb(a + 175, a + 255, 40) + turb(a + 260, a + 330, 38, 52) +
+      casing(`M${a - 10} ${cy - 70} L${a + 170} ${cy - 46} L${a + 255} ${cy - 46} L${a + 330} ${cy - 58} L${a + 400} ${cy - 40}`) + casing(`M${a - 10} ${cy + 70} L${a + 170} ${cy + 46} L${a + 255} ${cy + 46} L${a + 330} ${cy + 58} L${a + 400} ${cy + 40}`);
+  const spinner = x => `<path d="M${x} ${cy - 30} Q${x - 45} ${cy} ${x} ${cy + 30} Z" fill="#b8c3cc" stroke="${C.ink}"/>`;
+  const T = {
+    jet: {n: 'Turborreactor', img: 'turborreactor', d: 'Toma → compresor → cámara → turbina → tobera. La turbina solo mueve el compresor.', th: 'Todo el empuje sale del <b>chorro</b> de gases.', use: 'Primeros reactores, aviones militares y supersónicos.',
+      g: () => core() + coreFlow(230, 215) + shaft(240, 590) + spinner(232) + inA(215, 130) + inA(215, 210) + outA(640, 170, 120) + lab(315, 'Compresor') + lab(445, 'Cámara') + lab(525, 'Turbina') + lab(640, 'Tobera')},
+    fan: {n: 'Turbofán', img: 'turbofan_esq', d: 'Un fan delante; parte del aire va por el núcleo (primario) y la mayor parte lo rodea por el conducto de derivación (secundario).', th: 'En un turbofán civil, cerca del <b>80 %</b> del empuje lo da el aire secundario del fan.', use: 'Toda la aviación comercial.',
+      g: () => core(270) + `<rect x="190" y="${cy - 130}" width="26" height="260" rx="8" fill="#5fa8d3" stroke="#1c5d85"/><line class="ebl" x1="203" y1="${cy - 126}" x2="203" y2="${cy + 126}" stroke="#1c5d85" stroke-width="16" style="stroke-dasharray:7 7;animation-name:ebl2"/><style>@keyframes ebl2{to{stroke-dashoffset:-14}}</style>` + coreFlow(270, 216) + [-1, 1].map(k => fl(`M218 ${cy + k * 88} L640 ${cy + k * 88} L690 ${cy + k * 80}`, 0, .7)).join('') + casing(`M170 ${cy - 140} L640 ${cy - 140} L700 ${cy - 118}`) + casing(`M170 ${cy + 140} L640 ${cy + 140} L700 ${cy + 118}`) + shaft(200, 630, '#5a6976', 4) + shaft(280, 600, '#1c5d85', 9) + spinner(196) +
+        inA(170, 110) + inA(170, 230) + outA(650, cy - 105, 110, '#4a90c2', 'ar-acc') + outA(650, cy + 105, 110, '#4a90c2', 'ar-acc') + outA(680, 170, 100) + lab(203, 'Fan') + lab(355, 'Compresor') + lab(485, 'Cámara') + lab(565, 'Turbinas') + `<text x="440" y="${cy - 105}" text-anchor="middle" style="font:500 15px var(--f-body);fill:#1c5d85">flujo secundario (bypass)</text>`},
+    prop: {n: 'Turbohélice', img: 'turbohelice', d: 'Una turbina extrae casi toda la energía del chorro y, a través de una <b>reductora</b>, mueve una hélice.', th: 'Aproximadamente el <b>90 %</b> del empuje lo da la hélice; el chorro aporta el resto.', use: 'Regionales y transporte militar (A400M, C-130).',
+      g: () => core(270) + turb(600, 640, 52, 56, '#d77') + `<rect x="200" y="${cy - 20}" width="44" height="40" fill="#c9b37a" stroke="${C.ink}"/>` + `<g class="eprop"><ellipse cx="180" cy="${cy - 80}" rx="12" ry="78" fill="#3a3a3a"/><ellipse cx="180" cy="${cy + 80}" rx="12" ry="78" fill="#3a3a3a"/></g>` + coreFlow(270, 250) + spinner(176) + shaft(244, 640) +
+        inA(120, 60, 50) + inA(120, 280, 50) + outA(200, 40, 80, '#4a90c2', 'ar-acc') + outA(200, 300, 80, '#4a90c2', 'ar-acc') + outA(680, 170, 60) + lab(180, 'Hélice', 330) + lab(222, 'Reductora', 230) + lab(355, 'Compresor') + lab(485, 'Cámara') + lab(600, 'Turbinas')},
+    shaft: {n: 'Turboeje', img: 'turboeje', d: 'Como el turbohélice, pero la turbina libre entrega su potencia a un <b>eje</b> que mueve el rotor (helicópteros), una hélice marina o un generador.', th: 'Casi <b>ningún</b> empuje directo: produce potencia en un eje.', use: 'Helicópteros, barcos, tanques, generación eléctrica.',
+      g: () => core(200) + turb(530, 590, 52, 56, '#d77') + coreFlow(200, 185) + shaft(210, 520) + shaft(560, 760, '#8a5a2b', 10) + `<rect x="740" y="${cy - 26}" width="40" height="52" fill="#c9b37a" stroke="${C.ink}"/><line x1="760" y1="${cy - 26}" x2="760" y2="40" stroke="#8a5a2b" stroke-width="10"/><text x="770" y="40" style="font:500 15px var(--f-body);fill:${C.ink}">al rotor</text>` + spinner(202) +
+        inA(185, 130) + inA(185, 210) + `<path d="M600 ${cy - 52} q30 -10 40 -60" stroke="${C.hot}" stroke-width="4" fill="none" marker-end="url(#ar-hot)"/>` + lab(285, 'Compresor') + lab(415, 'Cámara') + lab(488, 'Turbina') + lab(590, 'Turbina libre')},
+    ram: {n: 'Estatorreactor', img: 'ramjet', d: 'Sin compresor ni turbina. El aire se comprime al frenarse en la toma gracias a la velocidad de vuelo.', th: 'Todo del chorro. <b>No da empuje parado</b>: necesita que otro sistema lo acelere antes.', use: 'Misiles supersónicos.',
+      g: () => `<path d="M140 ${cy} Q250 ${cy - 40} 330 ${cy - 30} L330 ${cy + 30} Q250 ${cy + 40} 140 ${cy} Z" fill="#b8c3cc" stroke="${C.ink}"/>` + casing(`M160 ${cy - 70} L360 ${cy - 62} L520 ${cy - 62} L700 ${cy - 90}`) + casing(`M160 ${cy + 70} L360 ${cy + 62} L520 ${cy + 62} L700 ${cy + 90}`) + `<rect x="380" y="${cy - 55}" width="140" height="110" fill="#f6a04d" opacity=".8"/>` + flames(388, [cy - 30, cy, cy + 30], 110) + [-1, 1].map(k => fl(`M150 ${cy + k * 50} L330 ${cy + k * 50} L380 ${cy + k * 46}`, 0, .6) + fl(`M380 ${cy + k * 46} L520 ${cy + k * 46} L700 ${cy + k * 62}`, 1, .32)).join('') +
+        inA(150, 120, 80) + inA(150, 220, 80) + outA(700, 170, 90) + lab(240, 'Toma (compresión dinámica)') + lab(450, 'Cámara') + lab(630, 'Tobera')},
+    scram: {n: 'Scramjet', img: 'scramjet', d: 'Estatorreactor en el que el aire <b>sigue siendo supersónico</b> dentro de la cámara de combustión.', th: 'Todo del chorro. Útil solo a muy alto Mach (≈ 5 en adelante).', use: 'Experimental: X-43A, X-51A.',
+      g: () => `<path d="M100 ${cy - 50} L700 ${cy - 50} L780 ${cy - 120}" fill="none" stroke="${C.ink}" stroke-width="3"/><path d="M100 ${cy + 60} L300 ${cy + 10} L620 ${cy + 10} L780 ${cy + 60}" fill="#b8c3cc" stroke="${C.ink}" stroke-width="3"/><rect x="330" y="${cy - 48}" width="260" height="56" fill="#f6a04d" opacity=".8"/>` + flames(340, [cy - 20], 230, 8) + fl(`M150 ${cy - 36} L330 ${cy - 36}`, 0, .32) + fl(`M150 ${cy - 4} L330 ${cy - 4}`, 0, .32) + fl(`M330 ${cy - 36} L590 ${cy - 36} L680 ${cy - 44}`, 1, .22) + fl(`M330 ${cy - 4} L600 ${cy - 4} L690 ${cy + 16}`, 1, .22) +
+        inA(150, cy - 30, 80) + inA(150, cy - 5, 80) + outA(690, cy - 30, 90) + lab(220, 'Toma') + lab(460, 'Combustión supersónica') + lab(700, 'Tobera')},
+    rocket: {n: 'Motor cohete', img: 'liquido', d: 'Lleva combustible <b>y oxidante</b>. No hay toma de aire: los gases de la combustión se aceleran en una tobera convergente-divergente.', th: 'Todo del chorro. Funciona igual (o mejor) en el vacío.', use: 'Lanzadores, misiles, maniobras orbitales.',
+      g: () => `<rect x="120" y="${cy - 110}" width="180" height="90" rx="20" fill="#cfe2ef" stroke="${C.ink}"/><text x="210" y="${cy - 60}" text-anchor="middle" style="font:500 16px var(--f-body)">Combustible</text><rect x="120" y="${cy + 20}" width="180" height="90" rx="20" fill="#f3d6c2" stroke="${C.ink}"/><text x="210" y="${cy + 70}" text-anchor="middle" style="font:500 16px var(--f-body)">Oxidante</text>` +
+        `<path d="M300 ${cy - 65} L400 ${cy - 20}" stroke="${C.ink}" stroke-width="3"/><path d="M300 ${cy + 65} L400 ${cy + 20}" stroke="${C.ink}" stroke-width="3"/><path d="M400 ${cy - 50} L520 ${cy - 50} L570 ${cy - 16} L720 ${cy - 90} L720 ${cy + 90} L570 ${cy + 16} L520 ${cy + 50} L400 ${cy + 50} Z" fill="#f6a04d" stroke="${C.ink}" stroke-width="3"/>` + fl(`M300 ${cy - 58} L400 ${cy - 13}`, 0, .8) + `<path class="efl" d="M300 ${cy + 58} L400 ${cy + 13}" stroke="#8a5a2b" style="animation-duration:.8s"/>` + flames(408, [cy - 26, cy, cy + 26], 100) + [-50, -25, 0, 25, 50].map(o => fl(`M560 ${cy + o * .15} L715 ${cy + o * 1.4}`, 1, .22)).join('') + outA(730, 170, 70) + lab(460, 'Cámara') + lab(650, 'Tobera')},
+  };
+  box.innerHTML = Object.entries(T).map(([k, t]) => `<button data-k="${k}">${t.n}</button>`).join('');
+  const sel = k => { const t = T[k]; $$('button', box).forEach(b => b.classList.toggle('on', b.dataset.k === k)); svg.innerHTML = css + `<rect width="820" height="340" fill="#fbfcfd"/>` + t.g();
+    $('#enginfo').innerHTML = `<h3>${t.n}</h3><div>${t.d}</div><div><b>Empuje:</b> ${t.th}</div><div><b>Uso:</b> ${t.use}</div><img src="img/${t.img}.jpg" alt="" style="margin-top:auto">`; };
+  box.onclick = e => { const b = e.target.closest('button'); if (b) sel(b.dataset.k); };
+  sel('jet');
+};
+
+/* ---------------- 12. turbofan parts ---------------- */
+VIZ.tfparts = t => {
+  const rows = $$('tr', t);
+  const hl = g => { rows.forEach(r => r.classList.toggle('hl', r.dataset.g === g)); $$('#tfgrp button').forEach(b => b.classList.toggle('on', b.dataset.g === g)); };
+  rows.forEach(r => r.onclick = () => hl(r.dataset.g));
+  $('#tfgrp').onclick = e => { const b = e.target.closest('button'); if (b) hl(b.dataset.g); };
+  hl('A');
+};
+
+/* ---------------- 13. airport map ---------------- */
+VIZ.aptsvg = svg => {
+  const Z = {
+    aire: {n: 'Lado aire', c: '#1c5d85', d: 'Área de operaciones de las aeronaves: <b>pistas de vuelo</b>, <b>calles de rodadura</b> (taxiways, por donde el avión va o viene de la pista, el hangar o la terminal) y <b>plataformas</b> de estacionamiento.', img: 'rodadura'},
+    tierra: {n: 'Lado tierra', c: '#1f8a4c', d: 'Área terminal: <b>edificios de pasajeros y de carga</b>, aparcamientos, urbanización y <b>accesos</b> por carretera o ferrocarril.', img: 'terminal'},
+    ind: {n: 'Zona industrial', c: '#d9661f', d: 'Área de apoyo y servicios: <b>hangares</b>, talleres de mantenimiento, combustible, catering, carga…', img: 'fal2'},
+    ctl: {n: 'Control y navegación', c: '#b0408f', d: 'Desde la <b>torre de control</b> hasta cualquier instalación de ayuda a la navegación: radar, radioayudas (VOR, DME), sistema de aterrizaje por instrumentos (ILS)…', img: 'torre'},
+  };
+  const plane = (x, y, r = 0, s = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 -16 L3 -10 L3 -3 L16 4 L16 7 L3 3 L3 10 L7 14 L7 16 L0 14 L-7 16 L-7 14 L-3 10 L-3 3 L-16 7 L-16 4 L-3 -3 L-3 -10 Z" fill="#fff" stroke="${C.ink}" stroke-width="1.2"/></g>`;
+  const g = {
+    aire: `<rect x="40" y="60" width="680" height="44" fill="#6b7680"/>${Array.from({length: 16}, (_, i) => `<rect x="${70 + i * 40}" y="80" width="22" height="4" fill="#fff"/>`).join('')}<text x="56" y="88" style="font:600 16px var(--f-mono);fill:#fff">09</text><text x="684" y="88" style="font:600 16px var(--f-mono);fill:#fff">27</text>
+      <rect x="60" y="150" width="640" height="18" fill="#8d979f"/>${[110, 300, 470, 650].map(x => `<rect x="${x}" y="104" width="18" height="46" fill="#8d979f"/>`).join('')}<line x1="60" y1="159" x2="700" y2="159" stroke="#f2c14e" stroke-width="2"/>
+      <rect x="200" y="190" width="350" height="90" fill="#a9b2b9"/>${[240, 300, 360, 420, 480].map(x => plane(x, 228, 180)).join('')}${plane(400, 82, 90, 1.3)}`,
+    tierra: `<rect x="210" y="290" width="330" height="56" rx="6" fill="#e9eef2" stroke="${C.ink}"/><text x="375" y="324" text-anchor="middle" style="font:600 17px var(--f-body);fill:${C.ink}">Terminal de pasajeros</text>
+      <rect x="230" y="372" width="290" height="70" fill="#d7dee3"/>${Array.from({length: 13}, (_, i) => `<line x1="${244 + i * 22}" y1="378" x2="${244 + i * 22}" y2="436" stroke="#fff" stroke-width="2"/>`).join('')}<text x="375" y="414" text-anchor="middle" style="font:500 15px var(--f-body);fill:${C.ink}">Aparcamiento</text>
+      <path d="M0 470 L760 470" stroke="#6b7680" stroke-width="16"/><path d="M375 346 L375 470" stroke="#6b7680" stroke-width="10"/><text x="60" y="496" style="font:500 15px var(--f-body);fill:${C.ink}">Accesos</text>
+      <rect x="60" y="300" width="110" height="50" rx="4" fill="#e9eef2" stroke="${C.ink}"/><text x="115" y="330" text-anchor="middle" style="font:500 15px var(--f-body);fill:${C.ink}">Carga</text>`,
+    ind: `${[0, 1, 2].map(i => `<path d="M${580 + (i % 2) * 70} ${200 + Math.floor(i / 2) * 80} h60 v50 h-60 z M${580 + (i % 2) * 70} ${200 + Math.floor(i / 2) * 80} q30 -22 60 0" fill="#f3e1cf" stroke="${C.ink}"/>`).join('')}<text x="645" y="196" text-anchor="middle" style="font:500 15px var(--f-body);fill:${C.ink}">Hangares</text>
+      ${[0, 1, 2].map(i => `<circle cx="${600 + i * 36}" cy="400" r="15" fill="#f3e1cf" stroke="${C.ink}"/>`).join('')}<text x="636" y="436" text-anchor="middle" style="font:500 15px var(--f-body);fill:${C.ink}">Combustible</text>`,
+    ctl: `<rect x="120" y="196" width="22" height="74" fill="#f0d6ea" stroke="${C.ink}"/><polygon points="108,196 154,196 146,178 116,178" fill="#f0d6ea" stroke="${C.ink}"/><text x="131" y="290" text-anchor="middle" style="font:500 15px var(--f-body);fill:${C.ink}">Torre</text>
+      <circle cx="60" cy="230" r="18" fill="#f0d6ea" stroke="${C.ink}"/><line x1="60" y1="230" x2="74" y2="216" stroke="${C.ink}" stroke-width="3"/><text x="60" y="266" text-anchor="middle" style="font:500 15px var(--f-body);fill:${C.ink}">Radar</text>
+      <rect x="726" y="70" width="10" height="24" fill="#f0d6ea" stroke="${C.ink}"/><text x="731" y="126" text-anchor="middle" style="font:500 13px var(--f-body);fill:${C.ink}">ILS</text>`,
+  };
+  const order = ['aire', 'tierra', 'ind', 'ctl'];
+  let on = 'aire';
+  function draw() {
+    svg.innerHTML = `<rect width="760" height="500" fill="#dbe9cf"/>` + order.map(k => `<g class="z" data-k="${k}" style="cursor:pointer" opacity="${k === on ? 1 : .55}">${g[k]}</g>`).join('') +
+      order.map((k, i) => `<g class="z" data-k="${k}" style="cursor:pointer"><rect x="${12 + i * 186}" y="10" width="176" height="32" rx="16" fill="${k === on ? Z[k].c : '#fff'}" stroke="${Z[k].c}" stroke-width="2"/><text x="${100 + i * 186}" y="31" text-anchor="middle" style="font:600 15px var(--f-body);fill:${k === on ? '#fff' : Z[k].c}">${Z[k].n}</text></g>`).join('');
+    const z = Z[on];
+    $('#aptinfo').innerHTML = `<h3 style="color:${z.c}">${z.n}</h3><div>${z.d}</div><img src="img/${z.img}.jpg" alt="" style="flex:1;max-height:none;min-height:0">`;
+  }
+  svg.addEventListener('click', e => { const t = e.target.closest('.z'); if (t) { on = t.dataset.k; draw(); } });
+  draw();
+};
+
+/* ---------------- 14. launch latitude ---------------- */
+VIZ.latsvg = svg => {
+  const B = [['Kourou', 5.2], ['Cabo Cañaveral', 28.5], ['Tanegashima', 30.4], ['Jiuquan', 41.0], ['Baikonur', 45.9], ['Plesetsk', 62.9]];
+  const L = $('#latL');
+  $('#latbtn').innerHTML = B.map(b => `<button data-l="${b[1]}">${b[0]}</button>`).join('');
+  $('#latbtn').onclick = e => { const b = e.target.closest('button'); if (b) { L.value = b.dataset.l; draw(); } };
+  function draw() {
+    const p = +L.value, r = p * Math.PI / 180, cx = 290, cy = 260, R = 190, v = 465.1 * Math.cos(r);
+    const sx = cx + R * Math.cos(r), sy = cy - R * Math.sin(r);
+    let s = `<rect width="620" height="500" fill="#f7fafc"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="#d6e8f5" stroke="${C.veh}" stroke-width="2"/>
+      <line x1="${cx}" y1="${cy - R - 30}" x2="${cx}" y2="${cy + R + 30}" stroke="${C.muted}" stroke-dasharray="6 6"/><text x="${cx + 6}" y="${cy - R - 34}" style="font:500 15px var(--f-body);fill:${C.muted}">eje de rotación</text>
+      <path d="M${cx - 40} ${cy - R - 14} a40 10 0 1 0 80 0" fill="none" stroke="${C.muted}" stroke-width="2" marker-end="url(#ar)"/>
+      <line x1="${cx - R}" y1="${cy}" x2="${cx + R}" y2="${cy}" stroke="${C.ink}" stroke-width="1.5"/><text x="${cx - R + 4}" y="${cy - 6}" style="font:500 15px var(--f-body);fill:${C.ink}">ecuador</text>
+      <ellipse cx="${cx}" cy="${sy}" rx="${R * Math.cos(r)}" ry="${12 * Math.cos(r)}" fill="none" stroke="${C.inf}" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="${cx}" y1="${sy}" x2="${sx}" y2="${sy}" stroke="${C.inf}" stroke-width="2"/><text x="${(cx + sx) / 2}" y="${sy - 8}" text-anchor="middle" style="font:500 14px var(--f-mono);fill:${C.inf}">r cos φ</text>
+      <line x1="${cx}" y1="${cy}" x2="${sx}" y2="${sy}" stroke="${C.muted}"/><text x="${cx + 34}" y="${cy - 8}" style="font:500 15px var(--f-mono);fill:${C.muted}">φ</text>
+      <circle cx="${sx}" cy="${sy}" r="9" fill="${C.hot}"/>`;
+    s += `<g transform="translate(470 ${Math.max(70, sy - 70)})"><rect x="-10" y="-30" width="150" height="${Math.max(40, v / 465.1 * 150) + 50}" fill="none"/><text x="0" y="-8" style="font:500 15px var(--f-body);fill:${C.ink}">velocidad hacia el este</text><rect x="0" y="4" width="${v / 465.1 * 140}" height="22" rx="5" fill="${C.inf}"/><text x="0" y="46" style="font:600 17px var(--f-mono);fill:${C.inf}">${fmt(v)} m/s</text></g>`;
+    svg.innerHTML = s;
+    const near = B.reduce((a, b) => Math.abs(b[1] - p) < Math.abs(a[1] - p) ? b : a);
+    $$('#latbtn button').forEach(b => b.classList.toggle('on', Math.abs(+b.dataset.l - p) < .05));
+    $('#latLo').textContent = fmt(p, 1) + '°';
+    $('#latout').innerHTML = `<span class="big">${fmt(v)} m/s</span> de regalo al lanzar hacia el este<br>= <b>${fmt(100 * v / 7800, 1)} %</b> de la velocidad orbital baja (≈ 7,8 km/s)<br>Frente al ecuador se pierden <b>${fmt(465.1 - v)} m/s</b><br>Inclinación mínima de la órbita sin maniobras extra: <b>${fmt(p, 1)}°</b>${Math.abs(near[1] - p) < .05 ? `<br>Base: <b>${near[0]}</b>` : ''}`;
+  }
+  L.oninput = draw; draw();
+};
+
+/* ---------------- 15. Deep Space Network ---------------- */
+VIZ.dsnsvg = svg => {
+  const S = [['Madrid', -4.25, 40.43, '#b3261e'], ['Goldstone', -116.89, 35.43, '#1c5d85'], ['Canberra', 148.98, -35.40, '#1f8a4c']];
+  const H = $('#dsnH'); let raf = null;
+  const cx = 230, cy = 250, R = 130;
+  function draw() {
+    const h = +H.value, vis = [];
+    let s = `<rect width="560" height="500" fill="#f7fafc"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="#d6e8f5" stroke="${C.veh}" stroke-width="2"/>`;
+    for (let m = 0; m < 360; m += 30) { const a = (m + 15 * h - 180) * Math.PI / 180; s += `<line x1="${cx}" y1="${cy}" x2="${cx + R * Math.cos(a)}" y2="${cy - R * Math.sin(a)}" stroke="#b5cde0" stroke-width="${m === 0 ? 2.5 : 1}"/>`; }
+    const a0 = (15 * h - 180) * Math.PI / 180; s += `<text x="${cx + (R + 14) * Math.cos(a0)}" y="${cy - (R + 14) * Math.sin(a0) + 5}" text-anchor="middle" style="font:500 13px var(--f-mono);fill:${C.muted}">0°</text>`;
+    s += `<circle cx="${cx}" cy="${cy}" r="5" fill="${C.ink}"/><text x="${cx + 8}" y="${cy + 18}" style="font:500 13px var(--f-body);fill:${C.ink}">Polo N</text>`;
+    s += `<g transform="translate(510 250)"><rect x="-12" y="-8" width="24" height="16" fill="#9fb0bd" stroke="${C.ink}"/><line x1="-30" y1="0" x2="30" y2="0" stroke="${C.ink}" stroke-width="3"/><text x="0" y="-18" text-anchor="middle" style="font:500 15px var(--f-body);fill:${C.ink}">sonda</text></g>`;
+    S.forEach(([n, lon, lat, c]) => {
+      const Ha = lon + 15 * h - 180, a = Ha * Math.PI / 180, rr = R * Math.cos(lat * Math.PI / 180);
+      const x = cx + rr * Math.cos(a), y = cy - rr * Math.sin(a);
+      const el = Math.asin(Math.cos(lat * Math.PI / 180) * Math.cos(a)) * 180 / Math.PI, v = el > 10;
+      if (v) { vis.push([n, el, c]); s += `<line x1="${x}" y1="${y}" x2="490" y2="250" stroke="${c}" stroke-width="3"/>`; }
+      s += `<circle cx="${x}" cy="${y}" r="9" fill="${lat < 0 ? '#fff' : c}" stroke="${c}" stroke-width="3"/><text x="${cx + (rr + 24) * Math.cos(a)}" y="${cy - (rr + 24) * Math.sin(a) + 5}" text-anchor="middle" style="font:600 15px var(--f-body);fill:${c}">${n}</text>`;
+    });
+    s += `<text x="16" y="486" style="font:500 13px var(--f-body);fill:${C.muted}">círculo hueco: hemisferio sur</text>`;
+    svg.innerHTML = s;
+    const hh = Math.floor(h) % 24, mm = Math.round((h % 1) * 60) % 60;
+    $('#dsnHo').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+    $('#dsnout').innerHTML = vis.length ? `Ven la sonda: ${vis.map(v => `<b style="color:${v[2]}">${v[0]}</b> (${fmt(v[1])}°)`).join(', ')}` : '<b style="color:' + C.hot + '">Ninguna estación la ve</b>';
+  }
+  $('#dsnplay').onclick = () => {
+    if (raf) { cancelAnimationFrame(raf); raf = null; $('#dsnplay').textContent = '▶ Girar la Tierra'; return; }
+    $('#dsnplay').textContent = '❚❚ Pausa';
+    const st = () => { H.value = (+H.value + 0.05) % 24; draw(); raf = requestAnimationFrame(st); }; st();
+  };
+  H.oninput = draw; draw();
+};
+
+/* ---------------- 16. ATC phases ---------------- */
+VIZ.atcsvg = svg => {
+  const P = [
+    {n: 'Autorización y rodaje', x0: 20, x1: 150, u: 'Autorizaciones (DEL) y control de superficie (GND)', d: 'Antes de moverse, el avión recibe la autorización de su plan de vuelo. Después se le guía por las calles de rodadura hasta la cabecera.', a: 'Área de maniobras del aeródromo'},
+    {n: 'Despegue', x0: 150, x1: 260, u: 'Torre de control (TWR)', d: 'La torre autoriza la entrada en pista y el despegue, y controla el tráfico en las inmediaciones del aeródromo.', a: 'Zona de tránsito del aeródromo (ATZ) y zona de control (CTR)'},
+    {n: 'Salida', x0: 260, x1: 420, u: 'Control de aproximación (APP)', d: 'Ordena salidas y llegadas en el entorno del aeropuerto: secuencia, separación y ascenso hasta la aerovía.', a: 'Área de control terminal (TMA)'},
+    {n: 'Crucero', x0: 420, x1: 760, u: 'Centro de control de área (ACC)', d: 'Controla el vuelo en ruta por sectores. En España hay centros en Madrid, Barcelona, Sevilla, Palma y Canarias. La capacidad de cada sector limita cuántos aviones pueden entrar: aquí aparecen los retrasos (área de operaciones).', a: 'Aerovías y espacio aéreo superior'},
+    {n: 'Llegada', x0: 760, x1: 920, u: 'Control de aproximación (APP)', d: 'Secuencia los aviones que llegan y los guía hasta la senda de aproximación final (por ejemplo, el ILS).', a: 'Área de control terminal (TMA)'},
+    {n: 'Aterrizaje', x0: 920, x1: 1020, u: 'Torre de control (TWR)', d: 'Autoriza el aterrizaje y la salida de la pista.', a: 'CTR y ATZ'},
+    {n: 'Rodaje al puesto', x0: 1020, x1: 1140, u: 'Control de superficie (GND)', d: 'Guía al avión desde la pista hasta su puesto de estacionamiento en la plataforma.', a: 'Área de maniobras y plataforma'},
+  ];
+  const alt = x => x < 150 ? 260 : x < 260 ? 260 - (x - 150) * 0.5 : x < 420 ? 205 - (x - 260) * 0.75 : x < 760 ? 85 : x < 920 ? 85 + (x - 760) * 0.75 : x < 1020 ? 205 + (x - 920) * 0.55 : 260;
+  let on = 3;
+  function draw() {
+    let s = `<rect width="1160" height="330" fill="#f2f6fa"/><rect y="268" width="1160" height="62" fill="#d6e2c9"/>`;
+    P.forEach((p, i) => { s += `<g class="ph" data-i="${i}" style="cursor:pointer"><rect x="${p.x0}" y="20" width="${p.x1 - p.x0}" height="248" fill="${i === on ? '#f3d9ec' : i % 2 ? '#fff' : '#f7fafc'}" opacity=".9"/><text x="${(p.x0 + p.x1) / 2}" y="300" text-anchor="middle" style="font:${i === on ? 600 : 500} 15px var(--f-body);fill:${i === on ? C.atc : C.ink}">${p.n}</text></g>`; });
+    let d = 'M20 ' + alt(20); for (let x = 25; x <= 1140; x += 5) d += ` L${x} ${alt(x)}`;
+    s += `<path d="${d}" fill="none" stroke="${C.ink}" stroke-width="3" pointer-events="none"/>`;
+    const p = P[on], xm = (p.x0 + p.x1) / 2;
+    s += `<g pointer-events="none" transform="translate(${xm} ${alt(xm) - 4})"><path d="M-16 0 L14 0 L20 -4 L14 -6 L-10 -6 L-16 -14 L-20 -14 L-16 -4 Z" fill="${C.atc}"/></g>`;
+    s += `<text x="20" y="14" style="font:500 13px var(--f-mono);fill:${C.muted}">altitud (esquemática)</text>`;
+    svg.innerHTML = s;
+    $('#atcinfo').innerHTML = `<div style="display:flex;gap:24px"><div style="flex:0 0 330px"><h3>${p.n}</h3><div class="hint">Espacio aéreo: ${p.a}</div></div><div><b style="color:${C.atc}">${p.u}</b><br>${p.d}</div></div>`;
+  }
+  svg.addEventListener('click', e => { const g = e.target.closest('.ph'); if (g) { on = +g.dataset.i; draw(); } });
+  draw();
+};
+
+/* ---------------- 17. dream airplanes ---------------- */
+VIZ.dreamsvg = svg => {
+  const D = [
+    ['Aerodinámica', 'Un ala volante lisa y afilada, sin fuselaje ni nada que sobresalga: máxima eficiencia aerodinámica.', [1, 5], 'aero'],
+    ['Estructuras', 'Vigas rectas y gruesas atornilladas entre sí: rígido, fácil de calcular y muy resistente.', [0, 6], 'estr'],
+    ['Propulsión', 'Motores enormes por todas partes, con tomas de aire limpias y mucho empuje.', [3, 6], 'prop'],
+    ['Pesos', 'El avión más ligero posible: poco más que un ala delta.', [0, 2, 4], 'pesos'],
+    ['Controles de vuelo', 'Un avión lleno de ordenadores para gobernar el vuelo, con grandes superficies de mando.', [3, 0], 'ctrl'],
+    ['Fabricación', 'Cajas y placas planas, sin curvaturas dobles: barato de producir.', [0], 'fab'],
+    ['Ruido', 'Un velero sin motor: lento y silencioso.', [2, 1], 'ruido'],
+  ];
+  let on = 0; const cx = 310, cy = 250, R = 180;
+  function draw() {
+    const pos = D.map((_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / D.length; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
+    let s = `<rect width="620" height="500" fill="#f7f5fb"/>`;
+    D[on][2].forEach(j => s += `<line x1="${pos[on][0]}" y1="${pos[on][1]}" x2="${pos[j][0]}" y2="${pos[j][1]}" stroke="${C.hot}" stroke-width="3" stroke-dasharray="7 5"/>`);
+    pos.forEach(([x, y]) => s += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${C.line}" stroke-width="2"/>`);
+    s += `<circle cx="${cx}" cy="${cy}" r="62" fill="${C.ind}"/><text x="${cx}" y="${cy - 4}" text-anchor="middle" style="font:600 20px var(--f-display);fill:#fff">Diseño</text><text x="${cx}" y="${cy + 18}" text-anchor="middle" style="font:500 14px var(--f-body);fill:#fff">compromiso</text>`;
+    D.forEach(([n], i) => { const [x, y] = pos[i]; s += `<g class="dd" data-i="${i}" style="cursor:pointer"><rect x="${x - 78}" y="${y - 20}" width="156" height="40" rx="20" fill="${i === on ? C.ind : '#fff'}" stroke="${C.ind}" stroke-width="2"/><text x="${x}" y="${y + 6}" text-anchor="middle" style="font:600 16px var(--f-body);fill:${i === on ? '#fff' : C.ind}">${n}</text></g>`; });
+    svg.innerHTML = s;
+    $('#dreaminfo').innerHTML = `<h3>Lo que querría ${D[on][0].toLowerCase()}</h3><div>${D[on][1]}</div><div class="hint">Choca con: ${D[on][2].map(j => `<b style="color:${C.hot}">${D[j][0]}</b>`).join(', ')}</div><img src="img/dep_${D[on][3]}.jpg" alt="El avión ideal de ${D[on][0].toLowerCase()}" style="flex:1;max-height:none;min-height:0;object-fit:contain;background:#e8e8e8;border-radius:10px"><div class="hint">Así dibujaría el avión este departamento si decidiera solo.</div>`;
+  }
+  svg.addEventListener('click', e => { const g = e.target.closest('.dd'); if (g) { on = +g.dataset.i; draw(); } });
+  draw();
+};
+
+/* ---------------- start ---------------- */
+function start() {
+  if (window.renderMathInElement) try { renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}], throwOnError: false}); } catch (e) {}
+  fit();
+  go(Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1));
+}
+if (document.readyState === 'complete') start(); else addEventListener('load', start);
+})();
+
+</script>
+</body>
+</html>
