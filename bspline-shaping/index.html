@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B-spline shaping: low-thrust rendezvous solved in the browser</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f6f6f4;
+    --surface-1: #ffffff;
+    --border: #e2e2de;
+    --grid: #ecece8;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --context: #a3a39d;
+    --series-1: #257de0;
+    --series-2: #f47230;
+    --series-3: #00b894;
+    --accent: #257de0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #111111;
+      --surface-1: #191919;
+      --border: #303030;
+      --grid: #262626;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --context: #6b6b6b;
+      --series-1: #338ced;
+      --series-2: #e76624;
+      --series-3: #00a888;
+      --accent: #338ced;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--text-primary);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  main { max-width: 1120px; margin: 0 auto; padding: 32px 20px 56px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
+  h2 { font-size: 15px; margin: 0 0 2px; }
+  p { margin: 0 0 12px; }
+  .lede { color: var(--text-secondary); max-width: 760px; }
+  .lede.note { font-size: 13px; }
+  a { color: var(--accent); }
+  .sub { color: var(--text-secondary); font-size: 13px; margin: 0 0 8px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 20px 0 12px; }
+  .tile .label { font-size: 12px; color: var(--text-secondary); }
+  .tile .value { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.25; }
+  .tile .unit { font-size: 13px; font-weight: 400; color: var(--text-secondary); margin-left: 3px; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-bottom: 12px; }
+  .controls label { font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; }
+  .controls input[type=range] { width: 220px; accent-color: var(--accent); }
+  .controls input[type=checkbox] { accent-color: var(--accent); }
+  .controls input[type=number], .controls select {
+    font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 7px; width: 92px;
+    border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
+  }
+  .controls select { width: 60px; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  #trajChart { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #trajChart.dragging { cursor: grabbing; }
+  .orbits { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+  .orbits h2 { margin-bottom: 10px; }
+  .fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 12px; }
+  .field { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--text-secondary); }
+  .field input, .field select {
+    font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 7px; width: 100%;
+    border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
+  }
+  button {
+    font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 7px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #iterLabel { font-variant-numeric: tabular-nums; color: var(--text-primary); min-width: 250px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 12px; }
+  .stack { display: grid; gap: 12px; align-content: start; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font: 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: var(--text-secondary); }
+  svg text.strong { fill: var(--text-primary); paint-order: stroke; stroke: var(--surface-1); stroke-width: 3px; stroke-linejoin: round; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--text-secondary); margin: 4px 0 6px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid; }
+  .legend i.dash { border-top-style: dashed; }
+  .legend i.dot { width: 8px; height: 8px; border: 0; border-radius: 50%; }
+  #tooltip {
+    position: fixed; pointer-events: none; z-index: 10; display: none;
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 7px;
+    padding: 7px 10px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.14);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  #tooltip b { font-weight: 600; }
+  #tooltip .row { display: flex; align-items: center; gap: 6px; }
+  #tooltip .row i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  #tooltip .row span:last-child { margin-left: auto; padding-left: 14px; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; font-size: 13px; color: var(--text-secondary); }
+  table { border-collapse: collapse; font-size: 12.5px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 4px 14px 4px 0; border-bottom: 1px solid var(--border); }
+  th { font-weight: 600; color: var(--text-secondary); }
+  td.note, th.note { text-align: left; color: var(--text-secondary); }
+  .method { margin-top: 12px; }
+  .method ol { margin: 6px 0 0; padding-left: 20px; color: var(--text-secondary); }
+  .method li { margin-bottom: 4px; }
+  .method li b { color: var(--text-primary); font-weight: 600; }
+  code { font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  @media (max-width: 860px) {
+    .grid, .orbits { grid-template-columns: 1fr; }
+    .tiles { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>B-spline shaping, solved in your browser</h1>
+  <p class="lede">
+    A low-thrust heliocentric rendezvous shaped by a cylindrical B-spline. Choose the departure and arrival
+    orbits, the dates and the spline, then press Solve. Nothing is stored in the page: the boundary states,
+    the spline basis, the seed and the optimisation are computed in JavaScript each time you press the button.
+  </p>
+  <p class="lede note">
+    Companion to <a href="https://github.com/julsanmer/BSPLINETRANSFER">github.com/julsanmer/BSPLINETRANSFER</a>,
+    the code for the paper <i>B-spline shaping for low-thrust interplanetary rendezvous</i>. This page is an
+    independent JavaScript reimplementation with a Newton solver and Keplerian ephemerides; the repository uses
+    CasADi, IPOPT and SPICE, so use it for publication results.
+  </p>
+
+  <div class="orbits">
+    <div class="card" id="orbDep"></div>
+    <div class="card" id="orbArr"></div>
+  </div>
+
+  <div class="card controls" style="margin-top:12px">
+    <label>Departure, MJD2000 <input type="number" id="inDep" step="10" min="-20000" max="40000"></label>
+    <span id="depDate" class="sub" style="margin:0"></span>
+    <label>Time of flight, days <input type="number" id="inTof" step="10" min="50" max="6000"></label>
+    <label>Full revolutions
+      <select id="inRev"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+    </label>
+    <label>Control points <input type="number" id="inCtrl" step="1" min="5" max="24" style="width:64px"></label>
+    <label>Degree <input type="number" id="inDeg" step="1" min="3" max="9" style="width:64px"></label>
+    <button class="primary" id="btnSolve">Solve</button>
+    <button id="btnReset">Notebook case</button>
+  </div>
+
+  <div class="tiles" style="margin-top:12px">
+    <div class="card tile"><div class="label">Delta V</div><div class="value" id="tDv">–</div></div>
+    <div class="card tile"><div class="label">Peak thrust acceleration</div><div class="value" id="tUmax">–</div></div>
+    <div class="card tile"><div class="label">Newton iterations</div><div class="value" id="tIter">–</div></div>
+    <div class="card tile"><div class="label">Solve time</div><div class="value" id="tTime">–</div></div>
+    <div class="card tile"><div class="label">Endpoint residual</div><div class="value" id="tRes">–</div></div>
+  </div>
+
+  <div class="card controls">
+    <button id="btnAnim">Animate transfer</button>
+    <button id="btnPlay">Play iterations</button>
+    <label>Iteration <input type="range" id="iterSlider" min="0" max="0" value="0" step="1"></label>
+    <span id="iterLabel"></span>
+    <label><input type="checkbox" id="chkSeed" checked> Seed</label>
+    <label><input type="checkbox" id="chkPoly" checked> Control points</label>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Trajectory</h2>
+      <p class="sub">Drag to rotate. Rings on the ecliptic plane are labelled in AU. Hover the trajectory for the state at that time.</p>
+      <div class="legend">
+        <span><i style="border-color:var(--series-1)"></i>B-spline trajectory</span>
+        <span><i class="dash" style="border-color:var(--text-secondary)"></i>Seed</span>
+        <span><i class="dot" style="background:var(--series-2)"></i>Control points</span>
+        <span><i style="border-color:var(--context)"></i>Departure and arrival orbits</span>
+      </div>
+      <div class="controls" style="margin-bottom:4px">
+        <button id="btnView3d">3D view</button>
+        <button id="btnViewTop">Top view</button>
+        <button id="btnViewSide">Side view</button>
+      </div>
+      <svg id="trajChart" viewBox="0 0 520 520" role="img" aria-label="Rotatable 3D view of the transfer trajectory"></svg>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <h2>Thrust acceleration</h2>
+        <p class="sub">mm/s², radial, transverse and axial components against days since departure.</p>
+        <div class="legend">
+          <span><i style="border-color:var(--text-primary)"></i>‖u‖</span>
+          <span><i style="border-color:var(--series-1)"></i><span>u<sub>r</sub></span></span>
+          <span><i style="border-color:var(--series-2)"></i><span>u<sub>θ</sub></span></span>
+          <span><i style="border-color:var(--series-3)"></i><span>u<sub>z</sub></span></span>
+        </div>
+        <svg id="ctrlChart" viewBox="0 0 580 290" role="img" aria-label="Thrust acceleration history"></svg>
+      </div>
+      <div class="card">
+        <h2>Convergence</h2>
+        <p class="sub">Delta V in km/s at each Newton iteration, logarithmic scale. Click a point to show that iterate.</p>
+        <svg id="convChart" viewBox="0 0 580 200" role="img" aria-label="Objective per iteration"></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="card method">
+    <h2>What the page computes</h2>
+    <ol>
+      <li><b>Boundary states.</b> Position and velocity on each orbit from its Keplerian elements, in canonical units (1 AU, μ = 1). The presets are tables 4 and 5 of Gondelach and Noomen; the planets use the secular elements at the departure or arrival date.</li>
+      <li><b>Basis.</b> Clamped uniform knots, Cox–de Boor basis and its first two derivatives at Gauss–Legendre nodes: 6 per knot span, and at least 30 in total.</li>
+      <li><b>Boundary elimination.</b> The first two and last two control points follow from the endpoint position and velocity, leaving n − 4 free points per coordinate: 18 unknowns for 10 control points.</li>
+      <li><b>Seed.</b> A quintic blend of the modified equinoctial elements, least-squares fitted by the spline in (ρ, θ, z).</li>
+      <li><b>Optimisation.</b> Minimise ∫‖u‖dt with u = r̈ + μ r/r³, using a damped Newton method with the analytic gradient and Hessian. The norm is smoothed as √(‖u‖² + ε²) and ε is stepped down from 10⁻² to the repository value 10⁻⁶. The repository uses CasADi and IPOPT for this step, so away from the notebook case the two can settle in different local minima.</li>
+    </ol>
+    <details>
+      <summary>Control points of the shown iterate</summary>
+      <table id="cpTable"></table>
+    </details>
+    <details>
+      <summary>Thrust acceleration samples of the shown iterate</summary>
+      <table id="uTable"></table>
+    </details>
+  </div>
+</main>
+<div id="tooltip"></div>
+
+<script>
+"use strict";
+/* ------------------------------------------------------------------ *
+ *  Case; the defaults match notebooks/simple_mars_trajectory_examples.ipynb
+ * ------------------------------------------------------------------ */
+const NOTEBOOK_CASE = { depMJD2000: 9000, tofDays: 1200, nRev: 1, nCtrl: 10, degree: 5 };
+const CASE = { ...NOTEBOOK_CASE, dvEps: 1e-6, rBound: 20, nFit: 900 };
+// Each orbit is a preset body, or custom elements {a, e, inc, raan, argp, M, epoch} in AU, degrees and MJD2000.
+const ORBITS = { dep: { body: "earth", el: null }, arr: { body: "mars", el: null } };
+
+const TWO_PI = 2 * Math.PI, DEG = Math.PI / 180;
+const MU_SUN_AU_DAY = 0.01720209895 ** 2, YEAR_DAYS = 365.25, DAY_S = 86400, AU_KM = 149597870.7;
+const MU = 1;                                             // canonical
+const UT_DAYS = YEAR_DAYS / TWO_PI;                       // canonical time unit
+const UV_KM_S = TWO_PI * AU_KM / (YEAR_DAYS * DAY_S);     // canonical speed unit
+const UA_MM_S2 = UV_KM_S * 1e6 / (UT_DAYS * DAY_S);       // canonical acceleration unit
+
+/* ----------------------------- ephemeris --------------------------- */
+const BODIES = {
+  // Table 4 of Gondelach & Noomen: a, e, i, mean longitude, longitude of perihelion, node (+ rates per century)
+  mercury: { name: "Mercury", secular: [0.38710, 0, 0.20564, 0.00002, 7.00559, -0.00590, 252.25167, 149472.67487, 77.45772, 0.15940, 48.33962, -0.12214] },
+  earth:   { name: "Earth",   secular: [1.00000, 0, 0.01673, -0.00004, -0.00054, -0.01337, 100.46692, 35999.37306, 102.93006, 0.31795, -5.11260, -0.24124] },
+  mars:    { name: "Mars",    secular: [1.52371, 0, 0.09337,  0.00009,  1.85182, -0.00725,  -4.56813, 19140.29934, -23.91745, 0.45224, 49.71321, -0.26852] },
+  // Table 5 of Gondelach & Noomen: fixed elements at an epoch
+  "1989ml": { name: "1989 ML",  fixed: { a: 1.27254, e: 0.13671, inc: 4.37800, raan: 104.38253, argp: 183.23998, M: 287.92582, epoch: 56000 - 51544.5 } },
+  tempel1:  { name: "Tempel 1", fixed: { a: 3.12338, e: 0.51734, inc: 10.52975, raan: 68.93384, argp: 178.91137, M: 162.40622, epoch: 54466 - 51544.5 } },
+};
+function solveKepler(M, e) {
+  M = ((M + Math.PI) % TWO_PI + TWO_PI) % TWO_PI - Math.PI;
+  let E = e < 0.8 ? M : Math.PI;
+  for (let i = 0; i < 50; i++) {
+    const step = (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+    E -= step;
+    if (Math.abs(step) < 1e-13) break;
+  }
+  return E;
+}
+/** Keplerian elements (radians) of the departure ("dep") or arrival ("arr") orbit at a date. */
+function elementsAt(which, mjd2000) {
+  const o = ORBITS[which], body = BODIES[o.body];
+  if (body && body.secular) {
+    const el = body.secular, T = mjd2000 / 36525;
+    const lonPeri = (el[8] + el[9] * T) * DEG, raan = (el[10] + el[11] * T) * DEG;
+    return { a: el[0] + el[1] * T, e: el[2] + el[3] * T, inc: (el[4] + el[5] * T) * DEG, raan, argp: lonPeri - raan,
+             M: (el[6] + el[7] * T) * DEG - lonPeri };
+  }
+  const f = body ? body.fixed : o.el, n = Math.sqrt(MU_SUN_AU_DAY / f.a ** 3);
+  return { a: f.a, e: f.e, inc: f.inc * DEG, raan: f.raan * DEG, argp: f.argp * DEG, M: f.M * DEG + n * (mjd2000 - f.epoch) };
+}
+/** Heliocentric state in AU and canonical velocity. */
+function orbitState(which, mjd2000) {
+  const { a, e, inc, raan, argp, M } = elementsAt(which, mjd2000), E = solveKepler(M, e);
+  const cE = Math.cos(E), sE = Math.sin(E), rf = 1 - e * cE, n = Math.sqrt(MU_SUN_AU_DAY / a ** 3), b = Math.sqrt(1 - e * e);
+  const rot = (x, y) => {
+    const x1 = x * Math.cos(argp) - y * Math.sin(argp), y1 = x * Math.sin(argp) + y * Math.cos(argp);
+    const ci = Math.cos(inc), si = Math.sin(inc), cr = Math.cos(raan), sr = Math.sin(raan);
+    return [x1 * cr - y1 * ci * sr, x1 * sr + y1 * ci * cr, y1 * si];
+  };
+  const r = rot(a * (cE - e), a * b * sE);
+  const vDay = rot(-a * n * sE / rf, a * n * b * cE / rf);
+  return { r, v: vDay.map(c => c * UT_DAYS) };
+}
+
+/* ------------------------ state conversions ------------------------ */
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+function meeFrame(h, k) {
+  const s2 = 1 + h * h + k * k;
+  return [[(1 - k * k + h * h) / s2, 2 * h * k / s2, -2 * k / s2], [2 * h * k / s2, (1 + k * k - h * h) / s2, 2 * h / s2]];
+}
+function rv2mee(r, v) {
+  const rn = Math.hypot(...r), hv = cross(r, v), hn = Math.hypot(...hv), p = hn * hn / MU;
+  const den = 1 + hv[2] / hn, h = -hv[1] / hn / den, k = hv[0] / hn / den;
+  const [fh, gh] = meeFrame(h, k);
+  const L = Math.atan2(dot(r, gh), dot(r, fh));
+  const ev = cross(v, hv).map((c, i) => c / MU - r[i] / rn);
+  return [p, dot(ev, fh), dot(ev, gh), h, k, L];
+}
+function mee2r(m) {
+  const [p, f, g, h, k, L] = m, cL = Math.cos(L), sL = Math.sin(L), w = 1 + f * cL + g * sL;
+  const [fh, gh] = meeFrame(h, k);
+  return [0, 1, 2].map(i => (p / w) * (cL * fh[i] + sL * gh[i]));
+}
+/** [rho, theta, z, rhoDot, thetaDot, zDot]; theta is moved to the 2*pi branch nearest thetaRef. */
+function cartToCyl(r, v, thetaRef) {
+  const rho = Math.max(Math.hypot(r[0], r[1]), 1e-12);
+  let theta = Math.atan2(r[1], r[0]);
+  if (thetaRef !== undefined) theta += TWO_PI * Math.round((thetaRef - theta) / TWO_PI);
+  return [rho, theta, r[2], (r[0] * v[0] + r[1] * v[1]) / rho, (r[0] * v[1] - r[1] * v[0]) / (rho * rho), v[2]];
+}
+
+/* ----------------------------- B-spline ---------------------------- */
+function clampedKnots(nCtrl, p) {
+  const k = [], nInner = nCtrl - p - 1;
+  for (let i = 0; i <= p; i++) k.push(0);
+  for (let i = 1; i <= nInner; i++) k.push(i / (nInner + 1));
+  for (let i = 0; i <= p; i++) k.push(1);
+  return k;
+}
+/** All basis functions of degree p at t (Cox–de Boor), as a dense row. */
+function basisRow(t, knots, p) {
+  const n = knots.length - p - 1, N = new Float64Array(n);
+  let k = p;
+  if (t >= knots[n]) k = n - 1; else while (!(t >= knots[k] && t < knots[k + 1])) k++;
+  const b = [1], left = [], right = [];
+  for (let j = 1; j <= p; j++) {
+    left[j] = t - knots[k + 1 - j]; right[j] = knots[k + j] - t;
+    let saved = 0;
+    for (let r = 0; r < j; r++) {
+      const tmp = b[r] / (right[r + 1] + left[j - r]);
+      b[r] = saved + right[r + 1] * tmp; saved = left[j - r] * tmp;
+    }
+    b[j] = saved;
+  }
+  for (let j = 0; j <= p; j++) N[k - p + j] = b[j];
+  return N;
+}
+/** Maps control points to the control points of the derivative spline. */
+function derivativeMatrix(knots, p) {
+  const n = knots.length - p - 1, D = [];
+  for (let j = 0; j < n - 1; j++) {
+    const row = new Float64Array(n), den = knots[j + p + 1] - knots[j + 1];
+    if (Math.abs(den) > 1e-14) { row[j] = -p / den; row[j + 1] = p / den; }
+    D.push(row);
+  }
+  return D;
+}
+const rowTimes = (row, M) => { // row vector times matrix
+  const out = new Float64Array(M[0].length);
+  for (let i = 0; i < row.length; i++) if (row[i] !== 0) for (let j = 0; j < out.length; j++) out[j] += row[i] * M[i][j];
+  return out;
+};
+function makeSpline(nCtrl, p) {
+  const knots = clampedKnots(nCtrl, p), k1 = knots.slice(1, -1), k2 = knots.slice(2, -2);
+  const D1 = derivativeMatrix(knots, p), D2 = derivativeMatrix(k1, p - 1);
+  const D21 = D2.map(row => rowTimes(row, D1));
+  const at = t => ({ b0: basisRow(t, knots, p), b1: rowTimes(basisRow(t, k1, p - 1), D1), b2: rowTimes(basisRow(t, k2, p - 2), D21) });
+  const spans = [...new Set(knots)];
+  return { knots, p, n: nCtrl, at, spans };
+}
+function gaussLegendre(n) {
+  const x = [], w = [];
+  for (let i = 0; i < n; i++) {
+    let z = Math.cos(Math.PI * (i + 0.75) / (n + 0.5)), dp = 1;
+    for (let it = 0; it < 100; it++) {
+      let p0 = 1, p1 = z;
+      for (let k = 2; k <= n; k++) { const pk = ((2 * k - 1) * z * p1 - (k - 1) * p0) / k; p0 = p1; p1 = pk; }
+      dp = n * (z * p1 - p0) / (z * z - 1);
+      const dz = p1 / dp; z -= dz;
+      if (Math.abs(dz) < 1e-15) break;
+    }
+    x.push(z); w.push(2 / ((1 - z * z) * dp * dp));
+  }
+  return { x, w };
+}
+/** Composite Gauss–Legendre rule over the knot spans, with basis rows at each node. */
+function quadrature(spline, order) {
+  const gl = gaussLegendre(order), nodes = [];
+  for (let s = 0; s + 1 < spline.spans.length; s++) {
+    const a = spline.spans[s], b = spline.spans[s + 1];
+    for (let i = 0; i < order; i++) nodes.push({ w: 0.5 * (b - a) * gl.w[i], ...spline.at(0.5 * (b - a) * gl.x[i] + 0.5 * (a + b)) });
+  }
+  return nodes;
+}
+
+/* ------------------------------ algebra ---------------------------- */
+function solveLinear(A, B) { // Gaussian elimination with partial pivoting; B has several right-hand sides
+  const n = A.length, m = B[0].length, M = A.map((row, i) => [...row, ...B[i]]);
+  for (let c = 0; c < n; c++) {
+    let piv = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[piv][c])) piv = r;
+    [M[c], M[piv]] = [M[piv], M[c]];
+    for (let r = c + 1; r < n; r++) {
+      const f = M[r][c] / M[c][c];
+      if (f !== 0) for (let k = c; k < n + m; k++) M[r][k] -= f * M[c][k];
+    }
+  }
+  const X = Array.from({ length: n }, () => new Array(m).fill(0));
+  for (let r = n - 1; r >= 0; r--) for (let k = 0; k < m; k++) {
+    let s = M[r][n + k];
+    for (let c = r + 1; c < n; c++) s -= M[r][c] * X[c][k];
+    X[r][k] = s / M[r][r];
+  }
+  return X;
+}
+function choleskySolve(H, g, shift) { // returns null if H + shift*I is not positive definite
+  const n = g.length, Lm = Array.from({ length: n }, () => new Float64Array(n));
+  for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) {
+    let s = H[i][j] + (i === j ? shift : 0);
+    for (let k = 0; k < j; k++) s -= Lm[i][k] * Lm[j][k];
+    if (i === j) { if (!(s > 1e-14)) return null; Lm[i][i] = Math.sqrt(s); } else Lm[i][j] = s / Lm[j][j];
+  }
+  const y = new Float64Array(n), x = new Float64Array(n);
+  for (let i = 0; i < n; i++) { let s = -g[i]; for (let k = 0; k < i; k++) s -= Lm[i][k] * y[k]; y[i] = s / Lm[i][i]; }
+  for (let i = n - 1; i >= 0; i--) { let s = y[i]; for (let k = i + 1; k < n; k++) s -= Lm[k][i] * x[k]; x[i] = s / Lm[i][i]; }
+  return x;
+}
+
+/* ------------------------------ problem ---------------------------- */
+function buildProblem() {
+  const c = CASE, tf = c.tofDays / UT_DAYS;
+  const dep = orbitState("dep", c.depMJD2000), arr = orbitState("arr", c.depMJD2000 + c.tofDays);
+  const spline = makeSpline(c.nCtrl, c.degree), n = c.nCtrl;
+
+  // Polar-angle branch: the transfer sweeps the short way plus nRev full revolutions.
+  const q0 = cartToCyl(dep.r, dep.v);
+  const thfWrapped = Math.atan2(arr.r[1], arr.r[0]);
+  const winding = (((thfWrapped - q0[1]) % TWO_PI + TWO_PI) % TWO_PI) / TWO_PI + c.nRev;
+  const thfUnwrapped = thfWrapped + TWO_PI * Math.round((q0[1] + TWO_PI * winding - thfWrapped) / TWO_PI);
+  const qf = cartToCyl(arr.r, arr.v, thfUnwrapped);
+
+  // Endpoint rows: position and normalised-time velocity at tau = 0 and 1.
+  const s0 = spline.at(0), s1 = spline.at(1);
+  const rhs = [q0.slice(0, 3), q0.slice(3).map(v => v * tf), qf.slice(0, 3), qf.slice(3).map(v => v * tf)];
+
+  // Seed: quintic blend of the equinoctial elements, fitted by the spline subject to the endpoint rows.
+  const mee0 = rv2mee(dep.r, dep.v), meef = rv2mee(arr.r, arr.v);
+  const fit = [], rows = [];
+  let prev = 0, offset = 0;
+  for (let i = 0; i < c.nFit; i++) {
+    const tau = i / (c.nFit - 1), s = 10 * tau ** 3 - 15 * tau ** 4 + 6 * tau ** 5;
+    const r = mee2r(mee0.map((m, k) => m + s * (meef[k] - m)));
+    let th = Math.atan2(r[1], r[0]);
+    if (i > 0) { const d = th - prev; if (d > Math.PI) offset -= TWO_PI; else if (d < -Math.PI) offset += TWO_PI; }
+    prev = th;
+    fit.push([Math.hypot(r[0], r[1]), th + offset, r[2]]);
+    rows.push(spline.at(tau).b0);
+  }
+  const shift = q0[1] - fit[0][1];
+  fit.forEach(f => { f[1] += shift; });
+  const drift = qf[1] - fit[c.nFit - 1][1];
+  fit.forEach((f, i) => { f[1] += (i / (c.nFit - 1)) * drift; });
+  fit[0] = q0.slice(0, 3); fit[c.nFit - 1] = qf.slice(0, 3);
+
+  const E = [s0.b0, s0.b1, s1.b0, s1.b1];
+  const K = Array.from({ length: n + 4 }, () => new Array(n + 4).fill(0));
+  const R = Array.from({ length: n + 4 }, () => [0, 0, 0]);
+  for (let i = 0; i < c.nFit; i++) for (let a = 0; a < n; a++) {
+    if (rows[i][a] === 0) continue;
+    for (let b = 0; b < n; b++) K[a][b] += 2 * rows[i][a] * rows[i][b];
+    for (let k = 0; k < 3; k++) R[a][k] += 2 * rows[i][a] * fit[i][k];
+  }
+  for (let e = 0; e < 4; e++) {
+    for (let a = 0; a < n; a++) { K[n + e][a] = E[e][a]; K[a][n + e] = E[e][a]; }
+    R[n + e] = rhs[e].slice();
+  }
+  const seedC = solveLinear(K, R).slice(0, n);
+
+  // Clamped ends: C0 and C(n-1) are the endpoint positions, C1 and C(n-2) follow from the velocities.
+  const fixed = {
+    c0: rhs[0], c1: rhs[1].map((v, k) => (v - s0.b1[0] * rhs[0][k]) / s0.b1[1]),
+    cl: rhs[2], cp: rhs[3].map((v, k) => (v - s1.b1[n - 1] * rhs[2][k]) / s1.b1[n - 2]),
+  };
+  const nFree = n - 4;
+  const toC = x => {
+    const C = [fixed.c0, fixed.c1];
+    for (let i = 0; i < nFree; i++) C.push([x[3 * i], x[3 * i + 1], x[3 * i + 2]]);
+    C.push(fixed.cp, fixed.cl);
+    return C;
+  };
+  const x0 = new Float64Array(3 * nFree);
+  for (let i = 0; i < nFree; i++) for (let k = 0; k < 3; k++) x0[3 * i + k] = seedC[i + 2][k];
+
+  // Box bounds on the control points, as in the repository solver.
+  const C0 = toC(x0), rhoUpper = Math.max(c.rBound, 2 * Math.max(...C0.map(p => p[0])), 1);
+  const margin = Math.max(TWO_PI, Math.abs(thfUnwrapped - q0[1]) * 0.35);
+  const lo = [1e-4, Math.min(q0[1], thfUnwrapped) - margin, -c.rBound];
+  const hi = [rhoUpper, Math.max(q0[1], thfUnwrapped) + margin, c.rBound];
+
+  return { tf, dep, arr, spline, toC, x0, lo, hi, nFree, winding, quad: quadrature(spline, Math.max(6, Math.ceil(30 / (spline.spans.length - 1)))) };
+}
+
+/** Thrust acceleration in the local (radial, transverse, axial) frame, plus the pieces the gradient needs. */
+function thrust(q, qd, qdd) {
+  const [rho, , z] = q, [rhoD, thD] = qd, [rhoDD, thDD, zDD] = qdd;
+  const r2 = rho * rho + z * z + 1e-12, r = Math.sqrt(r2), g3 = MU / (r2 * r), g5 = 3 * MU / (r2 * r2 * r);
+  return { ur: rhoDD - rho * thD * thD + g3 * rho, ut: 2 * rhoD * thD + rho * thDD, uz: zDD + g3 * z, g3, g5 };
+}
+const evalRow = (row, C, k) => { let s = 0; for (let i = 0; i < row.length; i++) if (row[i] !== 0) s += row[i] * C[i][k]; return s; };
+
+/** Smoothed Delta V (canonical) and, if grad is given, its gradient with respect to the free control points. */
+function objective(P, x, grad, eps = CASE.dvEps) {
+  const C = P.toC(x), tf = P.tf, n = P.spline.n;
+  if (grad) grad.fill(0);
+  let f = 0;
+  for (const nd of P.quad) {
+    const q = [0, 1, 2].map(k => evalRow(nd.b0, C, k));
+    const qd = [0, 1, 2].map(k => evalRow(nd.b1, C, k) / tf);
+    const qdd = [0, 1, 2].map(k => evalRow(nd.b2, C, k) / (tf * tf));
+    const { ur, ut, uz, g3, g5 } = thrust(q, qd, qdd);
+    const s = Math.sqrt(ur * ur + ut * ut + uz * uz + eps * eps), wt = tf * nd.w;
+    f += wt * (s - eps);
+    if (!grad) continue;
+    const [rho, , z] = q, [rhoD, thD] = qd, thDD = qdd[1];
+    // d(norm)/d(q, qdot, qddot) for each coordinate
+    const k0 = [(ur * (-thD * thD + g3 - g5 * rho * rho) + ut * thDD - uz * g5 * rho * z) / s, 0,
+                (-ur * g5 * rho * z + uz * (g3 - g5 * z * z)) / s];
+    const k1 = [2 * ut * thD / s, (-2 * ur * rho * thD + 2 * ut * rhoD) / s, 0];
+    const k2 = [ur / s, ut * rho / s, uz / s];
+    for (let i = 2; i < n - 2; i++) {
+      const a = nd.b0[i], b = nd.b1[i] / tf, d = nd.b2[i] / (tf * tf);
+      if (a === 0 && b === 0 && d === 0) continue;
+      for (let k = 0; k < 3; k++) grad[3 * (i - 2) + k] += wt * (k0[k] * a + k1[k] * b + k2[k] * d);
+    }
+  }
+  return f;
+}
+
+/** Exact Hessian of the smoothed Delta V with respect to the free control points. */
+function hessian(P, x, eps) {
+  const C = P.toC(x), tf = P.tf, n = P.spline.n, nx = x.length, sc = [1, 1 / tf, 1 / (tf * tf)];
+  const H = Array.from({ length: nx }, () => new Float64Array(nx));
+  const v = new Float64Array(9), A = Array.from({ length: 9 }, () => new Float64Array(9)), t = new Float64Array(9);
+  for (const nd of P.quad) {
+    const rows = [nd.b0, nd.b1, nd.b2];
+    // local variables v[3k + c]: derivative order k of coordinate c = (rho, theta, z)
+    for (let k = 0; k < 3; k++) for (let c = 0; c < 3; c++) v[3 * k + c] = evalRow(rows[k], C, c) * sc[k];
+    const rho = v[0], z = v[2], rhoD = v[3], thD = v[4], thDD = v[7];
+    const r2 = rho * rho + z * z + 1e-12, r = Math.sqrt(r2), g3 = MU / (r2 * r), g5 = 3 * MU / (r2 * r2 * r), g7 = 15 * MU / (r2 * r2 * r2 * r);
+    const u = [v[6] - rho * thD * thD + g3 * rho, 2 * rhoD * thD + rho * thDD, v[8] + g3 * z];
+    const J = [new Float64Array(9), new Float64Array(9), new Float64Array(9)];
+    J[0][0] = -thD * thD + g3 - g5 * rho * rho; J[0][2] = -g5 * rho * z; J[0][4] = -2 * rho * thD; J[0][6] = 1;
+    J[1][0] = thDD; J[1][3] = 2 * thD; J[1][4] = 2 * rhoD; J[1][7] = rho;
+    J[2][0] = -g5 * rho * z; J[2][2] = g3 - g5 * z * z; J[2][8] = 1;
+    const s = Math.sqrt(u[0] * u[0] + u[1] * u[1] + u[2] * u[2] + eps * eps), w = [u[0] / s, u[1] / s, u[2] / s];
+    for (let a = 0; a < 9; a++) t[a] = w[0] * J[0][a] + w[1] * J[1][a] + w[2] * J[2][a];
+    for (let a = 0; a < 9; a++) for (let b = 0; b < 9; b++)
+      A[a][b] = (J[0][a] * J[0][b] + J[1][a] * J[1][b] + J[2][a] * J[2][b] - t[a] * t[b]) / s;
+    // curvature of u itself, weighted by the unit thrust direction
+    const grr = -g5 * z + g7 * rho * rho * z, gzz = -g5 * rho + g7 * rho * z * z;
+    A[0][0] += w[0] * (-3 * g5 * rho + g7 * rho ** 3) + w[2] * grr;
+    A[0][2] += w[0] * grr + w[2] * gzz; A[2][0] = A[0][2];
+    A[2][2] += w[0] * gzz + w[2] * (-3 * g5 * z + g7 * z ** 3);
+    A[0][4] += -2 * thD * w[0]; A[4][0] = A[0][4]; A[4][4] += -2 * rho * w[0];
+    A[0][7] += w[1]; A[7][0] = A[0][7]; A[3][4] += 2 * w[1]; A[4][3] = A[3][4];
+    const wt = tf * nd.w;
+    for (let i = 2; i < n - 2; i++) {
+      if (nd.b0[i] === 0 && nd.b1[i] === 0 && nd.b2[i] === 0) continue;
+      for (let j = 2; j < n - 2; j++) {
+        if (nd.b0[j] === 0 && nd.b1[j] === 0 && nd.b2[j] === 0) continue;
+        for (let c = 0; c < 3; c++) for (let e = 0; e < 3; e++) {
+          let sum = 0;
+          for (let k = 0; k < 3; k++) for (let l = 0; l < 3; l++) sum += rows[k][i] * sc[k] * A[3 * k + c][3 * l + e] * rows[l][j] * sc[l];
+          H[3 * (i - 2) + c][3 * (j - 2) + e] += wt * sum;
+        }
+      }
+    }
+  }
+  return H;
+}
+
+/**
+ * Damped Newton on the smoothed Delta V: analytic gradient and Hessian,
+ * Cholesky with a diagonal shift, Armijo backtracking along the projection onto the control-point bounds. The smoothing eps of the norm is
+ * stepped down to CASE.dvEps, each stage starting from the previous solution, because the
+ * norm is nearly kinked wherever the thrust vanishes at a quadrature node.
+ */
+const EPS_STAGES = [1e-2, 1e-3, 1e-4, 1e-5];
+function solve(P) {
+  const n = P.x0.length, clip = x => { for (let i = 0; i < n; i++) x[i] = Math.min(P.hi[i % 3], Math.max(P.lo[i % 3], x[i])); return x; };
+  const stages = [...EPS_STAGES.filter(e => e > CASE.dvEps), CASE.dvEps];
+  let x = clip(Float64Array.from(P.x0)), g = new Float64Array(n), status = "";
+  // Variables held on a bound whose gradient pushes outward are frozen; the rest take the Newton step (projected Newton).
+  const freeSet = () => { const F = []; for (let i = 0; i < n; i++) { const b = i % 3; if (!((x[i] <= P.lo[b] && g[i] > 0) || (x[i] >= P.hi[b] && g[i] < 0))) F.push(i); } return F; };
+  const gmax = () => Math.max(0, ...freeSet().map(i => Math.abs(g[i])));
+  const iterates = [{ x: Float64Array.from(x), f: objective(P, x, g, stages[0]), gnorm: gmax(), step: 0, shift: 0, eps: stages[0] }];
+  for (const [stage, eps] of stages.entries()) {
+    const final = stage === stages.length - 1, tol = final ? 1e-9 : 1e-6;
+    let f = objective(P, x, g, eps);
+    status = "Iteration limit reached";
+    for (let it = 0; it < 150; it++) {
+      const gnorm = gmax();
+      if (gnorm < tol) { status = "Converged"; break; }
+      const F = freeSet(), Hfull = hessian(P, x, eps), H = F.map(i => F.map(j => Hfull[i][j])), gF = F.map(i => g[i]);
+      let diag = 0;
+      for (let i = 0; i < F.length; i++) diag = Math.max(diag, Math.abs(H[i][i]));
+      let shift = 0, dF = choleskySolve(H, gF, 0);
+      for (let tries = 0; !dF && tries < 40; tries++) { shift = shift === 0 ? 1e-6 * diag : 10 * shift; dF = choleskySolve(H, gF, shift); }
+      if (!dF) { status = "Failed"; break; }
+      const d = new Float64Array(n); F.forEach((i, k) => { d[i] = dF[k]; });
+      let alpha = 1, xn = null, fn = Infinity;
+      for (let ls = 0; ls < 50; ls++, alpha *= 0.5) {
+        xn = clip(x.map((v, i) => v + alpha * d[i])); fn = objective(P, xn, null, eps);
+        let slope = 0; for (let i = 0; i < n; i++) slope += g[i] * (xn[i] - x[i]);
+        if (fn <= f + 1e-4 * slope) break;
+      }
+      if (!(fn < f)) { status = gnorm < 1e-5 ? "Converged" : "Line search stalled"; break; }
+      x = xn; f = objective(P, x, g, eps);
+      iterates.push({ x: Float64Array.from(x), f, gnorm: gmax(), step: alpha, shift, eps });
+    }
+    if (status === "Failed") break;
+  }
+  const atBound = [...x].some((v, i) => v <= P.lo[i % 3] || v >= P.hi[i % 3]);
+  return { iterates, status, atBound };
+}
+
+/* --------------------------- post-processing ----------------------- */
+function sampleProfile(P, x, fine) {
+  const C = P.toC(x), tf = P.tf, out = [];
+  for (const nd of fine) {
+    const q = [0, 1, 2].map(k => evalRow(nd.b0, C, k));
+    const qd = [0, 1, 2].map(k => evalRow(nd.b1, C, k) / tf);
+    const qdd = [0, 1, 2].map(k => evalRow(nd.b2, C, k) / (tf * tf));
+    const u = thrust(q, qd, qdd), cs = Math.cos(q[1]), sn = Math.sin(q[1]);
+    out.push({
+      t: nd.tau * CASE.tofDays, x: q[0] * cs, y: q[0] * sn, z: q[2],
+      vx: qd[0] * cs - q[0] * qd[1] * sn, vy: qd[0] * sn + q[0] * qd[1] * cs, vz: qd[2],
+      ur: u.ur * UA_MM_S2, ut: u.ut * UA_MM_S2, uz: u.uz * UA_MM_S2, un: Math.hypot(u.ur, u.ut, u.uz) * UA_MM_S2,
+    });
+  }
+  return out;
+}
+/** Unsmoothed Delta V in km/s with a 32-node rule per knot span. */
+function referenceDeltaV(P, x, refQuad) {
+  const C = P.toC(x), tf = P.tf;
+  let s = 0;
+  for (const nd of refQuad) {
+    const q = [0, 1, 2].map(k => evalRow(nd.b0, C, k));
+    const qd = [0, 1, 2].map(k => evalRow(nd.b1, C, k) / tf);
+    const qdd = [0, 1, 2].map(k => evalRow(nd.b2, C, k) / (tf * tf));
+    const u = thrust(q, qd, qdd);
+    s += nd.w * Math.hypot(u.ur, u.ut, u.uz);
+  }
+  return s * tf * UV_KM_S;
+}
+
+/* ------------------------------- state ----------------------------- */
+const $ = id => document.getElementById(id);
+const S = { P: null, sol: null, profiles: [], orbits: [], dep: null, arr: null, lim: 1.8, iter: 0, timer: null, note: "",
+            view: { az: -35, el: 38 }, anim: null, raf: null, animEnd: null, hit: null, ctrlMark: null };
+const tile = (id, value, unit) => { $(id).innerHTML = value + (unit ? `<span class="unit">${unit}</span>` : ""); };
+
+/** Boundary states, one period of each orbit and the plot extent for the current inputs. No optimisation. */
+function refreshGeometry() {
+  const t0 = CASE.depMJD2000, t1 = t0 + CASE.tofDays;
+  S.dep = orbitState("dep", t0); S.arr = orbitState("arr", t1);
+  const orbit = (which, epoch0) => {
+    const period = YEAR_DAYS * elementsAt(which, epoch0).a ** 1.5, pts = [];
+    for (let i = 0; i <= 360; i++) pts.push(orbitState(which, epoch0 + period * i / 360).r);
+    return pts;
+  };
+  S.orbits = [orbit("dep", t0), orbit("arr", t1)];
+  let extent = 0;
+  for (const pts of S.orbits) for (const p of pts) extent = Math.max(extent, Math.abs(p[0]), Math.abs(p[1]));
+  if (S.sol) for (const p of S.profiles[S.profiles.length - 1]) extent = Math.max(extent, Math.abs(p.x), Math.abs(p.y));
+  S.lim = Math.ceil(extent * 1.06 * 10) / 10;
+}
+
+/** Shows the chosen orbits and endpoints without a solution; called whenever an input changes. */
+function preview() {
+  stopPlay();
+  S.sol = null; S.P = null; S.profiles = [];
+  syncInputs(); refreshGeometry();
+  for (const id of ["tDv", "tUmax", "tIter", "tTime", "tRes"]) tile(id, "–", "");
+  $("iterSlider").max = 0; $("iterSlider").value = 0; $("iterSlider").disabled = true; $("btnPlay").disabled = true; $("btnAnim").disabled = true;
+  $("iterLabel").textContent = "Not solved yet. Press Solve.";
+  drawTrajectory(); drawControl(); drawConvergence(); drawTables();
+}
+
+function run() {
+  const t0 = performance.now();
+  const P = buildProblem(), sol = solve(P);
+  const ms = performance.now() - t0;
+
+  const fine = [], spans = P.spline.spans.length - 1;
+  for (let i = 0; i <= 600; i++) fine.push({ tau: i / 600, ...P.spline.at(i / 600) });
+  const refQuad = quadrature(P.spline, Math.max(32, Math.ceil(160 / spans)));
+  S.P = P; S.sol = sol;
+  S.profiles = sol.iterates.map(it => sampleProfile(P, it.x, fine));
+  sol.iterates.forEach(it => { it.dvRef = referenceDeltaV(P, it.x, refQuad); });
+  refreshGeometry();
+
+  const last = sol.iterates.length - 1, pf = S.profiles[last], a = pf[0], b = pf[pf.length - 1];
+  const res = Math.max(
+    Math.hypot(a.x - P.dep.r[0], a.y - P.dep.r[1], a.z - P.dep.r[2]), Math.hypot(a.vx - P.dep.v[0], a.vy - P.dep.v[1], a.vz - P.dep.v[2]),
+    Math.hypot(b.x - P.arr.r[0], b.y - P.arr.r[1], b.z - P.arr.r[2]), Math.hypot(b.vx - P.arr.v[0], b.vy - P.arr.v[1], b.vz - P.arr.v[2]));
+  tile("tDv", sol.iterates[last].dvRef.toFixed(4), "km/s");
+  tile("tUmax", Math.max(...pf.map(p => p.un)).toFixed(4), "mm/s²");
+  tile("tIter", last, sol.status === "Converged" ? "" : "not converged");
+  S.note = sol.status === "Converged" ? (sol.atBound ? " · a control point sits on its bound" : "") : " · " + sol.status.toLowerCase();
+  tile("tTime", ms < 10 ? ms.toFixed(1) : ms.toFixed(0), "ms");
+  tile("tRes", res.toExponential(1), "canonical");
+
+  $("iterSlider").max = last; $("iterSlider").disabled = false; $("btnPlay").disabled = false; $("btnAnim").disabled = false;
+  setIter(last);
+  window.__demo = { P, sol, ms, residual: res, C: P.toC(sol.iterates[last].x), seedC: P.toC(P.x0) };
+}
+
+function setIter(k) {
+  S.iter = k; $("iterSlider").value = k;
+  const it = S.sol.iterates[k];
+  $("iterLabel").textContent = `${k === 0 ? "Seed" : "Iteration " + k} of ${S.sol.iterates.length - 1}: ΔV ${it.dvRef.toFixed(4)} km/s${S.note}`;
+  drawTrajectory(); drawControl(); drawConvergence(); drawTables();
+}
+
+/* ------------------------------- charts ---------------------------- */
+function niceTicks(lo, hi, count) {
+  const raw = (hi - lo) / count, mag = 10 ** Math.floor(Math.log10(raw)), r = raw / mag;
+  const step = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag;
+  const a = Math.floor(lo / step + 1e-9) * step, b = Math.ceil(hi / step - 1e-9) * step, out = [];
+  for (let v = a; v <= b + step * 1e-6; v += step) out.push(Math.abs(v) < step * 1e-6 ? 0 : v);
+  const dec = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+  return { ticks: out, lo: a, hi: b, fmt: v => v.toFixed(dec) };
+}
+const path = (pts, sx, sy) => pts.map((p, i) => (i ? "L" : "M") + sx(p[0]).toFixed(2) + " " + sy(p[1]).toFixed(2)).join("");
+const tip = $("tooltip");
+function showTip(evt, html) {
+  tip.innerHTML = html; tip.style.display = "block";
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(window.innerWidth - w - 8, evt.clientX + 14) + "px";
+  tip.style.top = Math.max(8, evt.clientY - h - 12) + "px";
+}
+const hideTip = () => { tip.style.display = "none"; };
+function svgPoint(svg, evt) { // client coordinates to viewBox coordinates
+  const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+  return [(evt.clientX - r.left) * vb.width / r.width, (evt.clientY - r.top) * vb.height / r.height];
+}
+
+const bodyName = which => (BODIES[ORBITS[which].body] || {}).name || (which === "dep" ? "Departure body" : "Target body");
+/** Orthographic 3D view: azimuth about the z axis, then elevation above the ecliptic (90 degrees is the top view). */
+function drawTrajectory() {
+  const svg = $("trajChart"), W = 520, lim = S.lim, ax = niceTicks(0, lim, 3), c0 = W / 2, scale = (W - 28) / (2 * lim * 1.1);
+  const az = S.view.az * DEG, el = S.view.el * DEG, ca = Math.cos(az), sa = Math.sin(az), se = Math.sin(el), ce = Math.cos(el);
+  const proj = p => { const xr = p[0] * ca - p[1] * sa, yr = p[0] * sa + p[1] * ca; return [c0 + xr * scale, c0 - (yr * se + p[2] * ce) * scale]; };
+  const line = (pts, attrs) => `<path d="${pts.map((p, i) => { const q = proj(p); return (i ? "L" : "M") + q[0].toFixed(2) + " " + q[1].toFixed(2); }).join("")}" fill="none" ${attrs}/>`;
+  const dot = (r, attrs) => { const q = proj(r); return `<circle cx="${q[0].toFixed(2)}" cy="${q[1].toFixed(2)}" ${attrs}/>`; };
+  const label = (r, text, cls = "strong") => { const q = proj(r); return `<text class="${cls}" x="${(q[0] + 9).toFixed(2)}" y="${(q[1] - 8).toFixed(2)}">${text}</text>`; };
+  const solved = !!S.sol, pf = solved ? S.profiles[S.iter] : [], xyz = p => [p.x, p.y, p.z];
+  let h = "";
+
+  // ecliptic plane: rings at round radii, the x and y axes, and a short z axis
+  for (const rad of ax.ticks.filter(v => v > 0 && v <= lim * 1.001)) {
+    const ring = []; for (let i = 0; i <= 96; i++) ring.push([rad * Math.cos(TWO_PI * i / 96), rad * Math.sin(TWO_PI * i / 96), 0]);
+    h += line(ring, `stroke="var(--grid)"`);
+    const q = proj([rad, 0, 0]); h += `<text x="${q[0].toFixed(2)}" y="${(q[1] + 13).toFixed(2)}" text-anchor="middle">${ax.fmt(rad)}</text>`;
+  }
+  h += line([[-lim, 0, 0], [lim, 0, 0]], `stroke="var(--grid)"`) + line([[0, -lim, 0], [0, lim, 0]], `stroke="var(--grid)"`);
+  h += line([[0, 0, 0], [0, 0, ax.ticks[1]]], `stroke="var(--context)"`);
+  h += label([lim * 1.02, 0, 0], "x", "") + label([0, lim * 1.02, 0], "y", "") + label([0, 0, ax.ticks[1]], "z", "");
+
+  for (const pts of S.orbits) h += line(pts, `stroke="var(--context)" stroke-width="1.2"`);
+  const sun = dot([0, 0, 0], `r="6" fill="var(--text-primary)" stroke="var(--surface-1)" stroke-width="2"`) + label([0, 0, 0], "Sun");
+  if (S.anim && solved) {
+    // bodies on their orbits and the spacecraft on the transfer at the animation time
+    const t = S.anim.t, fi = t / CASE.tofDays * (pf.length - 1), i0 = Math.min(pf.length - 2, Math.floor(fi)), fr = fi - i0;
+    const a = pf[i0], b = pf[i0 + 1], craft = [a.x + (b.x - a.x) * fr, a.y + (b.y - a.y) * fr, a.z + (b.z - a.z) * fr];
+    const dep = orbitState("dep", CASE.depMJD2000 + t).r, arr = orbitState("arr", CASE.depMJD2000 + t).r;
+    h += line(pf.map(xyz), `stroke="var(--series-1)" stroke-width="1.5" stroke-opacity="0.3"`);
+    h += line(pf.slice(0, i0 + 1).map(xyz).concat([craft]), `stroke="var(--series-1)" stroke-width="2.4" stroke-linejoin="round"`);
+    h += dot(S.dep.r, `r="4" fill="var(--surface-1)" stroke="var(--context)" stroke-width="1.5"`) + dot(S.arr.r, `r="4" fill="var(--surface-1)" stroke="var(--context)" stroke-width="1.5"`);
+    h += sun;
+    h += dot(dep, `r="6" fill="var(--series-3)" stroke="var(--surface-1)" stroke-width="2"`) + label(dep, bodyName("dep"));
+    h += dot(arr, `r="6" fill="var(--series-2)" stroke="var(--surface-1)" stroke-width="2"`) + label(arr, bodyName("arr"));
+    h += dot(craft, `r="5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"`) + label(craft, "Spacecraft");
+    h += `<text class="strong" x="14" y="22">Day ${t.toFixed(0)} of ${CASE.tofDays}</text>`;
+  } else {
+    if (solved) {
+      if ($("chkSeed").checked && S.iter > 0) h += line(S.profiles[0].map(xyz), `stroke="var(--text-secondary)" stroke-width="1.3" stroke-dasharray="5 4"`);
+      h += line(pf.map(xyz), `stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round"`);
+      if ($("chkPoly").checked) {
+        const cp = S.P.toC(S.sol.iterates[S.iter].x).map(c => [c[0] * Math.cos(c[1]), c[0] * Math.sin(c[1]), c[2]]);
+        h += line(cp, `stroke="var(--series-2)" stroke-width="1" stroke-opacity="0.55"`);
+        cp.forEach((c, i) => {
+          const free = i > 1 && i < cp.length - 2;
+          h += dot(c, `r="4" fill="${free ? "var(--series-2)" : "var(--surface-1)"}" stroke="${free ? "var(--surface-1)" : "var(--series-2)"}" stroke-width="2"`);
+        });
+      }
+    }
+    h += sun;
+    h += dot(S.dep.r, `r="5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"`) + label(S.dep.r, "Departure");
+    h += dot(S.arr.r, `r="5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"`) + label(S.arr.r, "Arrival");
+    h += `<circle id="trajHover" r="5" fill="var(--surface-1)" stroke="var(--series-1)" stroke-width="2" visibility="hidden"/>`;
+  }
+  svg.innerHTML = h;
+  S.hit = solved && !S.anim ? { proj, pf } : null;
+}
+
+/* Rotation by dragging and the hover read-out; the listeners sit on the svg itself so redraws do not drop them. */
+(() => {
+  const svg = $("trajChart");
+  let drag = null;
+  const hideHover = () => { const d = $("trajHover"); if (d) d.setAttribute("visibility", "hidden"); hideTip(); };
+  svg.onpointerdown = e => {
+    drag = { x: e.clientX, y: e.clientY, az: S.view.az, el: S.view.el };
+    svg.setPointerCapture(e.pointerId); svg.classList.add("dragging"); hideHover();
+  };
+  svg.onpointermove = e => {
+    if (drag) {
+      S.view.az = drag.az + (e.clientX - drag.x) * 0.5;
+      S.view.el = Math.max(-90, Math.min(90, drag.el + (e.clientY - drag.y) * 0.5));
+      return drawTrajectory();
+    }
+    const dotEl = $("trajHover");
+    if (!S.hit || !dotEl) return;
+    const [px, py] = svgPoint(svg, e);
+    let best = null, bq = null, bd = 24 * 24;
+    for (const p of S.hit.pf) { const q = S.hit.proj([p.x, p.y, p.z]), d = (q[0] - px) ** 2 + (q[1] - py) ** 2; if (d < bd) { bd = d; best = p; bq = q; } }
+    if (!best) return hideHover();
+    dotEl.setAttribute("cx", bq[0]); dotEl.setAttribute("cy", bq[1]); dotEl.setAttribute("visibility", "visible");
+    showTip(e, `<b>Day ${best.t.toFixed(0)}</b><div class="row"><span>Radius</span><span>${Math.hypot(best.x, best.y, best.z).toFixed(3)} AU</span></div>` +
+      `<div class="row"><span>z</span><span>${best.z.toFixed(4)} AU</span></div><div class="row"><span>‖u‖</span><span>${best.un.toFixed(4)} mm/s²</span></div>`);
+  };
+  svg.onpointerup = svg.onpointercancel = () => { drag = null; svg.classList.remove("dragging"); };
+  svg.onpointerleave = () => { if (!drag) hideHover(); };
+  const setView = (az, el) => () => { S.view = { az, el }; drawTrajectory(); };
+  $("btnView3d").onclick = setView(-35, 38); $("btnViewTop").onclick = setView(0, 90); $("btnViewSide").onclick = setView(0, 0);
+})();
+
+const SERIES = [
+  { key: "un", name: "‖u‖", color: "var(--text-primary)", width: 2.2 },
+  { key: "ur", name: "u_r", color: "var(--series-1)", width: 2 },
+  { key: "ut", name: "u_θ", color: "var(--series-2)", width: 2 },
+  { key: "uz", name: "u_z", color: "var(--series-3)", width: 2 },
+];
+const emptyChart = (svg, W, H) => { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">Press Solve to compute the transfer</text>`; };
+function drawControl() {
+  const svg = $("ctrlChart"), W = 580, H = 290, m = { l: 46, r: 14, t: 10, b: 36 };
+  S.ctrlMark = null;
+  if (!S.sol) return emptyChart(svg, W, H);
+  const pf = S.profiles[S.iter], T = CASE.tofDays;
+  let lo = Infinity, hi = -Infinity;
+  for (const p of pf) for (const s of SERIES) { lo = Math.min(lo, p[s.key]); hi = Math.max(hi, p[s.key]); }
+  const ax = niceTicks(Math.min(lo, 0), hi, 5);
+  const sx = v => m.l + v / T * (W - m.l - m.r), sy = v => m.t + (ax.hi - v) / (ax.hi - ax.lo) * (H - m.t - m.b);
+  let h = "";
+  for (const v of ax.ticks) h += `<line x1="${m.l}" x2="${W - m.r}" y1="${sy(v)}" y2="${sy(v)}" stroke="${v === 0 ? "var(--context)" : "var(--grid)"}"/><text x="${m.l - 7}" y="${sy(v) + 4}" text-anchor="end">${ax.fmt(v)}</text>`;
+  for (const v of niceTicks(0, T, 6).ticks.filter(v => v <= T)) h += `<text x="${sx(v)}" y="${H - m.b + 16}" text-anchor="middle">${v}</text>`;
+  h += `<text x="${(m.l + W - m.r) / 2}" y="${H - 3}" text-anchor="middle">Days since departure</text>`;
+  for (const s of [...SERIES].reverse()) h += `<path d="${path(pf.map(p => [p.t, p[s.key]]), sx, sy)}" fill="none" stroke="${s.color}" stroke-width="${s.width}" stroke-linejoin="round"/>`;
+  h += `<g id="ctrlHover" visibility="hidden"><line id="ctrlCross" y1="${m.t}" y2="${H - m.b}" stroke="var(--context)"/>` +
+       SERIES.map((s, i) => `<circle id="ctrlDot${i}" r="4" fill="${s.color}" stroke="var(--surface-1)" stroke-width="2"/>`).join("") + `</g>`;
+  h += `<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent" id="ctrlHit"/>`;
+  svg.innerHTML = h;
+  const hit = $("ctrlHit"), grp = $("ctrlHover");
+  S.ctrlMark = i => { // moves the time marker to sample i; used by the animation
+    const p = pf[Math.max(0, Math.min(pf.length - 1, i))];
+    grp.setAttribute("visibility", "visible");
+    $("ctrlCross").setAttribute("x1", sx(p.t)); $("ctrlCross").setAttribute("x2", sx(p.t));
+    SERIES.forEach((s, k) => { $("ctrlDot" + k).setAttribute("cx", sx(p.t)); $("ctrlDot" + k).setAttribute("cy", sy(p[s.key])); });
+  };
+  hit.onmousemove = evt => {
+    const [px] = svgPoint(svg, evt);
+    const i = Math.max(0, Math.min(pf.length - 1, Math.round((px - m.l) / (W - m.l - m.r) * (pf.length - 1)))), p = pf[i];
+    grp.setAttribute("visibility", "visible");
+    $("ctrlCross").setAttribute("x1", sx(p.t)); $("ctrlCross").setAttribute("x2", sx(p.t));
+    SERIES.forEach((s, k) => { $("ctrlDot" + k).setAttribute("cx", sx(p.t)); $("ctrlDot" + k).setAttribute("cy", sy(p[s.key])); });
+    showTip(evt, `<b>Day ${p.t.toFixed(0)}</b>` + SERIES.map(s => `<div class="row"><i style="background:${s.color}"></i><span>${s.name}</span><span>${p[s.key].toFixed(4)}</span></div>`).join(""));
+  };
+  hit.onmouseleave = () => { if (!S.anim) grp.setAttribute("visibility", "hidden"); hideTip(); };
+}
+
+function drawConvergence() {
+  const svg = $("convChart"), W = 580, H = 200, m = { l: 46, r: 14, t: 12, b: 36 };
+  if (!S.sol) return emptyChart(svg, W, H);
+  const its = S.sol.iterates, n = its.length - 1, dv = its.map(it => it.dvRef);
+  const lg = Math.log10, lo = lg(Math.min(...dv)) - 0.08, hi = lg(Math.max(...dv)) + 0.08, ticks = [];
+  for (let e = Math.floor(lo); e <= Math.ceil(hi); e++) for (const b of [1, 2, 5]) { const v = b * 10 ** e; if (lg(v) >= lo && lg(v) <= hi) ticks.push(v); }
+  const sx = k => m.l + 8 + (n ? k / n : 0.5) * (W - m.l - m.r - 16), sy = v => m.t + (hi - lg(v)) / (hi - lo) * (H - m.t - m.b);
+  let h = "";
+  for (const v of ticks) h += `<line x1="${m.l}" x2="${W - m.r}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--grid)"/><text x="${m.l - 7}" y="${sy(v) + 4}" text-anchor="end">${v}</text>`;
+  const every = Math.max(1, Math.ceil(n / 12));
+  for (let k = 0; k <= n; k += every) h += `<text x="${sx(k)}" y="${H - m.b + 16}" text-anchor="middle">${k}</text>`;
+  h += `<text x="${(m.l + W - m.r) / 2}" y="${H - 3}" text-anchor="middle">Newton iteration (0 is the seed)</text>`;
+  h += `<path d="${path(dv.map((v, k) => [k, v]), sx, sy)}" fill="none" stroke="var(--series-1)" stroke-width="2"/>`;
+  dv.forEach((v, k) => {
+    const sel = k === S.iter;
+    h += `<circle cx="${sx(k)}" cy="${sy(v)}" r="${sel ? 6 : 4}" fill="${sel ? "var(--surface-1)" : "var(--series-1)"}" stroke="${sel ? "var(--series-1)" : "var(--surface-1)"}" stroke-width="2"/>`;
+    h += `<circle cx="${sx(k)}" cy="${sy(v)}" r="12" fill="transparent" data-k="${k}" style="cursor:pointer"/>`;
+  });
+  h += `<text class="strong" x="${sx(n) - 4}" y="${sy(dv[n]) - 11}" text-anchor="end">${dv[n].toFixed(4)} km/s</text>`;
+  svg.innerHTML = h;
+  svg.querySelectorAll("circle[data-k]").forEach(el => {
+    const k = +el.dataset.k, it = its[k];
+    el.onmousemove = evt => showTip(evt, `<b>${k === 0 ? "Seed" : "Iteration " + k}</b><div class="row"><span>ΔV</span><span>${dv[k].toFixed(4)} km/s</span></div>` +
+      `<div class="row"><span>Gradient, max norm</span><span>${it.gnorm.toExponential(1)}</span></div><div class="row"><span>Norm smoothing ε</span><span>${it.eps.toExponential(0)}</span></div>` + (k ? `<div class="row"><span>Step length</span><span>${it.step}</span></div>` : ""));
+    el.onmouseleave = hideTip;
+    el.onclick = () => { stopPlay(); setIter(k); };
+  });
+}
+
+function drawTables() {
+  if (!S.sol) { $("cpTable").innerHTML = $("uTable").innerHTML = ""; return; }
+  const C = S.P.toC(S.sol.iterates[S.iter].x), n = C.length;
+  $("cpTable").innerHTML = `<tr><th>#</th><th>ρ [AU]</th><th>θ [rad]</th><th>z [AU]</th><th class="note">Role</th></tr>` +
+    C.map((c, i) => `<tr><td>${i + 1}</td><td>${c[0].toFixed(6)}</td><td>${c[1].toFixed(6)}</td><td>${c[2].toFixed(6)}</td><td class="note">${i < 2 || i > n - 3 ? "fixed by the boundary conditions" : "free"}</td></tr>`).join("");
+  const pf = S.profiles[S.iter];
+  $("uTable").innerHTML = `<tr><th>Day</th><th>u_r</th><th>u_θ</th><th>u_z</th><th>‖u‖ [mm/s²]</th></tr>` +
+    pf.filter((p, i) => i % 50 === 0).map(p => `<tr><td>${p.t.toFixed(0)}</td><td>${p.ur.toFixed(4)}</td><td>${p.ut.toFixed(4)}</td><td>${p.uz.toFixed(4)}</td><td>${p.un.toFixed(4)}</td></tr>`).join("");
+}
+
+/* ------------------------------ controls --------------------------- */
+function stopAnim() {
+  if (S.raf) cancelAnimationFrame(S.raf);
+  clearTimeout(S.animEnd); S.raf = S.animEnd = null;
+  if (!S.anim) return;
+  S.anim = null; $("btnAnim").textContent = "Animate transfer";
+  if (S.sol) { drawTrajectory(); const grp = $("ctrlHover"); if (grp) grp.setAttribute("visibility", "hidden"); }
+}
+/** Moves both bodies along their orbits and the spacecraft along the optimal transfer, departure to arrival. */
+$("btnAnim").onclick = () => {
+  if (!S.sol) return;
+  if (S.anim) return stopAnim();
+  stopPlay(); setIter(S.sol.iterates.length - 1);
+  const duration = 9000, start = performance.now(), samples = S.profiles[S.iter].length - 1;
+  S.anim = { t: 0 }; $("btnAnim").textContent = "Stop animation";
+  const frame = now => {
+    const u = Math.max(0, Math.min(1, (now - start) / duration));
+    S.anim.t = u * CASE.tofDays; drawTrajectory(); if (S.ctrlMark) S.ctrlMark(Math.round(u * samples));
+    if (u < 1) S.raf = requestAnimationFrame(frame); else { S.raf = null; S.animEnd = setTimeout(stopAnim, 1200); }
+  };
+  S.raf = requestAnimationFrame(frame);
+};
+function stopPlay() { stopAnim(); if (S.timer) { clearInterval(S.timer); S.timer = null; $("btnPlay").textContent = "Play iterations"; } }
+$("btnPlay").onclick = () => {
+  if (!S.sol) return;
+  if (S.timer) return stopPlay();
+  stopAnim();
+  const last = S.sol.iterates.length - 1;
+  setIter(0); $("btnPlay").textContent = "Pause";
+  S.timer = setInterval(() => { if (S.iter >= last) return stopPlay(); setIter(S.iter + 1); }, Math.max(60, Math.min(450, 9000 / last)));
+};
+$("iterSlider").oninput = e => { if (S.sol) { stopPlay(); setIter(+e.target.value); } };
+$("chkSeed").onchange = $("chkPoly").onchange = drawTrajectory;
+
+/* Orbit cards: a preset selector and the seven elements; editing an element turns the orbit into a custom one. */
+const FIELDS = [["a", "a [AU]", 0.05, 0.05, 60], ["e", "e", 0.01, 0, 0.95], ["inc", "i [deg]", 0.5, -180, 180], ["raan", "Ω [deg]", 1, -360, 360],
+                ["argp", "ω [deg]", 1, -360, 360], ["M", "M [deg]", 1, -1e9, 1e9], ["epoch", "Epoch [MJD2000]", 10, -1e6, 1e6]];
+const refEpoch = which => which === "dep" ? CASE.depMJD2000 : CASE.depMJD2000 + CASE.tofDays;
+function shownElements(which) { // what the fields display: custom values, or the preset evaluated at the endpoint date
+  const o = ORBITS[which];
+  if (o.body === "custom") return o.el;
+  const t = refEpoch(which), el = elementsAt(which, t), deg = v => +(v / DEG).toFixed(5);
+  return { a: +el.a.toFixed(6), e: +el.e.toFixed(6), inc: deg(el.inc), raan: deg(el.raan), argp: deg(el.argp),
+           M: +((((el.M / DEG) % 360) + 360) % 360).toFixed(5), epoch: t };
+}
+function buildOrbitCard(which, hostId, title) {
+  const options = Object.entries(BODIES).map(([k, b]) => `<option value="${k}">${b.name}</option>`).join("") + `<option value="custom">Custom</option>`;
+  $(hostId).innerHTML = `<h2>${title}</h2><div class="fields"><label class="field">Orbit<select id="${which}_body">${options}</select></label>` +
+    FIELDS.map(([k, label, step, min, max]) => `<label class="field">${label}<input type="number" id="${which}_${k}" step="${step}" min="${min}" max="${max}"></label>`).join("") + `</div>`;
+  $(which + "_body").onchange = e => {
+    ORBITS[which] = e.target.value === "custom" ? { body: "custom", el: shownElements(which) } : { body: e.target.value, el: null };
+    preview();
+  };
+  for (const [k] of FIELDS) $(which + "_" + k).onchange = () => {
+    const shown = shownElements(which), el = {};
+    for (const [key] of FIELDS) el[key] = clampInput($(which + "_" + key), shown[key]);
+    ORBITS[which] = { body: "custom", el };
+    preview();
+  };
+}
+function syncInputs() {
+  $("inDep").value = CASE.depMJD2000; $("inTof").value = CASE.tofDays; $("inRev").value = CASE.nRev;
+  $("inCtrl").value = CASE.nCtrl; $("inDeg").value = CASE.degree;
+  const date = new Date(Date.UTC(2000, 0, 1, 12) + CASE.depMJD2000 * 86400000);
+  $("depDate").textContent = date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  for (const which of ["dep", "arr"]) {
+    const shown = shownElements(which);
+    $(which + "_body").value = ORBITS[which].body;
+    for (const [k] of FIELDS) $(which + "_" + k).value = shown[k];
+  }
+}
+const clampInput = (el, fallback) => { const v = parseFloat(el.value); return Number.isFinite(v) ? Math.min(+el.max, Math.max(+el.min, v)) : fallback; };
+$("inDep").onchange = () => { CASE.depMJD2000 = clampInput($("inDep"), CASE.depMJD2000); preview(); };
+$("inTof").onchange = () => { CASE.tofDays = clampInput($("inTof"), CASE.tofDays); preview(); };
+$("inRev").onchange = () => { CASE.nRev = +$("inRev").value; preview(); };
+$("inDeg").onchange = () => {
+  CASE.degree = Math.round(clampInput($("inDeg"), CASE.degree)); CASE.nCtrl = Math.max(CASE.nCtrl, CASE.degree + 1); preview();
+};
+$("inCtrl").onchange = () => {
+  CASE.nCtrl = Math.max(Math.round(clampInput($("inCtrl"), CASE.nCtrl)), CASE.degree + 1); preview();
+};
+$("btnReset").onclick = () => {
+  Object.assign(CASE, NOTEBOOK_CASE); ORBITS.dep = { body: "earth", el: null }; ORBITS.arr = { body: "mars", el: null }; preview();
+};
+$("btnSolve").onclick = () => {
+  stopPlay();
+  try { run(); } catch (err) { preview(); $("iterLabel").textContent = "The solve failed: " + err.message; }
+};
+buildOrbitCard("dep", "orbDep", "Departure orbit");
+buildOrbitCard("arr", "orbArr", "Arrival orbit");
+preview();
+</script>
+</body>
+</html>

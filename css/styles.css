@@ -305,6 +305,9 @@ img.projects.tool {
     text-decoration: none;
     font-weight: bold;
 }
+.toollink + .toollink {
+    margin: 8px 0 0 8px;
+}
 .toollink:hover {
     background-color: rgb(34, 40, 203);
     color: #ffffff;
