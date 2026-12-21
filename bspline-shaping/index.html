@@ -57,6 +57,11 @@
   .controls label { font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; }
   .controls input[type=range] { width: 220px; accent-color: var(--accent); }
   .controls input[type=checkbox] { accent-color: var(--accent); }
+  .controls input[type=date] {
+    font: inherit; font-size: 13px; padding: 4px 8px; border-radius: 7px;
+    border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
+  }
+  .field.wide { grid-column: span 2; }
   .controls input[type=number], .controls select {
     font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 7px; width: 92px;
     border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
@@ -138,8 +143,7 @@
   </div>
 
   <div class="card controls" style="margin-top:12px">
-    <label>Departure, MJD2000 <input type="number" id="inDep" step="10" min="-20000" max="40000"></label>
-    <span id="depDate" class="sub" style="margin:0"></span>
+    <label>Departure date <input type="date" id="inDep" min="1900-01-01" max="2200-12-31"></label>
     <label>Time of flight, days <input type="number" id="inTof" step="10" min="50" max="6000"></label>
     <label>Full revolutions
       <select id="inRev"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
@@ -230,9 +234,9 @@
 /* ------------------------------------------------------------------ *
  *  Case; the defaults match notebooks/simple_mars_trajectory_examples.ipynb
  * ------------------------------------------------------------------ */
-const NOTEBOOK_CASE = { depMJD2000: 9000, tofDays: 1200, nRev: 1, nCtrl: 10, degree: 5 };
+const NOTEBOOK_CASE = { depDay: 9000, tofDays: 1200, nRev: 1, nCtrl: 10, degree: 5 };
 const CASE = { ...NOTEBOOK_CASE, dvEps: 1e-6, rBound: 20, nFit: 900 };
-// Each orbit is a preset body, or custom elements {a, e, inc, raan, argp, M, epoch} in AU, degrees and MJD2000.
+// Each orbit is a preset body, or custom elements {a, e, inc, raan, argp, M, epoch} in AU and degrees; epoch in days from J2000.
 const ORBITS = { dep: { body: "earth", el: null }, arr: { body: "mars", el: null } };
 
 const TWO_PI = 2 * Math.PI, DEG = Math.PI / 180;
@@ -263,20 +267,20 @@ function solveKepler(M, e) {
   return E;
 }
 /** Keplerian elements (radians) of the departure ("dep") or arrival ("arr") orbit at a date. */
-function elementsAt(which, mjd2000) {
+function elementsAt(which, day) {
   const o = ORBITS[which], body = BODIES[o.body];
   if (body && body.secular) {
-    const el = body.secular, T = mjd2000 / 36525;
+    const el = body.secular, T = day / 36525;
     const lonPeri = (el[8] + el[9] * T) * DEG, raan = (el[10] + el[11] * T) * DEG;
     return { a: el[0] + el[1] * T, e: el[2] + el[3] * T, inc: (el[4] + el[5] * T) * DEG, raan, argp: lonPeri - raan,
              M: (el[6] + el[7] * T) * DEG - lonPeri };
   }
   const f = body ? body.fixed : o.el, n = Math.sqrt(MU_SUN_AU_DAY / f.a ** 3);
-  return { a: f.a, e: f.e, inc: f.inc * DEG, raan: f.raan * DEG, argp: f.argp * DEG, M: f.M * DEG + n * (mjd2000 - f.epoch) };
+  return { a: f.a, e: f.e, inc: f.inc * DEG, raan: f.raan * DEG, argp: f.argp * DEG, M: f.M * DEG + n * (day - f.epoch) };
 }
 /** Heliocentric state in AU and canonical velocity. */
-function orbitState(which, mjd2000) {
-  const { a, e, inc, raan, argp, M } = elementsAt(which, mjd2000), E = solveKepler(M, e);
+function orbitState(which, day) {
+  const { a, e, inc, raan, argp, M } = elementsAt(which, day), E = solveKepler(M, e);
   const cE = Math.cos(E), sE = Math.sin(E), rf = 1 - e * cE, n = Math.sqrt(MU_SUN_AU_DAY / a ** 3), b = Math.sqrt(1 - e * e);
   const rot = (x, y) => {
     const x1 = x * Math.cos(argp) - y * Math.sin(argp), y1 = x * Math.sin(argp) + y * Math.cos(argp);
@@ -426,7 +430,7 @@ function choleskySolve(H, g, shift) { // returns null if H + shift*I is not posi
 /* ------------------------------ problem ---------------------------- */
 function buildProblem() {
   const c = CASE, tf = c.tofDays / UT_DAYS;
-  const dep = orbitState("dep", c.depMJD2000), arr = orbitState("arr", c.depMJD2000 + c.tofDays);
+  const dep = orbitState("dep", c.depDay), arr = orbitState("arr", c.depDay + c.tofDays);
   const spline = makeSpline(c.nCtrl, c.degree), n = c.nCtrl;
 
   // Polar-angle branch: the transfer sweeps the short way plus nRev full revolutions.
@@ -659,7 +663,7 @@ const tile = (id, value, unit) => { $(id).innerHTML = value + (unit ? `<span cla
 
 /** Boundary states, one period of each orbit and the plot extent for the current inputs. No optimisation. */
 function refreshGeometry() {
-  const t0 = CASE.depMJD2000, t1 = t0 + CASE.tofDays;
+  const t0 = CASE.depDay, t1 = t0 + CASE.tofDays;
   S.dep = orbitState("dep", t0); S.arr = orbitState("arr", t1);
   const orbit = (which, epoch0) => {
     const period = YEAR_DAYS * elementsAt(which, epoch0).a ** 1.5, pts = [];
@@ -771,7 +775,7 @@ function drawTrajectory() {
     // bodies on their orbits and the spacecraft on the transfer at the animation time
     const t = S.anim.t, fi = t / CASE.tofDays * (pf.length - 1), i0 = Math.min(pf.length - 2, Math.floor(fi)), fr = fi - i0;
     const a = pf[i0], b = pf[i0 + 1], craft = [a.x + (b.x - a.x) * fr, a.y + (b.y - a.y) * fr, a.z + (b.z - a.z) * fr];
-    const dep = orbitState("dep", CASE.depMJD2000 + t).r, arr = orbitState("arr", CASE.depMJD2000 + t).r;
+    const dep = orbitState("dep", CASE.depDay + t).r, arr = orbitState("arr", CASE.depDay + t).r;
     h += line(pf.map(xyz), `stroke="var(--series-1)" stroke-width="1.5" stroke-opacity="0.3"`);
     h += line(pf.slice(0, i0 + 1).map(xyz).concat([craft]), `stroke="var(--series-1)" stroke-width="2.4" stroke-linejoin="round"`);
     h += dot(S.dep.r, `r="4" fill="var(--surface-1)" stroke="var(--context)" stroke-width="1.5"`) + dot(S.arr.r, `r="4" fill="var(--surface-1)" stroke="var(--context)" stroke-width="1.5"`);
@@ -951,43 +955,47 @@ $("chkSeed").onchange = $("chkPoly").onchange = drawTrajectory;
 
 /* Orbit cards: a preset selector and the seven elements; editing an element turns the orbit into a custom one. */
 const FIELDS = [["a", "a [AU]", 0.05, 0.05, 60], ["e", "e", 0.01, 0, 0.95], ["inc", "i [deg]", 0.5, -180, 180], ["raan", "Ω [deg]", 1, -360, 360],
-                ["argp", "ω [deg]", 1, -360, 360], ["M", "M [deg]", 1, -1e9, 1e9], ["epoch", "Epoch [MJD2000]", 10, -1e6, 1e6]];
-const refEpoch = which => which === "dep" ? CASE.depMJD2000 : CASE.depMJD2000 + CASE.tofDays;
+                ["argp", "ω [deg]", 1, -360, 360], ["M", "M [deg]", 1, -1e9, 1e9]];
+// Dates are shown as calendar days; inside, time is days from J2000 (1 January 2000, 12:00), one calendar day per integer.
+const J2000_MS = Date.UTC(2000, 0, 1, 12), DAY_MS = 86400000;
+const dayToISO = day => new Date(J2000_MS + Math.round(day) * DAY_MS).toISOString().slice(0, 10);
+const isoToDay = (iso, fallback) => { const ms = Date.parse(iso + "T12:00:00Z"); return Number.isFinite(ms) ? Math.round((ms - J2000_MS) / DAY_MS) : fallback; };
+const refEpoch = which => which === "dep" ? CASE.depDay : CASE.depDay + CASE.tofDays;
 function shownElements(which) { // what the fields display: custom values, or the preset evaluated at the endpoint date
   const o = ORBITS[which];
   if (o.body === "custom") return o.el;
-  const t = refEpoch(which), el = elementsAt(which, t), deg = v => +(v / DEG).toFixed(5);
+  const t = Math.round(refEpoch(which)), el = elementsAt(which, t), deg = v => +(v / DEG).toFixed(5);
   return { a: +el.a.toFixed(6), e: +el.e.toFixed(6), inc: deg(el.inc), raan: deg(el.raan), argp: deg(el.argp),
            M: +((((el.M / DEG) % 360) + 360) % 360).toFixed(5), epoch: t };
 }
 function buildOrbitCard(which, hostId, title) {
   const options = Object.entries(BODIES).map(([k, b]) => `<option value="${k}">${b.name}</option>`).join("") + `<option value="custom">Custom</option>`;
-  $(hostId).innerHTML = `<h2>${title}</h2><div class="fields"><label class="field">Orbit<select id="${which}_body">${options}</select></label>` +
+  $(hostId).innerHTML = `<h2>${title}</h2><div class="fields"><label class="field wide">Orbit<select id="${which}_body">${options}</select></label>` +
+    `<label class="field wide">Epoch of M<input type="date" id="${which}_epoch" min="1900-01-01" max="2200-12-31"></label>` +
     FIELDS.map(([k, label, step, min, max]) => `<label class="field">${label}<input type="number" id="${which}_${k}" step="${step}" min="${min}" max="${max}"></label>`).join("") + `</div>`;
   $(which + "_body").onchange = e => {
     ORBITS[which] = e.target.value === "custom" ? { body: "custom", el: shownElements(which) } : { body: e.target.value, el: null };
     preview();
   };
-  for (const [k] of FIELDS) $(which + "_" + k).onchange = () => {
-    const shown = shownElements(which), el = {};
+  for (const k of [...FIELDS.map(f => f[0]), "epoch"]) $(which + "_" + k).onchange = () => {
+    const shown = shownElements(which), el = { epoch: isoToDay($(which + "_epoch").value, shown.epoch) };
     for (const [key] of FIELDS) el[key] = clampInput($(which + "_" + key), shown[key]);
     ORBITS[which] = { body: "custom", el };
     preview();
   };
 }
 function syncInputs() {
-  $("inDep").value = CASE.depMJD2000; $("inTof").value = CASE.tofDays; $("inRev").value = CASE.nRev;
+  $("inDep").value = dayToISO(CASE.depDay); $("inTof").value = CASE.tofDays; $("inRev").value = CASE.nRev;
   $("inCtrl").value = CASE.nCtrl; $("inDeg").value = CASE.degree;
-  const date = new Date(Date.UTC(2000, 0, 1, 12) + CASE.depMJD2000 * 86400000);
-  $("depDate").textContent = date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   for (const which of ["dep", "arr"]) {
     const shown = shownElements(which);
     $(which + "_body").value = ORBITS[which].body;
     for (const [k] of FIELDS) $(which + "_" + k).value = shown[k];
+    $(which + "_epoch").value = dayToISO(shown.epoch);
   }
 }
 const clampInput = (el, fallback) => { const v = parseFloat(el.value); return Number.isFinite(v) ? Math.min(+el.max, Math.max(+el.min, v)) : fallback; };
-$("inDep").onchange = () => { CASE.depMJD2000 = clampInput($("inDep"), CASE.depMJD2000); preview(); };
+$("inDep").onchange = () => { CASE.depDay = isoToDay($("inDep").value, CASE.depDay); preview(); };
 $("inTof").onchange = () => { CASE.tofDays = clampInput($("inTof"), CASE.tofDays); preview(); };
 $("inRev").onchange = () => { CASE.nRev = +$("inRev").value; preview(); };
 $("inDeg").onchange = () => {
