@@ -1,4 +1,11 @@
 <!DOCTYPE html>
+<!--
+  Copyright (c) 2026 Julio C. Sanchez. All rights reserved.
+
+  The minimum-peak-thrust formulation in this page (splines p, q, theta in the Sundman parameter and the convex-hull
+  certificate of the thrust as a rational Bezier curve) is unpublished research by the author. This code and its
+  description may not be copied, redistributed or used in other work without the author's written permission.
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -36,6 +43,7 @@
     }
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body {
     margin: 0; background: var(--page); color: var(--text-primary);
     font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
@@ -92,6 +100,7 @@
   svg text.strong { fill: var(--text-primary); paint-order: stroke; stroke: var(--surface-1); stroke-width: 3px; stroke-linejoin: round; }
   .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--text-secondary); margin: 4px 0 6px; }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend span span { display: inline; }
   .legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid; }
   .legend i.dash { border-top-style: dashed; }
   .legend i.dot { width: 8px; height: 8px; border: 0; border-radius: 50%; }
@@ -126,15 +135,24 @@
 <main>
   <h1>B-spline shaping, solved in your browser</h1>
   <p class="lede">
-    A low-thrust heliocentric rendezvous shaped by a cylindrical B-spline. Choose the departure and arrival
-    orbits, the dates and the spline, then press Solve. Nothing is stored in the page: the boundary states,
-    the spline basis, the seed and the optimisation are computed in JavaScript each time you press the button.
+    A low-thrust heliocentric rendezvous shaped by splines. Choose the departure and arrival orbits, the dates,
+    the spline and the objective, then press Solve. Two problems are available: minimum Delta V with a cylindrical
+    B-spline in time, and minimum peak thrust with splines in the Sundman parameter, where a convex-hull
+    certificate bounds the thrust on the whole transfer. The Sundman splines can also minimise Delta V, to
+    compare both objectives on the same shape. Nothing is stored in the page: the boundary states,
+    the bases, the seed and the optimisation are computed in JavaScript each time you press the button.
   </p>
   <p class="lede note">
     Companion to <a href="https://github.com/julsanmer/BSPLINETRANSFER">github.com/julsanmer/BSPLINETRANSFER</a>,
     the code for the paper <i>B-spline shaping for low-thrust interplanetary rendezvous</i>. This page is an
-    independent JavaScript reimplementation with a Newton solver and Keplerian ephemerides; the repository uses
-    CasADi, IPOPT and SPICE, so use it for publication results.
+    independent JavaScript reimplementation with its own Newton and interior-point solvers and Keplerian
+    ephemerides; the repository uses CasADi, IPOPT and SPICE, so use it for publication results. The minimum-peak
+    problem follows the <code>light-hull-families</code> branch.
+  </p>
+  <p class="lede note">
+    © 2026 Julio C. Sanchez. All rights reserved. The Sundman-spline formulation with the convex-hull thrust
+    certificate is unpublished research: please do not copy, redistribute or reuse it, or this code, without
+    the author's written permission.
   </p>
 
   <div class="orbits">
@@ -143,6 +161,21 @@
   </div>
 
   <div class="card controls" style="margin-top:12px">
+    <label>Objective
+      <select id="inObj" style="width:auto;max-width:100%;min-width:0;text-overflow:ellipsis">
+        <option value="dv">B-spline in time, minimum Delta V</option>
+        <option value="peak">Sundman splines with hull certificate</option>
+      </select>
+    </label>
+    <label id="lblGoal" hidden>Minimise
+      <select id="inGoal" style="width:auto">
+        <option value="peak">Peak thrust (hull enforced)</option>
+        <option value="dv">Delta V</option>
+      </select>
+    </label>
+    <label id="lblCap" hidden title="Leave empty for no cap: the hull is then only checked after the solve">Thrust cap, mm/s²
+      <input type="number" id="inCap" min="0" step="0.05" placeholder="none">
+    </label>
     <label>Departure date <input type="date" id="inDep" min="1900-01-01" max="2200-12-31"></label>
     <label>Time of flight, days <input type="number" id="inTof" step="10" min="50" max="6000"></label>
     <label>Full revolutions
@@ -152,12 +185,13 @@
     <label>Degree <input type="number" id="inDeg" step="1" min="3" max="9" style="width:64px"></label>
     <button class="primary" id="btnSolve">Solve</button>
     <button id="btnReset">Notebook case</button>
+    <button id="btnPeakCase">Minimum-peak case</button>
   </div>
 
   <div class="tiles" style="margin-top:12px">
     <div class="card tile"><div class="label">Delta V</div><div class="value" id="tDv">–</div></div>
-    <div class="card tile"><div class="label">Peak thrust acceleration</div><div class="value" id="tUmax">–</div></div>
-    <div class="card tile"><div class="label">Newton iterations</div><div class="value" id="tIter">–</div></div>
+    <div class="card tile"><div class="label" id="lUmax">Peak thrust acceleration</div><div class="value" id="tUmax">–</div></div>
+    <div class="card tile"><div class="label" id="lIter">Newton iterations</div><div class="value" id="tIter">–</div></div>
     <div class="card tile"><div class="label">Solve time</div><div class="value" id="tTime">–</div></div>
     <div class="card tile"><div class="label">Endpoint residual</div><div class="value" id="tRes">–</div></div>
   </div>
@@ -168,7 +202,7 @@
     <label>Iteration <input type="range" id="iterSlider" min="0" max="0" value="0" step="1"></label>
     <span id="iterLabel"></span>
     <label><input type="checkbox" id="chkSeed" checked> Seed</label>
-    <label><input type="checkbox" id="chkPoly" checked> Control points</label>
+    <label id="lblPoly"><input type="checkbox" id="chkPoly" checked> Control points</label>
     <label><input type="checkbox" id="chkThrust" checked> Thrust lines</label>
   </div>
 
@@ -177,9 +211,9 @@
       <h2>Trajectory</h2>
       <p class="sub">Drag to rotate. Rings on the ecliptic plane are labelled in AU. Thrust lines point along the thrust acceleration, with length proportional to its magnitude. Hover the trajectory for the state at that time.</p>
       <div class="legend">
-        <span><i style="border-color:var(--series-1)"></i>B-spline trajectory</span>
+        <span><i style="border-color:var(--series-1)"></i>Transfer</span>
         <span><i class="dash" style="border-color:var(--text-secondary)"></i>Seed</span>
-        <span><i class="dot" style="background:var(--series-2)"></i>Control points</span>
+        <span id="legPoly"><i class="dot" style="background:var(--series-2)"></i>Control points</span>
         <span><i style="border-color:var(--series-3)"></i>Thrust, scaled</span>
         <span><i style="border-color:var(--context)"></i>Departure and arrival orbits</span>
       </div>
@@ -203,9 +237,20 @@
         </div>
         <svg id="ctrlChart" viewBox="0 0 580 290" role="img" aria-label="Thrust acceleration history"></svg>
       </div>
+      <div class="card" id="certCard" hidden>
+        <h2>Convex-hull certificate</h2>
+        <p class="sub">On each knot span the thrust is a rational Bézier curve u = P / W, so it stays inside the convex hull of its control points P<sub>i</sub> / W<sub>i</sub>. Every control point within the bound puts the whole curve within it. Norms in mm/s² against the spline parameter.</p>
+        <div class="legend">
+          <span><i style="border-color:var(--text-primary)"></i>‖u‖ along the transfer</span>
+          <span><i class="dot" style="background:var(--series-2)"></i><span>Control points ‖P<sub>i</sub>‖ / W<sub>i</sub></span></span>
+          <span><i class="dash" style="border-color:var(--text-secondary)"></i>Certified bound</span>
+        </div>
+        <svg id="certChart" viewBox="0 0 580 240" role="img" aria-label="Thrust norm and its hull control points against the certified bound"></svg>
+        <p class="sub" id="certFacts" style="margin:6px 0 0"></p>
+      </div>
       <div class="card">
         <h2>Convergence</h2>
-        <p class="sub">Delta V in km/s at each Newton iteration, logarithmic scale. Click a point to show that iterate.</p>
+        <p class="sub" id="convSub">Delta V in km/s at each Newton iteration, logarithmic scale. Click a point to show that iterate.</p>
         <svg id="convChart" viewBox="0 0 580 200" role="img" aria-label="Objective per iteration"></svg>
       </div>
     </div>
@@ -213,12 +258,22 @@
 
   <div class="card method">
     <h2>What the page computes</h2>
-    <ol>
+    <ol id="methodDv">
       <li><b>Boundary states.</b> Position and velocity on each orbit from its Keplerian elements, in canonical units (1 AU, μ = 1). The presets are tables 4 and 5 of Gondelach and Noomen; the planets use the secular elements at the departure or arrival date.</li>
       <li><b>Basis.</b> Clamped uniform knots, Cox–de Boor basis and its first two derivatives at Gauss–Legendre nodes: 6 per knot span, and at least 30 in total.</li>
       <li><b>Boundary elimination.</b> The first two and last two control points follow from the endpoint position and velocity, leaving n − 4 free points per coordinate: 18 unknowns for 10 control points.</li>
       <li><b>Seed.</b> A quintic blend of the modified equinoctial elements, least-squares fitted by the spline in (ρ, θ, z).</li>
       <li><b>Optimisation.</b> Minimise ∫‖u‖dt with u = r̈ + μ r/r³, using a damped Newton method with the analytic gradient and Hessian. The norm is smoothed as √(‖u‖² + ε²) and ε is stepped down from 10⁻² to the repository value 10⁻⁶. The repository uses CasADi and IPOPT for this step, so away from the notebook case the two can settle in different local minima.</li>
+    </ol>
+    <ol id="methodPeak" hidden>
+      <li><b>Boundary states.</b> Position and velocity on each orbit from its Keplerian elements, in canonical units (1 AU, μ = 1), as in the minimum Delta V problem.</li>
+      <li><b>Seed.</b> The minimum Delta V problem is solved first with 10 control points of degree 5. Its path is resampled in the Sundman parameter s, defined by dt = r ds, and fitted by the new splines.</li>
+      <li><b>Shaping.</b> Three splines p(s), q(s), θ(s) with z + iρ = (p + iq)², so ρ = 2pq, z = p² − q² and r = p² + q². The radius is a polynomial, and ρ &gt; 0 is the quadrant p, q &gt; 0: every control point of p and q is kept above √(ρ<sub>min</sub>/2) with ρ<sub>min</sub> = 0.1 AU.</li>
+      <li><b>Thrust as a rational curve.</b> With primes for d/ds, the acceleration is (r x″ − r′ x′) / r³, so u = P / W with W = r³ and polynomial numerators P. Products are exact in the Bernstein basis; on each knot span P and W have degree 6n for splines of degree n.</li>
+      <li><b>Certificate.</b> If ‖P<sub>i</sub>‖² ≤ u<sub>max</sub>² W<sub>i</sub>² for every Bernstein coefficient, then ‖u‖ ≤ u<sub>max</sub> on the whole span, because W<sub>i</sub> &gt; 0 makes u a convex combination of the points P<sub>i</sub> / W<sub>i</sub>. That is 6n + 1 inequalities per span and no sampling.</li>
+      <li><b>Time of flight.</b> T = ∫ r ds is the mean of the Bernstein coefficients of r times the arc length S, an exact equality with S as an unknown.</li>
+      <li><b>Optimisation.</b> Minimise u<sub>max</sub>² over the free control points and S with a primal-dual interior-point method: exact Jacobian, and a Hessian built from reverse sweeps of the exact gradient. The repository uses CasADi and IPOPT. Fed with the SPICE boundary states of the branch's Earth–Mars case (24 June 2028, 460 days, one revolution), this solver returns the same certified peak as IPOPT to six digits, 0.266504 mm/s² for degree 5 and 14 control points; with the Keplerian ephemerides of this page the numbers differ slightly.</li>
+      <li><b>Delta V on the same splines.</b> With "Minimise: Delta V" the unknowns, the quadrant floors and the time-of-flight equality are unchanged, but the objective is ∫ ‖u‖ dt = ∫ ‖P‖ / W · r ds by 12 Gauss nodes per knot span, with ‖u‖ smoothed as √(‖u‖² + ε²), ε = 10⁻⁵. With no thrust cap the hull rows are dropped; the control points P<sub>i</sub> / W<sub>i</sub> are still evaluated afterwards and certify the peak of the result. Without a cap that peak is usually much higher than in the minimum-peak solution, with the thrust concentrated in short arcs. With a cap u<sub>max</sub>, the rows ‖P<sub>i</sub>‖² ≤ u<sub>max</sub>² W<sub>i</sub>² come back with u<sub>max</sub> fixed; if the seed is not under the cap, a first minimum-peak solve runs until it is.</li>
     </ol>
     <details>
       <summary>Control points of the shown iterate</summary>
@@ -238,7 +293,10 @@
  *  Case; the defaults match notebooks/simple_mars_trajectory_examples.ipynb
  * ------------------------------------------------------------------ */
 const NOTEBOOK_CASE = { depDay: 9000, tofDays: 1200, nRev: 1, nCtrl: 10, degree: 5 };
-const CASE = { ...NOTEBOOK_CASE, dvEps: 1e-6, rBound: 20, nFit: 900 };
+// Earth to Mars case of docs/hfree_earth_mars.md on the light-hull-families branch, here with Keplerian ephemerides.
+const PEAK_CASE = { depDay: 10402, tofDays: 460, nRev: 1, pCtrl: 14, pDeg: 5 };
+// objective "dv": minimum Delta V with nCtrl and degree; "peak": minimum peak thrust with pCtrl and pDeg.
+const CASE = { ...NOTEBOOK_CASE, objective: "dv", goal: "peak", capMm: 0, pCtrl: 14, pDeg: 5, dvEps: 1e-6, rBound: 20, nFit: 900 };
 // Each orbit is a preset body, or custom elements {a, e, inc, raan, argp, M, epoch} in AU and degrees; epoch in days from J2000.
 const ORBITS = { dep: { body: "earth", el: null }, arr: { body: "mars", el: null } };
 
@@ -417,23 +475,30 @@ function solveLinear(A, B) { // Gaussian elimination with partial pivoting; B ha
   }
   return X;
 }
-function choleskySolve(H, g, shift) { // returns null if H + shift*I is not positive definite
-  const n = g.length, Lm = Array.from({ length: n }, () => new Float64Array(n));
+function cholFactor(H, shift) { // lower factor of H + shift*I, or null if it is not positive definite
+  const n = H.length, Lm = Array.from({ length: n }, () => new Float64Array(n));
   for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) {
     let s = H[i][j] + (i === j ? shift : 0);
     for (let k = 0; k < j; k++) s -= Lm[i][k] * Lm[j][k];
     if (i === j) { if (!(s > 1e-14)) return null; Lm[i][i] = Math.sqrt(s); } else Lm[i][j] = s / Lm[j][j];
   }
-  const y = new Float64Array(n), x = new Float64Array(n);
-  for (let i = 0; i < n; i++) { let s = -g[i]; for (let k = 0; k < i; k++) s -= Lm[i][k] * y[k]; y[i] = s / Lm[i][i]; }
+  return Lm;
+}
+function cholApply(Lm, b) { // solves L L' x = b
+  const n = b.length, y = new Float64Array(n), x = new Float64Array(n);
+  for (let i = 0; i < n; i++) { let s = b[i]; for (let k = 0; k < i; k++) s -= Lm[i][k] * y[k]; y[i] = s / Lm[i][i]; }
   for (let i = n - 1; i >= 0; i--) { let s = y[i]; for (let k = i + 1; k < n; k++) s -= Lm[k][i] * x[k]; x[i] = s / Lm[i][i]; }
   return x;
 }
+function choleskySolve(H, g, shift) { // solves (H + shift*I) x = -g; null if not positive definite
+  const Lm = cholFactor(H, shift);
+  return Lm && cholApply(Lm, Float64Array.from(g, v => -v));
+}
 
 /* ------------------------------ problem ---------------------------- */
-function buildProblem() {
-  const c = CASE, tf = c.tofDays / UT_DAYS;
-  const dep = orbitState("dep", c.depDay), arr = orbitState("arr", c.depDay + c.tofDays);
+function buildProblem(over = {}) { // over: nCtrl and degree of the spline, or test boundary states dep and arr
+  const c = { ...CASE, ...over }, tf = c.tofDays / UT_DAYS;
+  const dep = over.dep || orbitState("dep", c.depDay), arr = over.arr || orbitState("arr", c.depDay + c.tofDays);
   const spline = makeSpline(c.nCtrl, c.degree), n = c.nCtrl;
 
   // Polar-angle branch: the transfer sweeps the short way plus nRev full revolutions.
@@ -501,7 +566,7 @@ function buildProblem() {
   const lo = [1e-4, Math.min(q0[1], thfUnwrapped) - margin, -c.rBound];
   const hi = [rhoUpper, Math.max(q0[1], thfUnwrapped) + margin, c.rBound];
 
-  return { tf, dep, arr, spline, toC, x0, lo, hi, nFree, winding, quad: quadrature(spline, Math.max(6, Math.ceil(30 / (spline.spans.length - 1)))) };
+  return { tf, dep, arr, q0, qf, spline, toC, x0, lo, hi, nFree, winding, quad: quadrature(spline, Math.max(6, Math.ceil(30 / (spline.spans.length - 1)))) };
 }
 
 /** Thrust acceleration in the local (radial, transverse, axial) frame, plus the pieces the gradient needs. */
@@ -658,9 +723,633 @@ function referenceDeltaV(P, x, refQuad) {
   return s * tf * UV_KM_S;
 }
 
+/* ------------- Sundman shaping with the convex-hull thrust certificate ------------- *
+ *  Port of optimizer/sundman_hull_families.py (branch light-hull-families), family
+ *  two-spline-quadrant: splines p, q, theta in the Sundman parameter s, with
+ *  z + i rho = (p + i q)^2, r = p^2 + q^2 and dt = r ds. The peak thrust is minimised
+ *  subject to ||P_i||^2 <= u_max^2 W_i^2 on the Bernstein coefficients of every span.
+ * ----------------------------------------------------------------------------------- */
+const SUND = { dvEps: 1e-5, dvQuad: 12, rhoMin: 0.1, seedCtrl: 10, seedDeg: 5, maxIter: 300, tol: 1e-9, accept: 1e-5, mu0: 1e-2, muFac: 0.2, muPow: 1 };
+
+/* Bernstein polynomials as plain coefficient arrays on [0, 1] */
+const BINOM = [[1]];
+function binomRow(n) {
+  while (BINOM.length <= n) { const p = BINOM[BINOM.length - 1], r = [1]; for (let i = 1; i < p.length; i++) r.push(p[i - 1] + p[i]); r.push(1); BINOM.push(r); }
+  return BINOM[n];
+}
+const MUL_TABLES = new Map();
+function mulTable(m, n) { // C(m,i) C(n,j) / C(m+n,i+j)
+  const key = m * 1000 + n;
+  let t = MUL_TABLES.get(key);
+  if (!t) {
+    const bm = binomRow(m), bn = binomRow(n), bk = binomRow(m + n);
+    t = new Float64Array((m + 1) * (n + 1));
+    for (let i = 0; i <= m; i++) for (let j = 0; j <= n; j++) t[i * (n + 1) + j] = bm[i] * bn[j] / bk[i + j];
+    MUL_TABLES.set(key, t);
+  }
+  return t;
+}
+function bmul(a, b) { // exact product, degree m + n
+  const m = a.length - 1, n = b.length - 1, t = mulTable(m, n), c = new Float64Array(m + n + 1);
+  for (let i = 0; i <= m; i++) {
+    const ai = a[i]; if (ai === 0) continue;
+    const row = i * (n + 1);
+    for (let j = 0; j <= n; j++) c[i + j] += t[row + j] * ai * b[j];
+  }
+  return c;
+}
+function bder(a) { const n = a.length - 1, c = new Float64Array(n); for (let i = 0; i < n; i++) c[i] = n * (a[i + 1] - a[i]); return c; }
+const ONES = [];
+function belev(a, m) { // degree elevation to m
+  const r = m - (a.length - 1);
+  if (r <= 0) return a;
+  if (!ONES[r]) ONES[r] = new Float64Array(r + 1).fill(1);
+  return bmul(a, ONES[r]);
+}
+function bval(a, t) { // de Casteljau
+  const c = Float64Array.from(a), n = c.length - 1;
+  for (let k = 1; k <= n; k++) for (let i = 0; i <= n - k; i++) c[i] += t * (c[i + 1] - c[i]);
+  return c[0];
+}
+const bmean = a => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i]; return s / a.length; };
+
+/* A polynomial with its derivatives with respect to the Bezier coefficients of the span: { v, d }, d[k] null when zero. */
+function jmul(a, b) {
+  const v = bmul(a.v, b.v), K = a.d.length, d = new Array(K);
+  for (let k = 0; k < K; k++) {
+    const x = a.d[k], y = b.d[k];
+    let t = x ? bmul(x, b.v) : null;
+    if (y) { const u = bmul(a.v, y); if (t) for (let i = 0; i < u.length; i++) t[i] += u[i]; else t = u; }
+    d[k] = t;
+  }
+  return { v, d };
+}
+function jlin(a, sa, b, sb) { // sa * a + sb * b at the larger of the two degrees
+  const m = Math.max(a.v.length, b.v.length) - 1;
+  const mix = (x, y) => {
+    if (!x && !y) return null;
+    const out = new Float64Array(m + 1);
+    if (x) { const e = belev(x, m); for (let i = 0; i <= m; i++) out[i] += sa * e[i]; }
+    if (y) { const e = belev(y, m); for (let i = 0; i <= m; i++) out[i] += sb * e[i]; }
+    return out;
+  };
+  return { v: mix(a.v, b.v), d: a.d.map((x, k) => mix(x, b.d[k])) };
+}
+const jmap = (a, fn) => ({ v: fn(a.v), d: a.d.map(x => (x ? fn(x) : null)) });
+/** Forward mode: every polynomial carries its derivatives with respect to the K Bezier coefficients (K = 0: values only). */
+const jetOps = (n, K) => ({
+  prim(v, c) {
+    const d = new Array(K).fill(null);
+    for (let i = 0; i <= n && K; i++) { const e = new Float64Array(n + 1); e[i] = 1; d[c * (n + 1) + i] = e; }
+    return { v, d };
+  },
+  mul: jmul, lin: jlin, der: a => jmap(a, bder), scl: (a, f) => jmap(a, x => x.map(v => f * v)), up: (a, m) => jmap(a, x => belev(x, m)),
+});
+/** Reverse mode: nodes { v, g } on a tape; run() carries the adjoints g of the outputs back to the Bezier coefficients. */
+function tapeOps() {
+  const tape = [], node = v => ({ v, g: null }), need = a => a.g || (a.g = new Float64Array(a.v.length));
+  const elevAdj = (a, cg, f) => { // adjoint of a degree elevation, times f
+    const ga = need(a), na = a.v.length - 1, r = cg.length - 1 - na;
+    if (r === 0) { for (let i = 0; i <= na; i++) ga[i] += f * cg[i]; return; }
+    const t = mulTable(na, r);
+    for (let i = 0; i <= na; i++) { let acc = 0; const row = i * (r + 1); for (let j = 0; j <= r; j++) acc += t[row + j] * cg[i + j]; ga[i] += f * acc; }
+  };
+  return {
+    prim: v => node(v),
+    mul(a, b) {
+      const c = node(bmul(a.v, b.v));
+      tape.push(() => {
+        const cg = c.g; if (!cg) return;
+        const ga = need(a), gb = need(b), m = a.v.length - 1, n = b.v.length - 1, t = mulTable(m, n);
+        for (let i = 0; i <= m; i++) {
+          const row = i * (n + 1), ai = a.v[i]; let acc = 0;
+          for (let j = 0; j <= n; j++) { const w = t[row + j] * cg[i + j]; acc += w * b.v[j]; gb[j] += w * ai; }
+          ga[i] += acc;
+        }
+      });
+      return c;
+    },
+    lin(a, sa, b, sb) {
+      const m = Math.max(a.v.length, b.v.length) - 1, ea = belev(a.v, m), eb = belev(b.v, m), c = node(ea.map((v, i) => sa * v + sb * eb[i]));
+      tape.push(() => { if (c.g) { elevAdj(a, c.g, sa); elevAdj(b, c.g, sb); } });
+      return c;
+    },
+    der(a) {
+      const c = node(bder(a.v));
+      tape.push(() => { if (!c.g) return; const ga = need(a), n = a.v.length - 1; for (let i = 0; i < n; i++) { const t = n * c.g[i]; ga[i + 1] += t; ga[i] -= t; } });
+      return c;
+    },
+    scl(a, f) { const c = node(a.v.map(v => f * v)); tape.push(() => { if (c.g) elevAdj(a, c.g, f); }); return c; },
+    up(a, m) { const c = node(belev(a.v, m)); tape.push(() => { if (c.g) elevAdj(a, c.g, 1); }); return c; },
+    run() { for (let i = tape.length - 1; i >= 0; i--) tape[i](); },
+  };
+}
+
+/**
+ * Thrust numerators and weight of one span from the Bezier coefficients of (p, q, theta).
+ * With a the arc length of the span, P = A / a^2 + mu B and u = P / W, W = r^3; everything has degree 6n.
+ */
+function spanPoly(bez, n, ops) {
+  const p = ops.prim(bez[0], 0), q = ops.prim(bez[1], 1), th = ops.prim(bez[2], 2), { mul, lin, der: D } = ops;
+  const p2 = mul(p, p), q2 = mul(q, q);
+  const R = lin(p2, 1, q2, 1), z = lin(p2, 1, q2, -1), rho = ops.scl(mul(p, q), 2);
+  const rho1 = D(rho), rho2 = D(rho1), z1 = D(z), z2 = D(z1), R1 = D(R), th1 = D(th), th2 = D(th1);
+  // A_rho = R rho'' - R' rho' - R rho theta'^2,  A_theta = rho (R theta'' - R' theta') + 2 R rho' theta',  A_z = R z'' - R' z'
+  const Arho = lin(lin(mul(R, rho2), 1, mul(R1, rho1), -1), 1, mul(R, mul(rho, mul(th1, th1))), -1);
+  const Ath = lin(mul(rho, lin(mul(R, th2), 1, mul(R1, th1), -1)), 1, mul(R, mul(rho1, th1)), 2);
+  const Az = lin(mul(R, z2), 1, mul(R1, z1), -1);
+  const m = 6 * n, up = a => ops.up(a, m);
+  return { p, q, th, A: [up(Arho), up(Ath), up(Az)], B: [up(rho), null, up(z)], W: mul(R, mul(R, R)), R };
+}
+
+/** State and thrust at one spline parameter from the basis rows b (derivatives in sigma) and the arc length S. */
+function sundState(b, C, S) {
+  const f = k => [evalRow(b.b0, C, k), evalRow(b.b1, C, k) / S, evalRow(b.b2, C, k) / (S * S)];
+  const [p, p1, p2] = f(0), [q, q1, q2] = f(1), [th, th1, th2] = f(2);
+  const rho = 2 * p * q, rho1 = 2 * (p1 * q + p * q1), rho2 = 2 * (p2 * q + 2 * p1 * q1 + p * q2);
+  const z = p * p - q * q, z1 = 2 * (p * p1 - q * q1), z2 = 2 * (p1 * p1 + p * p2 - q1 * q1 - q * q2);
+  const R = p * p + q * q, R1 = 2 * (p * p1 + q * q1), W = R * R * R;
+  return {
+    rho, th, z, R, rhoD: rho1 / R, thD: th1 / R, zD: z1 / R,
+    ur: (R * rho2 - R1 * rho1 - R * rho * th1 * th1 + MU * rho) / W,
+    ut: (rho * (R * th2 - R1 * th1) + 2 * R * rho1 * th1) / W,
+    uz: (R * z2 - R1 * z1 + MU * z) / W,
+  };
+}
+
+/** The minimum-peak problem; the seed is the path `C1` of the time-domain B-spline problem `P1`. */
+function buildSundman(P1, C1, nCtrl, n, goal = "peak", cap = 0) {
+  // minimum Delta V on the same splines: no peak variable; the hull rows stay only with a thrust cap (canonical units)
+  const dvGoal = goal === "dv", capped = dvGoal && cap > 0, cap2 = cap * cap;
+  const N = nCtrl, nFree = N - 4, spans = N - n, m = 6 * n, tf = P1.tf, spline = makeSpline(N, n);
+  // endpoint values and time rates of (p, q, theta): half the angle of z + i rho, and the square root of r
+  const ends = [P1.q0, P1.qf].map(([rho, th, z, rhoD, thD, zD]) => {
+    const r = Math.hypot(rho, z), rD = (rho * rhoD + z * zD) / r, half = 0.5 * Math.atan2(rho, z), halfD = 0.5 * (z * rhoD - rho * zD) / (r * r);
+    const sr = Math.sqrt(r), srD = rD / (2 * sr), c = Math.cos(half), s = Math.sin(half);
+    return { r, val: [sr * c, sr * s, th], rate: [srD * c - sr * s * halfD, srD * s + sr * c * halfD, thD] };
+  });
+  // f' = S r fdot, so the second and penultimate controls are affine in the arc length S: alpha S + beta
+  const s0 = spline.at(0), s1 = spline.at(1);
+  const al1 = ends[0].rate.map(v => ends[0].r * v / s0.b1[1]), be1 = ends[0].val.map(v => -s0.b1[0] * v / s0.b1[1]);
+  const al2 = ends[1].rate.map(v => ends[1].r * v / s1.b1[N - 2]), be2 = ends[1].val.map(v => -s1.b1[N - 1] * v / s1.b1[N - 2]);
+  const iS = 3 * nFree, iW = dvGoal ? -1 : iS + 1, nx = iS + (dvGoal ? 1 : 2);
+  const toC = x => {
+    const S = x[iS], C = [ends[0].val, al1.map((a, k) => a * S + be1[k])];
+    for (let i = 0; i < nFree; i++) C.push([x[3 * i], x[3 * i + 1], x[3 * i + 2]]);
+    C.push(al2.map((a, k) => a * S + be2[k]), ends[1].val);
+    return C;
+  };
+
+  // B-spline to Bezier extraction on each knot span
+  const E = [];
+  for (let s = 0; s < spans; s++) {
+    if (spans === 1) { E.push(Array.from({ length: N }, (_, i) => Array.from({ length: N }, (_, j) => +(i === j)))); break; }
+    const bern = [], vals = [];
+    for (let k = 0; k <= n; k++) {
+      const t = k / n;
+      bern.push(binomRow(n).map((b, i) => b * t ** i * (1 - t) ** (n - i)));
+      vals.push(Array.from(spline.at((s + t) / spans).b0));
+    }
+    E.push(solveLinear(bern, vals));
+  }
+  const spanBezier = (C, s) => [0, 1, 2].map(c => {
+    const b = new Float64Array(n + 1);
+    for (let l = 0; l <= n; l++) { let v = 0; for (let j = s; j <= s + n; j++) v += E[s][l][j] * C[j][c]; b[l] = v; }
+    return b;
+  });
+
+  // rho = 2 p q >= rhoMin and r >= rhoMin follow from p, q >= floor on every control; for the two controls that
+  // depend on S the floor becomes a bound on S
+  const floor = Math.sqrt(SUND.rhoMin / 2);
+  let SLo = 0, SHi = Infinity;
+  for (const [al, be] of [[al1, be1], [al2, be2]]) for (const k of [0, 1]) {
+    if (Math.abs(al[k]) < 1e-15) continue;
+    const lim = (floor - be[k]) / al[k];
+    if (al[k] > 0) SLo = Math.max(SLo, lim); else SHi = Math.min(SHi, lim);
+  }
+
+  // Seed: sample the time-domain path, measure its Sundman parameter and fit (p, q, theta) by least squares
+  const M = 1201, lifted = [], cum = [0];
+  let rPrev = 0;
+  for (let i = 0; i < M; i++) {
+    const row = P1.spline.at(i / (M - 1)).b0, rho = evalRow(row, C1, 0), th = evalRow(row, C1, 1), z = evalRow(row, C1, 2);
+    const r = Math.hypot(rho, z), half = 0.5 * Math.atan2(rho, z), sr = Math.sqrt(r);
+    lifted.push([sr * Math.cos(half), sr * Math.sin(half), th]);
+    if (i) cum.push(cum[i - 1] + tf / (M - 1) * 0.5 * (1 / rPrev + 1 / r));
+    rPrev = r;
+  }
+  const S0 = Math.min(Math.max(cum[M - 1], SLo * 1.001 + 1e-9), SHi * 0.999);
+  SLo = Math.max(SLo, 1e-3 * S0);
+  const x0 = new Float64Array(nx);
+  x0[iS] = S0; if (!dvGoal) x0[iW] = 1.05;
+  {
+    const Cf = toC(x0), A = Array.from({ length: nFree }, () => new Array(nFree).fill(0)), B = Array.from({ length: nFree }, () => [0, 0, 0]);
+    for (let i = 0; i < M; i++) {
+      const row = spline.at(i === M - 1 ? 1 : cum[i] / cum[M - 1]).b0;
+      const res = [0, 1, 2].map(k => lifted[i][k] - row[0] * Cf[0][k] - row[1] * Cf[1][k] - row[N - 2] * Cf[N - 2][k] - row[N - 1] * Cf[N - 1][k]);
+      for (let a = 0; a < nFree; a++) {
+        const ra = row[a + 2]; if (ra === 0) continue;
+        for (let b = 0; b < nFree; b++) A[a][b] += ra * row[b + 2];
+        for (let k = 0; k < 3; k++) B[a][k] += ra * res[k];
+      }
+    }
+    const fit = solveLinear(A, B);
+    for (let i = 0; i < nFree; i++) for (let k = 0; k < 3; k++) x0[3 * i + k] = k < 2 ? Math.max(fit[i][k], 1.02 * floor) : fit[i][k];
+  }
+
+  const rmax6 = Math.max(ends[0].r, ends[1].r) ** 6, mHull = dvGoal && !capped ? 0 : spans * (m + 1);
+  const mAll = mHull + 2 * nFree + (SLo > 0 ? 1 : 0) + (SHi < Infinity ? 1 : 0);
+  const prob = { n, N, nFree, spans, m, tf, spline, toC, iS, iW, nx, x0, ref: 1, fref: 1, goal, cap, mHull, floor, SLo, SHi, ends };
+  const K = 3 * (n + 1), valOps = jetOps(n, 0), fwdOps = jetOps(n, K);
+  const chain = (gl, row, s) => { // gradient in the Bezier coefficients of span s to the gradient in x
+    for (let c = 0; c < 3; c++) for (let l = 0; l <= n; l++) {
+      const v = gl[c * (n + 1) + l]; if (v === 0) continue;
+      const e = E[s][l];
+      for (let j = s; j <= s + n; j++) {
+        const t = v * e[j]; if (t === 0) continue;
+        if (j === 1) row[iS] += t * al1[c]; else if (j === N - 2) row[iS] += t * al2[c]; else if (j > 1 && j < N - 2) row[3 * (j - 2) + c] += t;
+      }
+    }
+  };
+
+  /** Hull points P_i / W_i of every span: by the convex-hull property their largest norm bounds the thrust. */
+  prob.hull = x => {
+    const C = toC(x), a = x[iS] / spans, ia2 = 1 / (a * a), pts = [];
+    let peak2 = 0, minW = Infinity;
+    for (let s = 0; s < spans; s++) {
+      const sp = spanPoly(spanBezier(C, s), n, valOps);
+      for (let i = 0; i <= m; i++) {
+        const W = sp.W.v[i], P0 = sp.A[0].v[i] * ia2 + MU * sp.B[0].v[i], P1 = sp.A[1].v[i] * ia2, P2 = sp.A[2].v[i] * ia2 + MU * sp.B[2].v[i];
+        const u2 = (P0 * P0 + P1 * P1 + P2 * P2) / (W * W);
+        pts.push({ sig: (s + i / m) / spans, span: s, i, u: Math.sqrt(u2) });
+        peak2 = Math.max(peak2, u2); minW = Math.min(minW, W);
+      }
+    }
+    return { pts, peak2, minW };
+  };
+  /** Bernstein coefficients of r on each span. */
+  prob.radius = x => {
+    const C = toC(x), out = [];
+    for (let s = 0; s < spans; s++) { const [p, q] = spanBezier(C, s), p2 = bmul(p, p), q2 = bmul(q, q); out.push(p2.map((v, i) => v + q2[i])); }
+    return out;
+  };
+
+  /** Inequalities g >= 0 (hull rows, then control floors) and the time-of-flight equality h = 0, with Jacobians. */
+  prob.evaluate = (x, jac) => {
+    const C = toC(x), S = x[iS], w = dvGoal ? 1 : x[iW], a = S / spans, ia2 = 1 / (a * a), ref = dvGoal ? cap2 : prob.ref;
+    const g = new Float64Array(mAll), Jg = jac ? Array.from({ length: mAll }, () => new Float64Array(nx)) : null, Jh = jac ? new Float64Array(nx) : null;
+    const gl = new Float64Array(K);
+    const dat = (d, k, i) => (d[k] ? d[k][i] : 0);
+    let T = 0;
+    for (let s = 0; s < spans; s++) {
+      if (dvGoal && !capped) { // only the time of flight: mean of the Bernstein coefficients of r = p^2 + q^2
+        const bez = spanBezier(C, s), t = mulTable(n, n); let sum = 0; gl.fill(0);
+        for (const c of [0, 1]) for (let i = 0; i <= n; i++) {
+          let acc = 0; for (let j = 0; j <= n; j++) acc += t[i * (n + 1) + j] * bez[c][j];
+          sum += bez[c][i] * acc; gl[c * (n + 1) + i] = 2 * a * acc / (2 * n + 1);
+        }
+        T += a * sum / (2 * n + 1);
+        if (jac) { chain(gl, Jh, s); Jh[iS] += sum / (2 * n + 1) / spans; }
+        continue;
+      }
+      const sp = spanPoly(spanBezier(C, s), n, jac ? fwdOps : valOps), meanR = bmean(sp.R.v);
+      T += a * meanR;                                   // exact integral of dt = r ds over the span
+      if (jac) { for (let k = 0; k < K; k++) gl[k] = sp.R.d[k] ? a * bmean(sp.R.d[k]) : 0; chain(gl, Jh, s); Jh[iS] += meanR / spans; }
+      const [A0, A1, A2] = sp.A, B0 = sp.B[0], B2 = sp.B[2], Wj = sp.W;
+      for (let i = 0; i <= m; i++) {
+        const W = Wj.v[i], P0 = A0.v[i] * ia2 + MU * B0.v[i], P1 = A1.v[i] * ia2, P2 = A2.v[i] * ia2 + MU * B2.v[i], r = s * (m + 1) + i;
+        g[r] = (w * W * W - (P0 * P0 + P1 * P1 + P2 * P2) / ref) / rmax6;
+        if (!jac) continue;
+        for (let k = 0; k < K; k++) {
+          gl[k] = (2 * w * W * dat(Wj.d, k, i) - 2 / ref * (P0 * (dat(A0.d, k, i) * ia2 + MU * dat(B0.d, k, i)) + P1 * dat(A1.d, k, i) * ia2
+                 + P2 * (dat(A2.d, k, i) * ia2 + MU * dat(B2.d, k, i)))) / rmax6;
+        }
+        const row = Jg[r];
+        chain(gl, row, s);
+        row[iS] += 4 / ref * (P0 * A0.v[i] + P1 * A1.v[i] + P2 * A2.v[i]) * ia2 / a / rmax6 / spans;
+        if (!dvGoal) row[iW] = W * W / rmax6;
+      }
+    }
+    let r = mHull;
+    for (let i = 0; i < nFree; i++) for (const c of [0, 1]) { g[r] = x[3 * i + c] - floor; if (jac) Jg[r][3 * i + c] = 1; r++; }
+    if (SLo > 0) { g[r] = S - SLo; if (jac) Jg[r][iS] = 1; r++; }
+    if (SHi < Infinity) { g[r] = SHi - S; if (jac) Jg[r][iS] = -1; r++; }
+    if (jac) for (let j = 0; j < nx; j++) Jh[j] /= tf;
+    let f = w, Gf = jac ? new Float64Array(nx) : null;
+    if (dvGoal) { f = 0; for (let s = 0; s < spans; s++) f += spanDv(x, s, Gf, 0); } else if (jac) Gf[iW] = 1;
+    return { g, Jg, h: T / tf - 1, Jh, f, Gf };
+  };
+
+  /**
+   * Span s of the smoothed Delta V over prob.fref: a * sum_k w_k N r at Gauss nodes, N = sqrt(|u|^2 + eps^2), the thrust
+   * taken from the same Bernstein polynomials as the hull. With G, one reverse sweep adds grad f_s - y grad h_s to it.
+   * While `frozen` is set, the derivatives of the integrand with respect to (P, W, r, a) stay at their values at the
+   * base point, which leaves a polynomial gradient whose finite difference is the smooth part of the Hessian.
+   */
+  const gq = gaussLegendre(SUND.dvQuad), nq = gq.x.length, bern = (deg, t) => binomRow(deg).map((b, i) => b * t ** i * (1 - t) ** (deg - i));
+  const qn = gq.x.map((xk, k) => ({ w: 0.5 * gq.w[k], bm: bern(m, 0.5 * (xk + 1)), br: bern(2 * n, 0.5 * (xk + 1)) }));
+  let frozen = null;
+  const nodeValues = (sp, nd, ia2) => {
+    const [A0, A1, A2] = sp.A, B0 = sp.B[0], B2 = sp.B[2], Wn = sp.W, Rn = sp.R;
+    let a0 = 0, a1 = 0, a2 = 0, b0 = 0, b2 = 0, W = 0, R = 0;
+    for (let i = 0; i <= m; i++) { const b = nd.bm[i]; a0 += b * A0.v[i]; a1 += b * A1.v[i]; a2 += b * A2.v[i]; b0 += b * B0.v[i]; b2 += b * B2.v[i]; W += b * Wn.v[i]; }
+    for (let i = 0; i <= 2 * n; i++) R += nd.br[i] * Rn.v[i];
+    const P0 = a0 * ia2 + MU * b0, P1 = a1 * ia2, P2 = a2 * ia2 + MU * b2, u2 = (P0 * P0 + P1 * P1 + P2 * P2) / (W * W);
+    return { a0, a1, a2, W, R, P0, P1, P2, u2, N: Math.sqrt(u2 + SUND.dvEps ** 2) };
+  };
+  const spanDv = (x, s, G, y) => {
+    const C = toC(x), a = x[iS] / spans, ia2 = 1 / (a * a), sc = 1 / prob.fref, nr = 2 * n;
+    const ops = G ? tapeOps() : valOps, sp = spanPoly(spanBezier(C, s), n, ops);
+    const [A0, A1, A2] = sp.A, B0 = sp.B[0], B2 = sp.B[2], Wn = sp.W, Rn = sp.R;
+    if (G) {
+      for (const nd of [A0, A1, A2, B0, B2, Wn]) nd.g = new Float64Array(m + 1);
+      Rn.g = new Float64Array(nr + 1).fill(-y * a / (nr + 1) / tf);
+      G[iS] -= y * bmean(Rn.v) / spans / tf;
+    }
+    let f = 0, dS = 0;
+    for (let k = 0; k < nq; k++) {
+      const nd = qn[k], v = nodeValues(sp, nd, ia2);
+      f += nd.w * v.N * v.R;
+      if (!G) continue;
+      let k0, k1, k2, gW, gR, ga;       // derivatives of sc a w N r with respect to P, W, r and a
+      if (frozen) { const fz = frozen[s], o = 6 * k; k0 = fz[o]; k1 = fz[o + 1]; k2 = fz[o + 2]; gW = fz[o + 3]; gR = fz[o + 4]; ga = fz[o + 5]; }
+      else { const c = sc * a * nd.w, kk = c * v.R / (v.N * v.W * v.W); k0 = kk * v.P0; k1 = kk * v.P1; k2 = kk * v.P2; gW = -c * v.R * v.u2 / (v.N * v.W); gR = c * v.N; ga = sc * nd.w * v.N * v.R; }
+      for (let i = 0; i <= m; i++) {
+        const b = nd.bm[i];
+        A0.g[i] += k0 * ia2 * b; A1.g[i] += k1 * ia2 * b; A2.g[i] += k2 * ia2 * b; B0.g[i] += k0 * MU * b; B2.g[i] += k2 * MU * b; Wn.g[i] += gW * b;
+      }
+      for (let i = 0; i <= nr; i++) Rn.g[i] += gR * nd.br[i];
+      dS += ga - 2 * ia2 / a * (k0 * v.a0 + k1 * v.a1 + k2 * v.a2);      // P = A / a^2 + mu B
+    }
+    if (G) {
+      G[iS] += dS / spans;
+      ops.run();
+      const gl = new Float64Array(K);
+      [sp.p, sp.q, sp.th].forEach((nd, c) => { if (nd.g) gl.set(nd.g, c * (n + 1)); });
+      chain(gl, G, s);
+    }
+    return sc * a * f;
+  };
+  // local coordinates of a span (its Bezier coefficients, then a) in terms of x; the map does not depend on x
+  const localMap = [];
+  for (let s = 0; s < spans; s++) {
+    const rows = [];
+    for (let k = 0; k < K; k++) { const gl = new Float64Array(K), row = new Float64Array(nx); gl[k] = 1; chain(gl, row, s); rows.push(row); }
+    const ra = new Float64Array(nx); ra[iS] = 1 / spans; rows.push(ra);
+    localMap.push(rows);
+  }
+  /**
+   * Delta V goal only. Freezes the integrand derivatives at x and returns the part of the Hessian that carries the
+   * curvature of N: sum over the nodes of J' (Hessian of sc a w N r in (P, W, r, a)) J, exact through forward jets.
+   */
+  prob.hessOuter = !dvGoal ? null : x => {
+    const C = toC(x), a = x[iS] / spans, ia2 = 1 / (a * a), sc = 1 / prob.fref, KL = K + 1, H = Array.from({ length: nx }, () => new Float64Array(nx));
+    const dotd = (node, k, b) => { const d = node.d[k]; if (!d) return 0; let v = 0; for (let i = 0; i < d.length; i++) v += b[i] * d[i]; return v; };
+    frozen = [];
+    for (let s = 0; s < spans; s++) {
+      const sp = spanPoly(spanBezier(C, s), n, fwdOps), [A0, A1, A2] = sp.A, B0 = sp.B[0], B2 = sp.B[2];
+      const fz = new Float64Array(6 * nq), Hl = Array.from({ length: KL }, () => new Float64Array(KL));
+      const J = Array.from({ length: 6 }, () => new Float64Array(KL));
+      for (let k = 0; k < nq; k++) {
+        const nd = qn[k], v = nodeValues(sp, nd, ia2), { P0, P1, P2, W, R, N, u2 } = v, P = [P0, P1, P2];
+        const kap = sc * nd.w, c = kap * a, W2 = W * W, kk = c * R / (N * W2);
+        fz.set([kk * P0, kk * P1, kk * P2, -c * R * u2 / (N * W), c * N, kap * N * R], 6 * k);
+        // rows of J: P0, P1, P2, W, r, a
+        for (let l = 0; l < K; l++) {
+          J[0][l] = ia2 * dotd(A0, l, nd.bm) + MU * dotd(B0, l, nd.bm); J[1][l] = ia2 * dotd(A1, l, nd.bm); J[2][l] = ia2 * dotd(A2, l, nd.bm) + MU * dotd(B2, l, nd.bm);
+          J[3][l] = dotd(sp.W, l, nd.bm); J[4][l] = dotd(sp.R, l, nd.br); J[5][l] = 0;
+        }
+        J[0][K] = -2 * v.a0 * ia2 / a; J[1][K] = -2 * v.a1 * ia2 / a; J[2][K] = -2 * v.a2 * ia2 / a; J[3][K] = 0; J[4][K] = 0; J[5][K] = 1;
+        // Hessian of kap a r N(P, W)
+        const NP = P.map(pv => pv / (N * W2)), NW = -u2 / (N * W), Hq = Array.from({ length: 6 }, () => new Float64Array(6));
+        for (let i = 0; i < 3; i++) {
+          for (let j = 0; j < 3; j++) Hq[i][j] = c * R * ((i === j ? 1 / (N * W2) : 0) - P[i] * P[j] / (N * N * N * W2 * W2));
+          Hq[i][3] = Hq[3][i] = c * R * (-2 * P[i] / (N * W2 * W) + P[i] * u2 / (N * N * N * W2 * W));
+          Hq[i][4] = Hq[4][i] = c * NP[i]; Hq[i][5] = Hq[5][i] = kap * R * NP[i];
+        }
+        Hq[3][3] = c * R * (3 * u2 / (N * W2) - u2 * u2 / (N * N * N * W2));
+        Hq[3][4] = Hq[4][3] = c * NW; Hq[3][5] = Hq[5][3] = kap * R * NW; Hq[4][5] = Hq[5][4] = kap * N;
+        const HJ = Array.from({ length: 6 }, () => new Float64Array(KL));
+        for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { const h = Hq[i][j]; if (h === 0) continue; const Jj = J[j], out = HJ[i]; for (let l = 0; l < KL; l++) out[l] += h * Jj[l]; }
+        for (let i = 0; i < 6; i++) { const Ji = J[i], hj = HJ[i]; for (let l = 0; l < KL; l++) { const t = Ji[l]; if (t === 0) continue; const row = Hl[l]; for (let q = 0; q < KL; q++) row[q] += t * hj[q]; } }
+      }
+      frozen.push(fz);
+      // to the variables: H += L' Hl L
+      const L = localMap[s], cols = [];
+      for (let l = 0; l < KL; l++) { const nzl = []; for (let j = 0; j < nx; j++) if (L[l][j] !== 0) nzl.push(j); cols.push(nzl); }
+      for (let l = 0; l < KL; l++) for (let q = 0; q < KL; q++) {
+        const h = Hl[l][q]; if (h === 0) continue;
+        for (const i of cols[l]) { const t = h * L[l][i], row = H[i]; for (const j of cols[q]) row[j] += t * L[q][j]; }
+      }
+    }
+    return H;
+  };
+  prob.release = () => { frozen = null; };
+
+  /** Span s of the gradient of z.g + y h (hull rows and time of flight only), by one reverse sweep. */
+  prob.spanLagGrad = (x, s, z, y) => {
+    if (!dvGoal) return hullLagGrad(x, s, z, y);
+    const G = new Float64Array(nx); spanDv(x, s, G, y);
+    for (let j = 0; j < nx; j++) G[j] = -G[j];
+    if (capped) { const Gh = hullLagGrad(x, s, z, 0); for (let j = 0; j < nx; j++) G[j] += Gh[j]; }
+    return G;
+  };
+  const hullLagGrad = (x, s, z, y) => {
+    const C = toC(x), S = x[iS], w = dvGoal ? 1 : x[iW], a = S / spans, ia2 = 1 / (a * a), ref = dvGoal ? cap2 : prob.ref, G = new Float64Array(nx);
+    const ops = tapeOps(), sp = spanPoly(spanBezier(C, s), n, ops), seed = () => new Float64Array(m + 1);
+    const [A0, A1, A2] = sp.A, B0 = sp.B[0], B2 = sp.B[2];
+    for (const nd of [A0, A1, A2, B0, B2, sp.W]) nd.g = seed();
+    sp.R.g = new Float64Array(2 * n + 1).fill(y * a / (2 * n + 1) / tf);
+    G[iS] += y * bmean(sp.R.v) / spans / tf;
+    for (let i = 0; i <= m; i++) {
+      const zi = z[s * (m + 1) + i] / rmax6, W = sp.W.v[i], P0 = A0.v[i] * ia2 + MU * B0.v[i], P1 = A1.v[i] * ia2, P2 = A2.v[i] * ia2 + MU * B2.v[i], f = -2 * zi / ref;
+      sp.W.g[i] = 2 * zi * w * W;
+      A0.g[i] = f * P0 * ia2; A1.g[i] = f * P1 * ia2; A2.g[i] = f * P2 * ia2; B0.g[i] = f * P0 * MU; B2.g[i] = f * P2 * MU;
+      G[iS] += 4 * zi / ref * (P0 * A0.v[i] + P1 * A1.v[i] + P2 * A2.v[i]) * ia2 / a / spans;
+      if (!dvGoal) G[iW] += zi * W * W;
+    }
+    ops.run();
+    const gl = new Float64Array(K);
+    [sp.p, sp.q, sp.th].forEach((nd, c) => { if (nd.g) gl.set(nd.g, c * (n + 1)); });
+    chain(gl, G, s);
+    return G;
+  };
+  /** Spans whose Bezier coefficients depend on variable j. */
+  prob.spansOf = j => {
+    const out = [], c = j < iS ? 2 + Math.floor(j / 3) : -1;
+    for (let s = 0; s < spans; s++) if (c < 0 || (c >= s && c <= s + n)) out.push(s);
+    return out;
+  };
+
+  // the squared peak is measured in units of the hull bound of the seed, so the objective starts at 1.05
+  prob.ref = prob.hull(x0).peak2;
+  prob.peakOf = x => Math.sqrt(dvGoal ? prob.hull(x).peak2 : x[iW] * prob.ref);
+  // and the smoothed Delta V in units of the seed's
+  if (dvGoal) { let f0 = 0; for (let s = 0; s < spans; s++) f0 += spanDv(x0, s, null, 0); prob.fref = f0; }
+  return prob;
+}
+
+/**
+ * Primal-dual interior point method for  min f(x)  (the last variable, or the Delta V)  s.t.  g(x) >= 0, h(x) = 0  (one equality).
+ * The iterates stay strictly inside g > 0; the Hessian of the Lagrangian is a finite difference of its exact
+ * gradient, and an l1 merit function with backtracking handles the equality.
+ */
+async function interiorPoint(prob, x0, tick, opts = {}) {
+  const n = x0.length, tol = SUND.tol, muMin = tol / 10;
+  let x = Float64Array.from(x0), ev = prob.evaluate(x, true);
+  const m = ev.g.length;
+  if (!ev.g.every(v => v > 0)) throw new Error("the seed does not satisfy the constraints strictly");
+  let mu = opts.mu0 || SUND.mu0, y = 0, nu = 0, status = "Iteration limit reached", alpha = 0;
+  const z = Float64Array.from(ev.g, v => mu / v), iterates = [];
+  const lagGrad = e => {
+    const G = new Float64Array(n);
+    for (let i = 0; i < m; i++) { const zi = z[i], row = e.Jg[i]; for (let j = 0; j < n; j++) G[j] += zi * row[j]; }
+    for (let j = 0; j < n; j++) G[j] += y * e.Jh[j];
+    return G;
+  };
+  for (let it = 0; ; it++) {
+    const G = lagGrad(ev);
+    let ed = 0, zsum = 0, comp0 = 0;
+    for (let j = 0; j < n; j++) ed = Math.max(ed, Math.abs(ev.Gf[j] - G[j]));
+    for (let i = 0; i < m; i++) { zsum += z[i]; comp0 = Math.max(comp0, z[i] * ev.g[i]); }
+    const sd = Math.max(100, (zsum + Math.abs(y)) / (m + 1)) / 100, sc = Math.max(100, zsum / m) / 100;
+    const barrierError = () => { let c = 0; for (let i = 0; i < m; i++) c = Math.max(c, Math.abs(z[i] * ev.g[i] - mu)); return Math.max(ed / sd, Math.abs(ev.h), c / sc); };
+    const kkt = Math.max(ed / sd, Math.abs(ev.h), comp0 / sc);
+    iterates.push({ x: Float64Array.from(x), f: ev.f, mu, kkt, dual: ed / sd, tofErr: ev.h, step: alpha });
+    if (tick && !(await tick(iterates))) { status = "Cancelled"; break; }
+    if (kkt < tol) { status = "Converged"; break; }
+    // An active hull row is a difference of nearly equal numbers, so rounding can hold the optimality error just above
+    // the tolerance. The iterate is feasible: once the barrier is nearly at its floor and the bound has stopped moving,
+    // a small enough error is accepted.
+    if (mu <= 100 * muMin && it >= 8 && Math.abs(ev.h) < tol && kkt < SUND.accept && iterates[it - 8].f - ev.f < 1e-7 * Math.abs(ev.f)) { status = "Converged"; break; }
+    if (it >= SUND.maxIter) break;
+    while (mu > muMin && barrierError() < 10 * mu) mu = Math.max(muMin, Math.min(SUND.muFac * mu, mu ** SUND.muPow));
+
+    // Hessian of f - z.g - y h, then the condensed matrix M = H + Jg' diag(z / g) Jg
+    const M = prob.hessOuter ? prob.hessOuter(x) : Array.from({ length: n }, () => new Float64Array(n)), xp = Float64Array.from(x), Gs = [];
+    for (let s = 0; s < prob.spans; s++) Gs.push(prob.spanLagGrad(x, s, z, y));
+    for (let j = 0; j < n; j++) {
+      const hj = 1e-6 * Math.max(1, Math.abs(x[j]));
+      xp[j] = x[j] + hj;
+      for (const s of prob.spansOf(j)) {
+        const Gp = prob.spanLagGrad(xp, s, z, y), G0 = Gs[s];
+        for (let i = 0; i < n; i++) { const v = -0.5 * (Gp[i] - G0[i]) / hj; M[i][j] += v; M[j][i] += v; }
+      }
+      xp[j] = x[j];
+    }
+    if (prob.release) prob.release();
+    const r1 = Float64Array.from(ev.Gf, v => -v);
+    for (let i = 0; i < m; i++) {
+      const row = ev.Jg[i], gi = ev.g[i], s = z[i] / gi, b = mu / gi;
+      for (let a = 0; a < n; a++) {
+        const ra = row[a]; if (ra === 0) continue;
+        r1[a] += b * ra;
+        const t = s * ra, Ma = M[a];
+        for (let c = 0; c < n; c++) Ma[c] += t * row[c];
+      }
+    }
+    let diag = 0; for (let j = 0; j < n; j++) diag = Math.max(diag, Math.abs(M[j][j]));
+
+    // Newton step; the diagonal shift grows until M is positive definite and the step is accepted
+    const tau = Math.max(0.99, 1 - mu), nuPrev = nu;
+    let barrier0 = ev.f; for (let i = 0; i < m; i++) barrier0 -= mu * Math.log(ev.g[i]);
+    let shift = 0, xt = null, dx = null, yNew = 0;
+    for (let attempt = 0; attempt < 14 && !xt; attempt++) {
+      let L = cholFactor(M, shift);
+      while (!L && shift < 1e12 * diag) { shift = shift === 0 ? 1e-9 * diag : 10 * shift; L = cholFactor(M, shift); }
+      if (!L) break;
+      const u = cholApply(L, r1), v = cholApply(L, ev.Jh);
+      let au = 0, av = 0; for (let j = 0; j < n; j++) { au += ev.Jh[j] * u[j]; av += ev.Jh[j] * v[j]; }
+      yNew = (-ev.h - au) / av;
+      dx = u.map((uj, j) => uj + yNew * v[j]);
+      // l1 merit: barrier function plus nu |h|; nu stays above the equality multiplier and may decay slowly
+      nu = Math.max(1.5 * Math.abs(yNew) + 1e-8, 0.7 * nuPrev);
+      const phi0 = barrier0 + nu * Math.abs(ev.h);
+      let dphi = -nu * Math.abs(ev.h); for (let j = 0; j < n; j++) dphi -= r1[j] * dx[j];
+      const accepts = (cand, e, a) => {
+        if (!Number.isFinite(e.h)) return false;
+        let phi = e.f + nu * Math.abs(e.h);
+        for (let i = 0; i < m; i++) { if (!(e.g[i] > (1 - tau) * ev.g[i])) return false; phi -= mu * Math.log(e.g[i]); }
+        return phi <= phi0 + 1e-4 * a * dphi;
+      };
+      alpha = 1;
+      for (let ls = 0; ls < 40 && dphi < 0; ls++, alpha *= 0.5) {
+        const cand = x.map((v0, j) => v0 + alpha * dx[j]), e = prob.evaluate(cand, false);
+        if (accepts(cand, e, alpha)) { xt = cand; break; }
+        if (!Number.isFinite(e.h) || e.h === 0) continue;
+        // second-order correction: cancel the time-of-flight error the curvature of the equality left at the trial point
+        const k = e.h / av, corrected = cand.map((v0, j) => v0 - k * v[j]);
+        if (accepts(corrected, prob.evaluate(corrected, false), alpha)) { xt = corrected; break; }
+      }
+      if (!xt) shift = Math.max(10 * shift, 1e-6 * diag);
+    }
+    if (!xt) { status = "Line search stalled"; break; }
+
+    // multipliers: Newton step with the fraction-to-boundary rule, then kept within a factor of mu / g
+    let az = 1;
+    const dz = new Float64Array(m);
+    for (let i = 0; i < m; i++) {
+      const row = ev.Jg[i]; let jd = 0; for (let j = 0; j < n; j++) jd += row[j] * dx[j];
+      dz[i] = mu / ev.g[i] - z[i] - z[i] / ev.g[i] * jd;
+      if (dz[i] < 0) az = Math.min(az, -tau * z[i] / dz[i]);
+    }
+    x = xt; ev = prob.evaluate(x, true);
+    for (let i = 0; i < m; i++) { const c = mu / ev.g[i]; z[i] = Math.min(Math.max(z[i] + az * dz[i], c * 1e-10), c * 1e10); }
+    y += alpha * (yNew - y);
+  }
+  return { iterates, status };
+}
+
+/** Exact map between the spline parameter and time: t(sigma) is the Bernstein antiderivative of S r. */
+function sundTimeMap(prob, x) {
+  const Rc = prob.radius(x), spans = Rc.length, a = x[prob.iS] / spans, start = [0], anti = [];
+  for (const R of Rc) {
+    const A = new Float64Array(R.length + 1);
+    for (let k = 0; k < R.length; k++) A[k + 1] = A[k] + R[k] * a / R.length;
+    anti.push(A); start.push(start[start.length - 1] + A[R.length]);
+  }
+  const total = start[spans];
+  const sigmaAt = t => { // Newton with a bisection safeguard; dt/dsigma = S r > 0
+    if (t <= 0) return 0;
+    if (t >= total) return 1;
+    let s = 0; while (s < spans - 1 && t >= start[s + 1]) s++;
+    const target = t - start[s];
+    let lo = 0, hi = 1, l = target / (start[s + 1] - start[s]);
+    for (let it = 0; it < 80; it++) {
+      const res = bval(anti[s], l) - target;
+      if (Math.abs(res) <= 1e-14 * total) break;
+      if (res < 0) lo = l; else hi = l;
+      const step = l - res / (a * bval(Rc[s], l));
+      l = step > lo && step < hi ? step : 0.5 * (lo + hi);
+    }
+    return (s + l) / spans;
+  };
+  return { total, sigmaAt };
+}
+/** The trajectory at equal steps of time, in the same form as sampleProfile. */
+function sundProfile(prob, x, count = 600) {
+  const C = prob.toC(x), S = x[prob.iS], tm = sundTimeMap(prob, x), out = [];
+  for (let i = 0; i <= count; i++) {
+    const sig = i === count ? 1 : tm.sigmaAt(tm.total * i / count), st = sundState(prob.spline.at(sig), C, S), cs = Math.cos(st.th), sn = Math.sin(st.th);
+    out.push({
+      t: i / count * CASE.tofDays, sig, x: st.rho * cs, y: st.rho * sn, z: st.z,
+      vx: st.rhoD * cs - st.rho * st.thD * sn, vy: st.rhoD * sn + st.rho * st.thD * cs, vz: st.zD,
+      ur: st.ur * UA_MM_S2, ut: st.ut * UA_MM_S2, uz: st.uz * UA_MM_S2, un: Math.hypot(st.ur, st.ut, st.uz) * UA_MM_S2,
+    });
+  }
+  return out;
+}
+/** Delta V in km/s: integral of ||u|| dt = S * integral of ||u|| r dsigma. */
+function sundDeltaV(prob, x, quad) {
+  const C = prob.toC(x), S = x[prob.iS];
+  let s = 0;
+  for (const nd of quad) { const st = sundState(nd, C, S); s += nd.w * Math.hypot(st.ur, st.ut, st.uz) * st.R; }
+  return s * S * UV_KM_S;
+}
+
 /* ------------------------------- state ----------------------------- */
 const $ = id => document.getElementById(id);
-const S = { P: null, sol: null, profiles: [], orbits: [], dep: null, arr: null, lim: 1.8, iter: 0, timer: null, note: "",
+const S = { P: null, sol: null, profiles: [], orbits: [], dep: null, arr: null, lim: 1.8, iter: 0, timer: null, note: "", job: 0,
             view: { az: -35, el: 38 }, anim: null, raf: null, animEnd: null, hit: null, ctrlMark: null };
 const tile = (id, value, unit) => { $(id).innerHTML = value + (unit ? `<span class="unit">${unit}</span>` : ""); };
 
@@ -683,18 +1372,91 @@ function refreshGeometry() {
 /** Shows the chosen orbits and endpoints without a solution; called whenever an input changes. */
 function preview() {
   stopPlay();
+  S.job++;                                  // abandons a solve that is still running
   S.sol = null; S.P = null; S.profiles = [];
   syncInputs(); refreshGeometry();
+  const peak = CASE.objective === "peak", sdv = peak && CASE.goal === "dv";
+  $("btnSolve").disabled = false; $("lblGoal").hidden = !peak; $("lblCap").hidden = !sdv;
+  $("lUmax").textContent = peak && (!sdv || CASE.capMm) ? "Certified peak thrust" : "Peak thrust acceleration";
+  $("lIter").textContent = peak ? "Interior-point iterations" : "Newton iterations";
+  $("lblPoly").hidden = $("legPoly").hidden = peak; $("methodDv").hidden = peak; $("methodPeak").hidden = !peak;
+  $("convSub").textContent = sdv ? "Delta V in km/s at each interior-point iteration, logarithmic scale. Click a point to show that iterate."
+    : peak ? "Certified peak thrust in mm/s² at each interior-point iteration, logarithmic scale. Click a point to show that iterate."
+                                  : "Delta V in km/s at each Newton iteration, logarithmic scale. Click a point to show that iterate.";
   for (const id of ["tDv", "tUmax", "tIter", "tTime", "tRes"]) tile(id, "–", "");
   $("iterSlider").max = 0; $("iterSlider").value = 0; $("iterSlider").disabled = true; $("btnPlay").disabled = true; $("btnAnim").disabled = true;
   $("iterLabel").textContent = "Not solved yet. Press Solve.";
-  drawTrajectory(); drawControl(); drawConvergence(); drawTables();
+  drawTrajectory(); drawControl(); drawCertificate(); drawConvergence(); drawTables();
 }
 
-function run() {
-  const t0 = performance.now();
+const endpointResidual = (P, pf) => {
+  const a = pf[0], b = pf[pf.length - 1];
+  return Math.max(
+    Math.hypot(a.x - P.dep.r[0], a.y - P.dep.r[1], a.z - P.dep.r[2]), Math.hypot(a.vx - P.dep.v[0], a.vy - P.dep.v[1], a.vz - P.dep.v[2]),
+    Math.hypot(b.x - P.arr.r[0], b.y - P.arr.r[1], b.z - P.arr.r[2]), Math.hypot(b.vx - P.arr.v[0], b.vy - P.arr.v[1], b.vz - P.arr.v[2]));
+};
+const pause = () => new Promise(resolve => setTimeout(resolve));
+
+/** Minimum peak thrust: the minimum Delta V B-spline as seed, then the Sundman problem by interior point. */
+async function runPeak(job, t0) {
+  $("btnSolve").disabled = true;
+  $("iterLabel").textContent = "Solving the minimum Delta V seed…";
+  await pause();
+  if (job !== S.job) return;
+  const P1 = buildProblem({ nCtrl: SUND.seedCtrl, degree: SUND.seedDeg }), seed = solve(P1);
+  const goal = CASE.goal, capMm = goal === "dv" ? CASE.capMm : 0, cap = capMm / UA_MM_S2, C1 = P1.toC(seed.iterates[seed.iterates.length - 1].x);
+  const prob = buildSundman(P1, C1, CASE.pCtrl, CASE.pDeg, goal, cap);
+  let shown = performance.now(), x0 = prob.x0, capIters = 0;
+  const progress = async text => {
+    if (job === S.job && performance.now() - shown > 50) { $("iterLabel").textContent = text; await pause(); shown = performance.now(); }
+    return job === S.job;
+  };
+  if (cap > 0 && prob.hull(x0).peak2 > 0.7 * cap * cap) {
+    // The seed is not safely under the cap: lower the peak first, until the hull bound is well inside it
+    const pre = buildSundman(P1, C1, CASE.pCtrl, CASE.pDeg, "peak");
+    let inside = null;
+    const first = await interiorPoint(pre, pre.x0, async its => {
+      const cur = its[its.length - 1];
+      if (pre.hull(cur.x).peak2 < 0.7 * cap * cap) { inside = cur.x; return false; }
+      return progress(`Lowering the peak under the cap, iteration ${its.length - 1}: bound ${(pre.peakOf(cur.x) * UA_MM_S2).toFixed(4)} mm/s²`);
+    });
+    if (job !== S.job) return;
+    const lastX = first.iterates[first.iterates.length - 1].x, floorMm = Math.sqrt(pre.hull(lastX).peak2) * UA_MM_S2;
+    if (!inside && !(floorMm < 0.999 * capMm)) throw new Error(`the cap ${capMm} mm/s² is below what this spline can certify, about ${floorMm.toFixed(4)} mm/s²`);
+    x0 = (inside || lastX).slice(0, prob.nx); capIters = first.iterates.length - 1;
+  }
+  const sol = await interiorPoint(prob, x0, its => {
+    const cur = its[its.length - 1];
+    return progress(`Interior point, iteration ${its.length - 1}: ` + (goal === "dv" ? `ΔV ${(cur.f * prob.fref * UV_KM_S).toFixed(4)} km/s` : `bound ${(prob.peakOf(cur.x) * UA_MM_S2).toFixed(4)} mm/s²`));
+  });
+  if (job !== S.job) return;
+  const ms = performance.now() - t0, quad = quadrature(prob.spline, 32);
+  sol.mode = "peak"; sol.goal = goal; sol.capMm = capMm; sol.capIters = capIters; sol.seedIters = seed.iterates.length - 1; sol.dep = P1.dep; sol.arr = P1.arr;
+  S.P = prob; S.sol = sol;
+  S.profiles = sol.iterates.map(it => sundProfile(prob, it.x));
+  sol.iterates.forEach(it => { it.dvRef = sundDeltaV(prob, it.x, quad); it.hull = prob.hull(it.x); it.bound = Math.sqrt(it.hull.peak2) * UA_MM_S2; });
+  refreshGeometry();
+
+  const last = sol.iterates.length - 1, final = sol.iterates[last], res = endpointResidual(P1, S.profiles[last]);
+  tile("tDv", final.dvRef.toFixed(4), "km/s");
+  tile("tUmax", (goal === "dv" && !capMm ? Math.max(...S.profiles[last].map(p => p.un)) : final.bound).toFixed(4), "mm/s²");
+  $("lUmax").textContent = goal === "dv" && !capMm ? "Peak thrust acceleration" : "Certified peak thrust";
+  tile("tIter", last, sol.status === "Converged" ? `after ${sol.seedIters} for the seed` + (capIters ? ` and ${capIters} to get under the cap` : "") : "not converged");
+  S.note = sol.status === "Converged" ? "" : " · " + sol.status.toLowerCase();
+  tile("tTime", ms < 10 ? ms.toFixed(1) : ms.toFixed(0), "ms");
+  tile("tRes", res.toExponential(1), "canonical");
+  $("btnSolve").disabled = false;
+  $("iterSlider").max = last; $("iterSlider").disabled = false; $("btnPlay").disabled = false; $("btnAnim").disabled = false;
+  setIter(last);
+  window.__demo = { P: prob, sol, ms, residual: res, C: prob.toC(final.x), seed };
+}
+
+async function run() {
+  const job = ++S.job, t0 = performance.now();
+  if (CASE.objective === "peak") return runPeak(job, t0);
   const P = buildProblem(), sol = solve(P);
   const ms = performance.now() - t0;
+  sol.mode = "dv";
 
   const fine = [], spans = P.spline.spans.length - 1;
   for (let i = 0; i <= 600; i++) fine.push({ tau: i / 600, ...P.spline.at(i / 600) });
@@ -704,10 +1466,7 @@ function run() {
   sol.iterates.forEach(it => { it.dvRef = referenceDeltaV(P, it.x, refQuad); });
   refreshGeometry();
 
-  const last = sol.iterates.length - 1, pf = S.profiles[last], a = pf[0], b = pf[pf.length - 1];
-  const res = Math.max(
-    Math.hypot(a.x - P.dep.r[0], a.y - P.dep.r[1], a.z - P.dep.r[2]), Math.hypot(a.vx - P.dep.v[0], a.vy - P.dep.v[1], a.vz - P.dep.v[2]),
-    Math.hypot(b.x - P.arr.r[0], b.y - P.arr.r[1], b.z - P.arr.r[2]), Math.hypot(b.vx - P.arr.v[0], b.vy - P.arr.v[1], b.vz - P.arr.v[2]));
+  const last = sol.iterates.length - 1, pf = S.profiles[last], res = endpointResidual(P, pf);
   tile("tDv", sol.iterates[last].dvRef.toFixed(4), "km/s");
   tile("tUmax", Math.max(...pf.map(p => p.un)).toFixed(4), "mm/s²");
   tile("tIter", last, sol.status === "Converged" ? "" : "not converged");
@@ -723,8 +1482,10 @@ function run() {
 function setIter(k) {
   S.iter = k; $("iterSlider").value = k;
   const it = S.sol.iterates[k];
-  $("iterLabel").textContent = `${k === 0 ? "Seed" : "Iteration " + k} of ${S.sol.iterates.length - 1}: ΔV ${it.dvRef.toFixed(4)} km/s${S.note}`;
-  drawTrajectory(); drawControl(); drawConvergence(); drawTables();
+  const what = S.sol.goal === "dv" ? `ΔV ${it.dvRef.toFixed(4)} km/s, hull bound ${it.bound.toFixed(3)} mm/s²`
+    : S.sol.mode === "peak" ? `bound ${it.bound.toFixed(4)} mm/s², ΔV ${it.dvRef.toFixed(3)} km/s` : `ΔV ${it.dvRef.toFixed(4)} km/s`;
+  $("iterLabel").textContent = `${k === 0 ? "Seed" : "Iteration " + k} of ${S.sol.iterates.length - 1}: ${what}${S.note}`;
+  drawTrajectory(); drawControl(); drawCertificate(); drawConvergence(); drawTables();
 }
 
 /* ------------------------------- charts ---------------------------- */
@@ -820,7 +1581,7 @@ function drawTrajectory() {
       if ($("chkSeed").checked && S.iter > 0) h += line(S.profiles[0].map(xyz), `stroke="var(--text-secondary)" stroke-width="1.3" stroke-dasharray="5 4"`);
       h += thrustLines(pf.length - 1);
       h += line(pf.map(xyz), `stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round"`);
-      if ($("chkPoly").checked) {
+      if ($("chkPoly").checked && S.sol.mode === "dv") {
         const cp = S.P.toC(S.sol.iterates[S.iter].x).map(c => [c[0] * Math.cos(c[1]), c[0] * Math.sin(c[1]), c[2]]);
         h += line(cp, `stroke="var(--series-2)" stroke-width="1" stroke-opacity="0.55"`);
         cp.forEach((c, i) => {
@@ -880,8 +1641,8 @@ function drawControl() {
   const svg = $("ctrlChart"), W = 580, H = 290, m = { l: 46, r: 14, t: 10, b: 36 };
   S.ctrlMark = null;
   if (!S.sol) return emptyChart(svg, W, H);
-  const pf = S.profiles[S.iter], T = CASE.tofDays;
-  let lo = Infinity, hi = -Infinity;
+  const pf = S.profiles[S.iter], T = CASE.tofDays, bound = S.sol.mode === "peak" && (S.sol.goal !== "dv" || S.sol.capMm) ? S.sol.iterates[S.iter].bound : null;
+  let lo = Infinity, hi = bound === null ? -Infinity : bound * 1.12;   // room for the label of the bound
   for (const p of pf) for (const s of SERIES) { lo = Math.min(lo, p[s.key]); hi = Math.max(hi, p[s.key]); }
   const ax = niceTicks(Math.min(lo, 0), hi, 5);
   const sx = v => m.l + v / T * (W - m.l - m.r), sy = v => m.t + (ax.hi - v) / (ax.hi - ax.lo) * (H - m.t - m.b);
@@ -889,6 +1650,8 @@ function drawControl() {
   for (const v of ax.ticks) h += `<line x1="${m.l}" x2="${W - m.r}" y1="${sy(v)}" y2="${sy(v)}" stroke="${v === 0 ? "var(--context)" : "var(--grid)"}"/><text x="${m.l - 7}" y="${sy(v) + 4}" text-anchor="end">${ax.fmt(v)}</text>`;
   for (const v of niceTicks(0, T, 6).ticks.filter(v => v <= T)) h += `<text x="${sx(v)}" y="${H - m.b + 16}" text-anchor="middle">${v}</text>`;
   h += `<text x="${(m.l + W - m.r) / 2}" y="${H - 3}" text-anchor="middle">Days since departure</text>`;
+  if (bound !== null) h += `<line x1="${m.l}" x2="${W - m.r}" y1="${sy(bound)}" y2="${sy(bound)}" stroke="var(--text-secondary)" stroke-dasharray="5 4"/>` +
+    `<text class="strong" x="${W - m.r - 4}" y="${sy(bound) - 6}" text-anchor="end">Certified bound ${bound.toFixed(4)}</text>`;
   for (const s of [...SERIES].reverse()) h += `<path d="${path(pf.map(p => [p.t, p[s.key]]), sx, sy)}" fill="none" stroke="${s.color}" stroke-width="${s.width}" stroke-linejoin="round"/>`;
   h += `<g id="ctrlHover" visibility="hidden"><line id="ctrlCross" y1="${m.t}" y2="${H - m.b}" stroke="var(--context)"/>` +
        SERIES.map((s, i) => `<circle id="ctrlDot${i}" r="4" fill="${s.color}" stroke="var(--surface-1)" stroke-width="2"/>`).join("") + `</g>`;
@@ -915,7 +1678,7 @@ function drawControl() {
 function drawConvergence() {
   const svg = $("convChart"), W = 580, H = 200, m = { l: 46, r: 14, t: 12, b: 36 };
   if (!S.sol) return emptyChart(svg, W, H);
-  const its = S.sol.iterates, n = its.length - 1, dv = its.map(it => it.dvRef);
+  const its = S.sol.iterates, n = its.length - 1, peak = S.sol.mode === "peak" && S.sol.goal !== "dv", dv = its.map(it => (peak ? it.bound : it.dvRef)), unit = peak ? "mm/s²" : "km/s";
   const lg = Math.log10, lo = lg(Math.min(...dv)) - 0.08, hi = lg(Math.max(...dv)) + 0.08, ticks = [];
   for (let e = Math.floor(lo); e <= Math.ceil(hi); e++) for (const b of [1, 2, 5]) { const v = b * 10 ** e; if (lg(v) >= lo && lg(v) <= hi) ticks.push(v); }
   const sx = k => m.l + 8 + (n ? k / n : 0.5) * (W - m.l - m.r - 16), sy = v => m.t + (hi - lg(v)) / (hi - lo) * (H - m.t - m.b);
@@ -923,29 +1686,79 @@ function drawConvergence() {
   for (const v of ticks) h += `<line x1="${m.l}" x2="${W - m.r}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--grid)"/><text x="${m.l - 7}" y="${sy(v) + 4}" text-anchor="end">${v}</text>`;
   const every = Math.max(1, Math.ceil(n / 12));
   for (let k = 0; k <= n; k += every) h += `<text x="${sx(k)}" y="${H - m.b + 16}" text-anchor="middle">${k}</text>`;
-  h += `<text x="${(m.l + W - m.r) / 2}" y="${H - 3}" text-anchor="middle">Newton iteration (0 is the seed)</text>`;
+  h += `<text x="${(m.l + W - m.r) / 2}" y="${H - 3}" text-anchor="middle">${S.sol.mode === "peak" ? "Interior-point" : "Newton"} iteration (0 is the seed)</text>`;
   h += `<path d="${path(dv.map((v, k) => [k, v]), sx, sy)}" fill="none" stroke="var(--series-1)" stroke-width="2"/>`;
   dv.forEach((v, k) => {
     const sel = k === S.iter;
     h += `<circle cx="${sx(k)}" cy="${sy(v)}" r="${sel ? 6 : 4}" fill="${sel ? "var(--surface-1)" : "var(--series-1)"}" stroke="${sel ? "var(--series-1)" : "var(--surface-1)"}" stroke-width="2"/>`;
     h += `<circle cx="${sx(k)}" cy="${sy(v)}" r="12" fill="transparent" data-k="${k}" style="cursor:pointer"/>`;
   });
-  h += `<text class="strong" x="${sx(n) - 4}" y="${sy(dv[n]) - 11}" text-anchor="end">${dv[n].toFixed(4)} km/s</text>`;
+  h += `<text class="strong" x="${sx(n) - 4}" y="${sy(dv[n]) - 11}" text-anchor="end">${dv[n].toFixed(4)} ${unit}</text>`;
   svg.innerHTML = h;
   svg.querySelectorAll("circle[data-k]").forEach(el => {
     const k = +el.dataset.k, it = its[k];
-    el.onmousemove = evt => showTip(evt, `<b>${k === 0 ? "Seed" : "Iteration " + k}</b><div class="row"><span>ΔV</span><span>${dv[k].toFixed(4)} km/s</span></div>` +
-      `<div class="row"><span>Gradient, max norm</span><span>${it.gnorm.toExponential(1)}</span></div><div class="row"><span>Norm smoothing ε</span><span>${it.eps.toExponential(0)}</span></div>` + (k ? `<div class="row"><span>Step length</span><span>${it.step}</span></div>` : ""));
+    const row = (name, value) => `<div class="row"><span>${name}</span><span>${value}</span></div>`;
+    el.onmousemove = evt => showTip(evt, `<b>${k === 0 ? "Seed" : "Iteration " + k}</b>` + (peak
+      ? row("Certified bound", it.bound.toFixed(4) + " mm/s²") + row("ΔV", it.dvRef.toFixed(3) + " km/s") + row("Optimality error", it.kkt.toExponential(1)) +
+        row("Barrier parameter", it.mu.toExponential(0)) + row("Time-of-flight error", (it.tofErr * CASE.tofDays).toExponential(1) + " d")
+      : S.sol.goal === "dv"
+      ? row("ΔV", dv[k].toFixed(4) + " km/s") + row("Hull bound", it.bound.toFixed(3) + " mm/s²") + row("Optimality error", it.kkt.toExponential(1)) +
+        row("Barrier parameter", it.mu.toExponential(0)) + row("Time-of-flight error", (it.tofErr * CASE.tofDays).toExponential(1) + " d")
+      : row("ΔV", dv[k].toFixed(4) + " km/s") + row("Gradient, max norm", it.gnorm.toExponential(1)) + row("Norm smoothing ε", it.eps.toExponential(0))) +
+      (k ? row("Step length", +it.step.toPrecision(2)) : ""));
     el.onmouseleave = hideTip;
     el.onclick = () => { stopPlay(); setIter(k); };
   });
 }
 
+/** Thrust norm against the spline parameter with the hull control points of every span and the bound they certify. */
+function drawCertificate() {
+  const svg = $("certChart"), W = 580, H = 240, m = { l: 46, r: 14, t: 14, b: 36 };
+  $("certCard").hidden = CASE.objective !== "peak";
+  if (!S.sol || S.sol.mode !== "peak") { $("certFacts").textContent = ""; return emptyChart(svg, W, H); }
+  const prob = S.P, it = S.sol.iterates[S.iter], C = prob.toC(it.x), arc = it.x[prob.iS], curve = [];
+  for (let i = 0; i <= 800; i++) { const st = sundState(prob.spline.at(i / 800), C, arc); curve.push([i / 800, Math.hypot(st.ur, st.ut, st.uz) * UA_MM_S2]); }
+  const pts = it.hull.pts.map(p => ({ ...p, y: p.u * UA_MM_S2 })), sampled = Math.max(...curve.map(c => c[1]));
+  const ax = niceTicks(0, it.bound * 1.12, 4);
+  const sx = v => m.l + v * (W - m.l - m.r), sy = v => m.t + (ax.hi - v) / (ax.hi - ax.lo) * (H - m.t - m.b);
+  let h = "";
+  for (const v of ax.ticks) h += `<line x1="${m.l}" x2="${W - m.r}" y1="${sy(v)}" y2="${sy(v)}" stroke="${v === 0 ? "var(--context)" : "var(--grid)"}"/><text x="${m.l - 7}" y="${sy(v) + 4}" text-anchor="end">${ax.fmt(v)}</text>`;
+  for (let s = 1; s < prob.spans; s++) h += `<line x1="${sx(s / prob.spans)}" x2="${sx(s / prob.spans)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--grid)"/>`;
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) h += `<text x="${sx(v)}" y="${H - m.b + 16}" text-anchor="middle">${v}</text>`;
+  h += `<text x="${(m.l + W - m.r) / 2}" y="${H - 3}" text-anchor="middle">Spline parameter (Sundman arc over its length); vertical lines are the knots</text>`;
+  h += `<line x1="${m.l}" x2="${W - m.r}" y1="${sy(it.bound)}" y2="${sy(it.bound)}" stroke="var(--text-secondary)" stroke-dasharray="5 4"/>`;
+  h += `<path d="${path(curve, sx, sy)}" fill="none" stroke="var(--text-primary)" stroke-width="2" stroke-linejoin="round"/>`;
+  h += pts.map(p => `<circle cx="${sx(p.sig).toFixed(2)}" cy="${sy(p.y).toFixed(2)}" r="2.2" fill="var(--series-2)"/>`).join("");
+  h += `<text class="strong" x="${m.l + 6}" y="${sy(it.bound) + (S.sol.goal === "dv" && !S.sol.capMm ? 14 : -6)}">Certified bound ${it.bound.toFixed(4)} mm/s²</text>`;
+  h += `<circle id="certHover" r="5" fill="var(--surface-1)" stroke="var(--series-2)" stroke-width="2" visibility="hidden"/>`;
+  h += `<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent" id="certHit"/>`;
+  svg.innerHTML = h;
+  const hit = $("certHit"), mark = $("certHover");
+  hit.onmousemove = evt => {
+    const [px, py] = svgPoint(svg, evt);
+    let best = null, bd = Infinity;
+    for (const p of pts) { const d = (sx(p.sig) - px) ** 2 + (sy(p.y) - py) ** 2; if (d < bd) { bd = d; best = p; } }
+    mark.setAttribute("cx", sx(best.sig)); mark.setAttribute("cy", sy(best.y)); mark.setAttribute("visibility", "visible");
+    showTip(evt, `<b>Span ${best.span + 1}, coefficient ${best.i} of ${prob.m}</b><div class="row"><span>‖P‖ / W</span><span>${best.y.toFixed(4)} mm/s²</span></div>` +
+      `<div class="row"><span>Share of the bound</span><span>${(100 * best.y / it.bound).toFixed(1)} %</span></div>`);
+  };
+  hit.onmouseleave = () => { mark.setAttribute("visibility", "hidden"); hideTip(); };
+  $("certFacts").textContent = (S.sol.goal === "dv"
+      ? S.sol.capMm ? `Delta V is minimised with ${prob.mHull} hull inequalities of degree ${prob.m} holding every control point under the cap of ${S.sol.capMm} mm/s². `
+      : `Delta V is minimised here, so the ${prob.spans * (prob.m + 1)} hull inequalities of degree ${prob.m} are not imposed. The control points are evaluated after the solve and still certify the bound below. `
+      : `${prob.mHull} hull inequalities of degree ${prob.m} on ${prob.spans} ${prob.spans === 1 ? "span" : "spans"}. `) +
+    `Bound ${it.bound.toFixed(6)} mm/s², sampled peak ${sampled.toFixed(6)} mm/s². Smallest weight ${it.hull.minW.toFixed(3)}, positive as the argument needs. ` +
+    `Sundman arc length S = ${arc.toFixed(4)}, time-of-flight error ${Math.abs(it.tofErr * CASE.tofDays).toExponential(1)} days.`;
+}
+
 function drawTables() {
   if (!S.sol) { $("cpTable").innerHTML = $("uTable").innerHTML = ""; return; }
-  const C = S.P.toC(S.sol.iterates[S.iter].x), n = C.length;
-  $("cpTable").innerHTML = `<tr><th>#</th><th>ρ [AU]</th><th>θ [rad]</th><th>z [AU]</th><th class="note">Role</th></tr>` +
-    C.map((c, i) => `<tr><td>${i + 1}</td><td>${c[0].toFixed(6)}</td><td>${c[1].toFixed(6)}</td><td>${c[2].toFixed(6)}</td><td class="note">${i < 2 || i > n - 3 ? "fixed by the boundary conditions" : "free"}</td></tr>`).join("");
+  const C = S.P.toC(S.sol.iterates[S.iter].x), n = C.length, peak = S.sol.mode === "peak";
+  const role = i => (!peak ? (i < 2 || i > n - 3 ? "fixed by the boundary conditions" : "free")
+    : i === 0 || i === n - 1 ? "fixed by the endpoint position" : i === 1 || i === n - 2 ? "set by the endpoint velocity and the arc length S" : "free");
+  $("cpTable").innerHTML = (peak ? `<tr><th>#</th><th>p [AU^½]</th><th>q [AU^½]</th><th>θ [rad]</th><th class="note">Role</th></tr>`
+                                 : `<tr><th>#</th><th>ρ [AU]</th><th>θ [rad]</th><th>z [AU]</th><th class="note">Role</th></tr>`) +
+    C.map((c, i) => `<tr><td>${i + 1}</td><td>${c[0].toFixed(6)}</td><td>${c[1].toFixed(6)}</td><td>${c[2].toFixed(6)}</td><td class="note">${role(i)}</td></tr>`).join("");
   const pf = S.profiles[S.iter];
   $("uTable").innerHTML = `<tr><th>Day</th><th>u_r</th><th>u_θ</th><th>u_z</th><th>‖u‖ [mm/s²]</th></tr>` +
     pf.filter((p, i) => i % 50 === 0).map(p => `<tr><td>${p.t.toFixed(0)}</td><td>${p.ur.toFixed(4)}</td><td>${p.ut.toFixed(4)}</td><td>${p.uz.toFixed(4)}</td><td>${p.un.toFixed(4)}</td></tr>`).join("");
@@ -1018,7 +1831,9 @@ function buildOrbitCard(which, hostId, title) {
 }
 function syncInputs() {
   $("inDep").value = dayToISO(CASE.depDay); $("inTof").value = CASE.tofDays; $("inRev").value = CASE.nRev;
-  $("inCtrl").value = CASE.nCtrl; $("inDeg").value = CASE.degree;
+  const peak = CASE.objective === "peak";
+  $("inObj").value = CASE.objective; $("inGoal").value = CASE.goal; $("inCap").value = CASE.capMm > 0 ? CASE.capMm : ""; $("inCtrl").max = peak ? 18 : 24;
+  $("inCtrl").value = peak ? CASE.pCtrl : CASE.nCtrl; $("inDeg").value = peak ? CASE.pDeg : CASE.degree;
   for (const which of ["dep", "arr"]) {
     const shown = shownElements(which);
     $(which + "_body").value = ORBITS[which].body;
@@ -1030,22 +1845,34 @@ const clampInput = (el, fallback) => { const v = parseFloat(el.value); return Nu
 $("inDep").onchange = () => { CASE.depDay = isoToDay($("inDep").value, CASE.depDay); preview(); };
 $("inTof").onchange = () => { CASE.tofDays = clampInput($("inTof"), CASE.tofDays); preview(); };
 $("inRev").onchange = () => { CASE.nRev = +$("inRev").value; preview(); };
+// The control-point and degree fields edit the spline of the chosen objective.
+const splineKeys = () => (CASE.objective === "peak" ? ["pCtrl", "pDeg"] : ["nCtrl", "degree"]);
+$("inObj").onchange = () => { CASE.objective = $("inObj").value; preview(); };
+$("inGoal").onchange = () => { CASE.goal = $("inGoal").value; preview(); };
+$("inCap").onchange = () => { const v = parseFloat($("inCap").value); CASE.capMm = v > 0 ? v : 0; preview(); };
 $("inDeg").onchange = () => {
-  CASE.degree = Math.round(clampInput($("inDeg"), CASE.degree)); CASE.nCtrl = Math.max(CASE.nCtrl, CASE.degree + 1); preview();
+  const [kc, kd] = splineKeys();
+  CASE[kd] = Math.round(clampInput($("inDeg"), CASE[kd])); CASE[kc] = Math.max(CASE[kc], CASE[kd] + 1); preview();
 };
 $("inCtrl").onchange = () => {
-  CASE.nCtrl = Math.max(Math.round(clampInput($("inCtrl"), CASE.nCtrl)), CASE.degree + 1); preview();
+  const [kc, kd] = splineKeys();
+  CASE[kc] = Math.max(Math.round(clampInput($("inCtrl"), CASE[kc])), CASE[kd] + 1); preview();
 };
-$("btnReset").onclick = () => {
-  Object.assign(CASE, NOTEBOOK_CASE); ORBITS.dep = { body: "earth", el: null }; ORBITS.arr = { body: "mars", el: null }; preview();
+const preset = (values, objective) => () => {
+  Object.assign(CASE, values, { objective, goal: "peak", capMm: 0 }); ORBITS.dep = { body: "earth", el: null }; ORBITS.arr = { body: "mars", el: null }; preview();
 };
+$("btnReset").onclick = preset(NOTEBOOK_CASE, "dv");
+$("btnPeakCase").onclick = preset(PEAK_CASE, "peak");
 $("btnSolve").onclick = () => {
   stopPlay();
-  try { run(); } catch (err) { preview(); $("iterLabel").textContent = "The solve failed: " + err.message; }
+  run().catch(err => { preview(); $("iterLabel").textContent = "The solve failed: " + err.message; });
 };
 buildOrbitCard("dep", "orbDep", "Departure orbit");
 buildOrbitCard("arr", "orbArr", "Arrival orbit");
 preview();
 </script>
+<footer style="max-width:1180px;margin:28px auto 20px;padding:0 20px;color:var(--text-secondary);font-size:12px">
+  © 2026 Julio C. Sanchez. All rights reserved. The convex-hull thrust certificate on Sundman splines is unpublished work of the author.
+</footer>
 </body>
 </html>
