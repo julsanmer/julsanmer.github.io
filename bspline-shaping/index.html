@@ -21,7 +21,7 @@
     --text-primary: #191919;
     --text-secondary: #666666;
     --context: #a3a39d;
-    --cmp: #8a4fd3;
+    --cmp: var(--text-primary);
     --series-1: #257de0;
     --series-2: #f47230;
     --series-3: #00b894;
@@ -37,7 +37,6 @@
       --text-primary: #efefef;
       --text-secondary: #9c9c9c;
       --context: #6b6b6b;
-      --cmp: #a273e6;
       --series-1: #338ced;
       --series-2: #e76624;
       --series-3: #00a888;
@@ -216,10 +215,10 @@
       <p class="sub">Drag to rotate. Rings on the ecliptic plane are labelled in AU. Thrust lines point along the thrust acceleration, with length proportional to its magnitude. Hover the trajectory for the state at that time.</p>
       <div class="legend">
         <span><i style="border-color:var(--series-1)"></i><span id="legMain">Transfer</span></span>
-        <span id="legCmp" hidden><i style="border-color:var(--cmp)"></i>Minimum Delta V transfer</span>
+        <span id="legCmp" hidden><i style="border-color:var(--cmp)"></i>Minimum Delta V transfer and its thrust</span>
         <span><i class="dash" style="border-color:var(--text-secondary)"></i>Seed</span>
         <span id="legPoly"><i class="dot" style="background:var(--series-2)"></i>Control points</span>
-        <span><i style="border-color:var(--series-3)"></i>Thrust, scaled</span>
+        <span id="legThrustLines"><i style="border-color:var(--series-3)"></i>Thrust, scaled</span>
         <span><i style="border-color:var(--context)"></i>Departure and arrival orbits</span>
       </div>
       <div class="controls" style="margin-bottom:4px">
@@ -267,6 +266,21 @@
     </div>
   </div>
 
+  <div class="card" id="paretoCard" style="margin-top:12px" hidden>
+    <h2>Pareto front: Delta V against peak thrust</h2>
+    <p class="sub">Minimum Delta V for a series of thrust caps between the minimum certified peak and the peak of the uncapped minimum Delta V solution, each solved with the hull inequalities at that cap. It takes some seconds. Click a point to overlay that solution above.</p>
+    <div class="controls" style="margin-bottom:4px">
+      <button id="btnPareto" disabled>Compute Pareto front</button>
+      <span id="paretoNote">Solve the comparison first.</span>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--series-2)"></i>Minimum Delta V under a cap</span>
+      <span><i class="dot" style="background:var(--series-1)"></i>Minimum-peak solution</span>
+      <span><i class="dot" style="background:var(--cmp)"></i>Minimum Delta V, no cap</span>
+    </div>
+    <svg id="paretoChart" viewBox="0 0 1080 300" role="img" aria-label="Delta V against the certified peak thrust for a sweep of thrust caps"></svg>
+  </div>
+
   <div class="card method">
     <h2>What the page computes</h2>
     <ol id="methodDv">
@@ -284,7 +298,7 @@
       <li><b>Certificate.</b> If ‖P<sub>i</sub>‖² ≤ u<sub>max</sub>² W<sub>i</sub>² for every Bernstein coefficient, then ‖u‖ ≤ u<sub>max</sub> on the whole span, because W<sub>i</sub> &gt; 0 makes u a convex combination of the points P<sub>i</sub> / W<sub>i</sub>. That is 6n + 1 inequalities per span and no sampling.</li>
       <li><b>Time of flight.</b> T = ∫ r ds is the mean of the Bernstein coefficients of r times the arc length S, an exact equality with S as an unknown.</li>
       <li><b>Optimisation.</b> Minimise u<sub>max</sub>² over the free control points and S with a primal-dual interior-point method: exact Jacobian, and a Hessian built from reverse sweeps of the exact gradient. The repository uses CasADi and IPOPT. Fed with the SPICE boundary states of the branch's Earth–Mars case (24 June 2028, 460 days, one revolution), this solver returns the same certified peak as IPOPT to six digits, 0.266504 mm/s² for degree 5 and 14 control points; with the Keplerian ephemerides of this page the numbers differ slightly.</li>
-      <li><b>Delta V on the same splines.</b> With "Minimise: Delta V" the unknowns, the quadrant floors and the time-of-flight equality are unchanged, but the objective is ∫ ‖u‖ dt = ∫ ‖P‖ / W · r ds by 12 Gauss nodes per knot span, with ‖u‖ smoothed as √(‖u‖² + ε²), ε = 10⁻⁵. With no thrust cap the hull rows are dropped; the control points P<sub>i</sub> / W<sub>i</sub> are still evaluated afterwards and certify the peak of the result. Without a cap that peak is usually much higher than in the minimum-peak solution, with the thrust concentrated in short arcs. With a cap u<sub>max</sub>, the rows ‖P<sub>i</sub>‖² ≤ u<sub>max</sub>² W<sub>i</sub>² come back with u<sub>max</sub> fixed; if the seed is not under the cap, a first minimum-peak solve runs until it is. "Both, overlaid" solves the two problems on the same splines and draws them together; the iteration slider then follows the minimum-peak solve.</li>
+      <li><b>Delta V on the same splines.</b> With "Minimise: Delta V" the unknowns, the quadrant floors and the time-of-flight equality are unchanged, but the objective is ∫ ‖u‖ dt = ∫ ‖P‖ / W · r ds by 12 Gauss nodes per knot span, with ‖u‖ smoothed as √(‖u‖² + ε²), ε = 10⁻⁵. With no thrust cap the hull rows are dropped; the control points P<sub>i</sub> / W<sub>i</sub> are still evaluated afterwards and certify the peak of the result. Without a cap that peak is usually much higher than in the minimum-peak solution, with the thrust concentrated in short arcs. With a cap u<sub>max</sub>, the rows ‖P<sub>i</sub>‖² ≤ u<sub>max</sub>² W<sub>i</sub>² come back with u<sub>max</sub> fixed; if the seed is not under the cap, a first minimum-peak solve runs until it is. "Both, overlaid" solves the two problems on the same splines and draws them together; the iteration slider then follows the minimum-peak solve. Its Pareto front repeats the capped problem for a dozen caps in geometric progression, each solve started from the previous solution, which lies strictly under the next cap.</li>
     </ol>
     <details>
       <summary>Control points of the shown iterate</summary>
@@ -1384,12 +1398,13 @@ function refreshGeometry() {
 function preview() {
   stopPlay();
   S.job++;                                  // abandons a solve that is still running
-  S.sol = null; S.P = null; S.profiles = []; S.cmp = null;
+  S.sol = null; S.P = null; S.profiles = []; S.cmp = null; S.ctx = null; S.pjob = (S.pjob || 0) + 1;
+  if (S.pareto && S.pareto.key !== paretoKey()) S.pareto = null;
   syncInputs(); refreshGeometry();
   const peak = CASE.objective === "peak", sdv = peak && CASE.goal === "dv", both = peak && CASE.goal === "both";
   $("btnSolve").disabled = false; $("lblGoal").hidden = !peak; $("lblCap").hidden = !(sdv || both);
   $("legCmp").hidden = $("legThrustCmp").hidden = !both; $("legThrust").hidden = both;
-  $("legMain").textContent = both ? "Minimum-peak transfer" : "Transfer";
+  $("legMain").textContent = both ? "Minimum-peak transfer and its thrust" : "Transfer"; $("legThrustLines").hidden = both;
   $("thrustSub").textContent = both ? "mm/s², thrust norm of both solutions against days since departure."
                                     : "mm/s², radial, transverse and axial components against days since departure.";
   $("lUmax").textContent = peak && (!sdv || CASE.capMm) ? "Certified peak thrust" : "Peak thrust acceleration";
@@ -1401,7 +1416,7 @@ function preview() {
   for (const id of ["tDv", "tUmax", "tIter", "tTime", "tRes"]) tile(id, "–", "");
   $("iterSlider").max = 0; $("iterSlider").value = 0; $("iterSlider").disabled = true; $("btnPlay").disabled = true; $("btnAnim").disabled = true;
   $("iterLabel").textContent = "Not solved yet. Press Solve.";
-  drawTrajectory(); drawControl(); drawCertificate(); drawConvergence(); drawTables();
+  drawTrajectory(); drawControl(); drawCertificate(); drawConvergence(); drawTables(); drawPareto();
 }
 
 const endpointResidual = (P, pf) => {
@@ -1465,6 +1480,7 @@ async function runPeak(job, t0) {
   const { prob, sol } = main, goal = sol.goal, capMm = sol.capMm, capIters = sol.capIters;
   const ms = performance.now() - t0;
   S.P = prob; S.sol = sol; S.cmp = cmp;
+  if (cmp) { const fin = sol.iterates[sol.iterates.length - 1]; S.ctx = { P1, C1, xPeak: fin.x.slice(0, prob.iS + 1), uMin: fin.bound, dvPeak: fin.dvRef, free: cmp.capMm ? null : { u: cmp.bound, dv: cmp.dv } }; }
   S.profiles = sol.iterates.map(it => sundProfile(prob, it.x));
   refreshGeometry();
 
@@ -1521,7 +1537,7 @@ function setIter(k) {
     : S.sol.mode === "peak" ? `bound ${it.bound.toFixed(4)} mm/s², ΔV ${it.dvRef.toFixed(3)} km/s` : `ΔV ${it.dvRef.toFixed(4)} km/s`;
   const versus = S.cmp ? ` · minimum ΔV: ${S.cmp.dv.toFixed(3)} km/s, bound ${S.cmp.bound.toFixed(4)} mm/s²` : "";
   $("iterLabel").textContent = `${k === 0 ? "Seed" : "Iteration " + k} of ${S.sol.iterates.length - 1}: ${what}${versus}${S.note}`;
-  drawTrajectory(); drawControl(); drawCertificate(); drawConvergence(); drawTables();
+  drawTrajectory(); drawControl(); drawCertificate(); drawConvergence(); drawTables(); drawPareto();
 }
 
 /* ------------------------------- charts ---------------------------- */
@@ -1559,7 +1575,8 @@ function drawTrajectory() {
   const solved = !!S.sol, pf = solved ? S.profiles[S.iter] : [], xyz = p => [p.x, p.y, p.z];
   let h = "";
   // Thrust acceleration vectors along the trajectory, in 3D; the longest one is 0.15 of the plot radius times the length slider.
-  const umax = solved ? Math.max(...pf.map(p => p.un)) : 0, uscale = umax > 0 ? 0.15 * lim * (+$("thrustScale").value) / umax : 0;
+  const cmpPf = solved && S.cmp ? S.cmp.profile : null;   // one scale for both solutions
+  const umax = solved ? Math.max(...pf.map(p => p.un), ...(cmpPf ? cmpPf.map(p => p.un) : [])) : 0, uscale = umax > 0 ? 0.15 * lim * (+$("thrustScale").value) / umax : 0;
   const thrustTip = p => {
     const th = Math.atan2(p.y, p.x), c = Math.cos(th), sn = Math.sin(th);
     return [p.x + uscale * (p.ur * c - p.ut * sn), p.y + uscale * (p.ur * sn + p.ut * c), p.z + uscale * p.uz];
@@ -1577,9 +1594,13 @@ function drawTrajectory() {
   };
   const thrustLines = last => {
     if (!$("chkThrust").checked || !uscale) return "";
-    let d = "";
-    for (let i = 0; i <= last; i += 5) d += arrow(xyz(pf[i]), thrustTip(pf[i]), 5);
-    return `<path d="${d}" fill="none" stroke="var(--series-3)" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>` +
+    const arrows = (prof, color, opacity) => {
+      let d = "";
+      for (let i = 0; i <= last; i += 5) d += arrow(xyz(prof[i]), thrustTip(prof[i]), 5);
+      return `<path d="${d}" fill="none" stroke="${color}" stroke-opacity="${opacity}" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    };
+    // with a comparison, each solution's thrust takes the colour of its trajectory
+    return (cmpPf ? arrows(cmpPf, "var(--cmp)", 0.45) + arrows(pf, "var(--series-1)", 0.6) : arrows(pf, "var(--series-3)", 1)) +
       `<text x="14" y="${W - 12}">Longest thrust line: ${umax.toFixed(3)} mm/s²</text>`;
   };
 
@@ -1601,13 +1622,16 @@ function drawTrajectory() {
     const a = pf[i0], b = pf[i0 + 1], now = {};
     for (const key of ["x", "y", "z", "ur", "ut", "uz"]) now[key] = a[key] + (b[key] - a[key]) * fr;
     const craft = xyz(now), cp = S.cmp ? S.cmp.profile : null;
-    const craft2 = cp ? ["x", "y", "z"].map(key => cp[i0][key] + (cp[i0 + 1][key] - cp[i0][key]) * fr) : null;
+    const now2 = {};
+    if (cp) for (const key of ["x", "y", "z", "ur", "ut", "uz"]) now2[key] = cp[i0][key] + (cp[i0 + 1][key] - cp[i0][key]) * fr;
+    const craft2 = cp ? xyz(now2) : null;
     if (cp) h += line(cp.map(xyz), `stroke="var(--cmp)" stroke-width="1.5" stroke-opacity="0.3"`) +
       line(cp.slice(0, i0 + 1).map(xyz).concat([craft2]), `stroke="var(--cmp)" stroke-width="2.4" stroke-linejoin="round"`);
     const dep = orbitState("dep", CASE.depDay + t).r, arr = orbitState("arr", CASE.depDay + t).r;
     h += line(pf.map(xyz), `stroke="var(--series-1)" stroke-width="1.5" stroke-opacity="0.3"`);
     h += thrustLines(i0);
-    if ($("chkThrust").checked && uscale) h += `<path d="${arrow(craft, thrustTip(now), 8)}" fill="none" stroke="var(--series-3)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if ($("chkThrust").checked && uscale) h += (cp ? `<path d="${arrow(craft2, thrustTip(now2), 8)}" fill="none" stroke="var(--cmp)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` : "") +
+      `<path d="${arrow(craft, thrustTip(now), 8)}" fill="none" stroke="var(--series-${cp ? 1 : 3})" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
     h += line(pf.slice(0, i0 + 1).map(xyz).concat([craft]), `stroke="var(--series-1)" stroke-width="2.4" stroke-linejoin="round"`);
     h += dot(S.dep.r, `r="4" fill="var(--surface-1)" stroke="var(--context)" stroke-width="1.5"`) + dot(S.arr.r, `r="4" fill="var(--surface-1)" stroke="var(--context)" stroke-width="1.5"`);
     h += sun;
@@ -1795,6 +1819,91 @@ function drawCertificate() {
     `Bound ${it.bound.toFixed(6)} mm/s², sampled peak ${sampled.toFixed(6)} mm/s². Smallest weight ${it.hull.minW.toFixed(3)}, positive as the argument needs. ` +
     `Sundman arc length S = ${arc.toFixed(4)}, time-of-flight error ${Math.abs(it.tofErr * CASE.tofDays).toExponential(1)} days.`;
 }
+
+/* ------------------------------ Pareto front ------------------------ */
+const PARETO_POINTS = 12;
+const paretoKey = () => JSON.stringify([CASE.depDay, CASE.tofDays, CASE.nRev, CASE.pCtrl, CASE.pDeg, ORBITS]);
+/**
+ * Minimum Delta V for increasing thrust caps. Each solve starts from the previous solution, which sits strictly under
+ * the next cap, so no phase is needed to reach the feasible set; the first one starts from the minimum-peak solution.
+ */
+async function runPareto() {
+  const ctx = S.ctx; if (!ctx) return;
+  const job = S.job, pjob = ++S.pjob, alive = () => job === S.job && pjob === S.pjob, t0 = performance.now();
+  const note = text => { $("paretoNote").textContent = text; };
+  S.sweeping = pjob; $("btnPareto").disabled = true;
+  let shown = performance.now();
+  const tick = async () => { if (performance.now() - shown > 60) { await pause(); shown = performance.now(); } return alive(); };
+  const solveCap = async (capMm, x0) => {
+    const prob = buildSundman(ctx.P1, ctx.C1, CASE.pCtrl, CASE.pDeg, "dv", capMm / UA_MM_S2), sol = await interiorPoint(prob, x0 || prob.x0, tick);
+    if (!alive()) return null;
+    const x = sol.iterates[sol.iterates.length - 1].x;
+    return { x, capMm, dv: sundDeltaV(prob, x, quadrature(prob.spline, 32)), bound: Math.sqrt(prob.hull(x).peak2) * UA_MM_S2, ok: sol.status === "Converged" };
+  };
+  try {
+    let free = ctx.free;
+    if (!free) { note("Solving the uncapped minimum Delta V…"); await pause(); const r = await solveCap(0, null); if (!r) return; free = ctx.free = { u: r.bound, dv: r.dv }; }
+    const par = S.pareto = { key: paretoKey(), uMin: ctx.uMin, dvPeak: ctx.dvPeak, free, pts: [], done: false };
+    // caps in geometric progression, with one more close to the minimum peak, where Delta V changes fastest
+    const ratio = free.u / ctx.uMin, caps = [1.03 * ctx.uMin];
+    for (let k = 1; k <= PARETO_POINTS; k++) { const c = ctx.uMin * ratio ** (k / (PARETO_POINTS + 1)); if (c > 1.06 * ctx.uMin) caps.push(c); }
+    let x = ctx.xPeak;
+    for (let k = 0; k < caps.length; k++) {
+      note(`Cap ${k + 1} of ${caps.length}: ${caps[k].toFixed(4)} mm/s²…`); await pause();
+      const r = await solveCap(+caps[k].toPrecision(5), x);
+      if (!r) return;
+      par.pts.push(r); x = r.x; drawPareto();
+    }
+    par.done = true; par.ms = performance.now() - t0;
+    drawPareto();
+  } catch (err) {
+    note("The sweep failed: " + err.message);
+  } finally {
+    if (S.sweeping === pjob) S.sweeping = 0;
+    if (alive()) $("btnPareto").disabled = !S.ctx;
+  }
+}
+function drawPareto() {
+  const svg = $("paretoChart"), W = 1080, H = 300, m = { l: 52, r: 20, t: 14, b: 40 }, par = S.pareto;
+  $("paretoCard").hidden = !(CASE.objective === "peak" && CASE.goal === "both");
+  $("btnPareto").disabled = !S.ctx || (!!S.sweeping && S.sweeping === S.pjob);
+  if (!par) {
+    $("paretoNote").textContent = S.ctx ? "Ready: about a dozen solves." : "Solve the comparison first.";
+    svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">${S.ctx ? "Press Compute Pareto front" : "Press Solve, then Compute Pareto front"}</text>`;
+    return;
+  }
+  if (par.done) $("paretoNote").textContent = `${par.pts.length} caps in ${(par.ms / 1000).toFixed(1)} s` + (par.pts.every(p => p.ok) ? "." : `; ${par.pts.filter(p => !p.ok).length} did not converge (hollow points).`);
+  const all = [{ kind: "peak", u: par.uMin, dv: par.dvPeak, ok: true }, ...par.pts.map(p => ({ kind: "cap", u: p.bound, dv: p.dv, ok: p.ok, capMm: p.capMm })), { kind: "free", u: par.free.u, dv: par.free.dv, ok: true }];
+  const lg = Math.log10, x0 = lg(par.uMin) - 0.03, x1 = lg(par.free.u) + 0.03, ay = niceTicks(Math.min(...all.map(p => p.dv)), Math.max(...all.map(p => p.dv)), 5);
+  const sx = u => m.l + (lg(u) - x0) / (x1 - x0) * (W - m.l - m.r), sy = v => m.t + (ay.hi - v) / (ay.hi - ay.lo) * (H - m.t - m.b);
+  let h = "";
+  for (const v of ay.ticks) h += `<line x1="${m.l}" x2="${W - m.r}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--grid)"/><text x="${m.l - 7}" y="${sy(v) + 4}" text-anchor="end">${ay.fmt(v)}</text>`;
+  for (let e = Math.floor(x0); e <= Math.ceil(x1); e++) for (const b of [1, 1.5, 2, 3, 4, 5, 7]) {
+    const v = b * 10 ** e; if (lg(v) < x0 || lg(v) > x1) continue;
+    h += `<line x1="${sx(v)}" x2="${sx(v)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--grid)"/><text x="${sx(v)}" y="${H - m.b + 16}" text-anchor="middle">${+v.toPrecision(3)}</text>`;
+  }
+  h += `<text x="${(m.l + W - m.r) / 2}" y="${H - 4}" text-anchor="middle">Certified peak thrust, mm/s² (logarithmic)</text>`;
+  h += `<text transform="translate(13 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">Delta V, km/s</text>`;
+  const front = all.filter(p => p.ok);   // from the minimum-peak solution, the limit of the front as the cap tightens
+  h += `<path d="${path(front.map(p => [p.u, p.dv]), sx, sy)}" fill="none" stroke="var(--series-2)" stroke-width="2" stroke-linejoin="round"/>`;
+  const color = p => (p.kind === "peak" ? "var(--series-1)" : p.kind === "free" ? "var(--cmp)" : "var(--series-2)");
+  all.forEach((p, i) => { h += `<circle data-i="${i}" cx="${sx(p.u).toFixed(2)}" cy="${sy(p.dv).toFixed(2)}" r="${p.kind === "cap" ? 5 : 6}" fill="${p.ok ? color(p) : "var(--surface-1)"}" stroke="${p.ok ? "var(--surface-1)" : color(p)}" stroke-width="2" style="cursor:pointer"/>`; });
+  const shownCap = S.cmp ? S.cmp.capMm : -1;
+  for (const p of all) if (p.kind === "cap" && p.capMm === shownCap) h += `<circle cx="${sx(p.u).toFixed(2)}" cy="${sy(p.dv).toFixed(2)}" r="9" fill="none" stroke="var(--text-primary)" stroke-width="1.5"/>`;
+  svg.innerHTML = h;
+  svg.querySelectorAll("circle[data-i]").forEach(el => {
+    const p = all[+el.dataset.i], row = (name, value) => `<div class="row"><span>${name}</span><span>${value}</span></div>`;
+    const title = p.kind === "peak" ? "Minimum-peak solution" : p.kind === "free" ? "Minimum Delta V, no cap" : `Cap ${p.capMm} mm/s²` + (p.ok ? "" : ", not converged");
+    el.onmousemove = evt => showTip(evt, `<b>${title}</b>` + row("ΔV", p.dv.toFixed(4) + " km/s") + row("Certified peak", p.u.toFixed(4) + " mm/s²") + row("ΔV over the minimum", "+" + (100 * (p.dv / par.free.dv - 1)).toFixed(1) + " %"));
+    el.onmouseleave = hideTip;
+    el.onclick = () => { // overlay that solution: set its cap (none for the two ends) and solve again
+      hideTip(); stopPlay();
+      CASE.capMm = p.kind === "cap" ? p.capMm : 0; preview();
+      run().catch(err => { preview(); $("iterLabel").textContent = "The solve failed: " + err.message; });
+    };
+  });
+}
+$("btnPareto").onclick = () => { runPareto(); };
 
 function drawTables() {
   if (!S.sol) { $("cpTable").innerHTML = $("uTable").innerHTML = ""; return; }
