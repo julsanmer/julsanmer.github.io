@@ -21,6 +21,7 @@
     --text-primary: #191919;
     --text-secondary: #666666;
     --context: #a3a39d;
+    --cmp: #8a4fd3;
     --series-1: #257de0;
     --series-2: #f47230;
     --series-3: #00b894;
@@ -36,6 +37,7 @@
       --text-primary: #efefef;
       --text-secondary: #9c9c9c;
       --context: #6b6b6b;
+      --cmp: #a273e6;
       --series-1: #338ced;
       --series-2: #e76624;
       --series-3: #00a888;
@@ -60,6 +62,8 @@
   .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 20px 0 12px; }
   .tile .label { font-size: 12px; color: var(--text-secondary); }
   .tile .value { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.25; }
+  .tile .cmp { font-size: 12px; font-weight: 400; color: var(--text-secondary); }
+  .tile .cmp b { color: var(--cmp); font-weight: 600; }
   .tile .unit { font-size: 13px; font-weight: 400; color: var(--text-secondary); margin-left: 3px; }
   .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-bottom: 12px; }
   .controls label { font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; }
@@ -171,6 +175,7 @@
       <select id="inGoal" style="width:auto">
         <option value="peak">Peak thrust (hull enforced)</option>
         <option value="dv">Delta V</option>
+        <option value="both">Both, overlaid</option>
       </select>
     </label>
     <label id="lblCap" hidden title="Leave empty for no cap: the hull is then only checked after the solve">Thrust cap, mm/s²
@@ -197,7 +202,6 @@
   </div>
 
   <div class="card controls">
-    <button id="btnAnim">Animate transfer</button>
     <button id="btnPlay">Play iterations</button>
     <label>Iteration <input type="range" id="iterSlider" min="0" max="0" value="0" step="1"></label>
     <span id="iterLabel"></span>
@@ -211,13 +215,15 @@
       <h2>Trajectory</h2>
       <p class="sub">Drag to rotate. Rings on the ecliptic plane are labelled in AU. Thrust lines point along the thrust acceleration, with length proportional to its magnitude. Hover the trajectory for the state at that time.</p>
       <div class="legend">
-        <span><i style="border-color:var(--series-1)"></i>Transfer</span>
+        <span><i style="border-color:var(--series-1)"></i><span id="legMain">Transfer</span></span>
+        <span id="legCmp" hidden><i style="border-color:var(--cmp)"></i>Minimum Delta V transfer</span>
         <span><i class="dash" style="border-color:var(--text-secondary)"></i>Seed</span>
         <span id="legPoly"><i class="dot" style="background:var(--series-2)"></i>Control points</span>
         <span><i style="border-color:var(--series-3)"></i>Thrust, scaled</span>
         <span><i style="border-color:var(--context)"></i>Departure and arrival orbits</span>
       </div>
       <div class="controls" style="margin-bottom:4px">
+        <button id="btnAnim">Animate transfer</button>
         <button id="btnView3d">3D view</button>
         <button id="btnViewTop">Top view</button>
         <button id="btnViewSide">Side view</button>
@@ -228,8 +234,13 @@
     <div class="stack">
       <div class="card">
         <h2>Thrust acceleration</h2>
-        <p class="sub">mm/s², radial, transverse and axial components against days since departure.</p>
-        <div class="legend">
+        <p class="sub" id="thrustSub">mm/s², radial, transverse and axial components against days since departure.</p>
+        <div class="legend" id="legThrustCmp" hidden>
+          <span><i style="border-color:var(--series-1)"></i>‖u‖, minimum peak</span>
+          <span><i style="border-color:var(--cmp)"></i>‖u‖, minimum Delta V</span>
+          <span><i class="dash" style="border-color:var(--text-secondary)"></i>Certified bound of the minimum peak</span>
+        </div>
+        <div class="legend" id="legThrust">
           <span><i style="border-color:var(--text-primary)"></i>‖u‖</span>
           <span><i style="border-color:var(--series-1)"></i><span>u<sub>r</sub></span></span>
           <span><i style="border-color:var(--series-2)"></i><span>u<sub>θ</sub></span></span>
@@ -273,7 +284,7 @@
       <li><b>Certificate.</b> If ‖P<sub>i</sub>‖² ≤ u<sub>max</sub>² W<sub>i</sub>² for every Bernstein coefficient, then ‖u‖ ≤ u<sub>max</sub> on the whole span, because W<sub>i</sub> &gt; 0 makes u a convex combination of the points P<sub>i</sub> / W<sub>i</sub>. That is 6n + 1 inequalities per span and no sampling.</li>
       <li><b>Time of flight.</b> T = ∫ r ds is the mean of the Bernstein coefficients of r times the arc length S, an exact equality with S as an unknown.</li>
       <li><b>Optimisation.</b> Minimise u<sub>max</sub>² over the free control points and S with a primal-dual interior-point method: exact Jacobian, and a Hessian built from reverse sweeps of the exact gradient. The repository uses CasADi and IPOPT. Fed with the SPICE boundary states of the branch's Earth–Mars case (24 June 2028, 460 days, one revolution), this solver returns the same certified peak as IPOPT to six digits, 0.266504 mm/s² for degree 5 and 14 control points; with the Keplerian ephemerides of this page the numbers differ slightly.</li>
-      <li><b>Delta V on the same splines.</b> With "Minimise: Delta V" the unknowns, the quadrant floors and the time-of-flight equality are unchanged, but the objective is ∫ ‖u‖ dt = ∫ ‖P‖ / W · r ds by 12 Gauss nodes per knot span, with ‖u‖ smoothed as √(‖u‖² + ε²), ε = 10⁻⁵. With no thrust cap the hull rows are dropped; the control points P<sub>i</sub> / W<sub>i</sub> are still evaluated afterwards and certify the peak of the result. Without a cap that peak is usually much higher than in the minimum-peak solution, with the thrust concentrated in short arcs. With a cap u<sub>max</sub>, the rows ‖P<sub>i</sub>‖² ≤ u<sub>max</sub>² W<sub>i</sub>² come back with u<sub>max</sub> fixed; if the seed is not under the cap, a first minimum-peak solve runs until it is.</li>
+      <li><b>Delta V on the same splines.</b> With "Minimise: Delta V" the unknowns, the quadrant floors and the time-of-flight equality are unchanged, but the objective is ∫ ‖u‖ dt = ∫ ‖P‖ / W · r ds by 12 Gauss nodes per knot span, with ‖u‖ smoothed as √(‖u‖² + ε²), ε = 10⁻⁵. With no thrust cap the hull rows are dropped; the control points P<sub>i</sub> / W<sub>i</sub> are still evaluated afterwards and certify the peak of the result. Without a cap that peak is usually much higher than in the minimum-peak solution, with the thrust concentrated in short arcs. With a cap u<sub>max</sub>, the rows ‖P<sub>i</sub>‖² ≤ u<sub>max</sub>² W<sub>i</sub>² come back with u<sub>max</sub> fixed; if the seed is not under the cap, a first minimum-peak solve runs until it is. "Both, overlaid" solves the two problems on the same splines and draws them together; the iteration slider then follows the minimum-peak solve.</li>
     </ol>
     <details>
       <summary>Control points of the shown iterate</summary>
@@ -1373,10 +1384,14 @@ function refreshGeometry() {
 function preview() {
   stopPlay();
   S.job++;                                  // abandons a solve that is still running
-  S.sol = null; S.P = null; S.profiles = [];
+  S.sol = null; S.P = null; S.profiles = []; S.cmp = null;
   syncInputs(); refreshGeometry();
-  const peak = CASE.objective === "peak", sdv = peak && CASE.goal === "dv";
-  $("btnSolve").disabled = false; $("lblGoal").hidden = !peak; $("lblCap").hidden = !sdv;
+  const peak = CASE.objective === "peak", sdv = peak && CASE.goal === "dv", both = peak && CASE.goal === "both";
+  $("btnSolve").disabled = false; $("lblGoal").hidden = !peak; $("lblCap").hidden = !(sdv || both);
+  $("legCmp").hidden = $("legThrustCmp").hidden = !both; $("legThrust").hidden = both;
+  $("legMain").textContent = both ? "Minimum-peak transfer" : "Transfer";
+  $("thrustSub").textContent = both ? "mm/s², thrust norm of both solutions against days since departure."
+                                    : "mm/s², radial, transverse and axial components against days since departure.";
   $("lUmax").textContent = peak && (!sdv || CASE.capMm) ? "Certified peak thrust" : "Peak thrust acceleration";
   $("lIter").textContent = peak ? "Interior-point iterations" : "Newton iterations";
   $("lblPoly").hidden = $("legPoly").hidden = peak; $("methodDv").hidden = peak; $("methodPeak").hidden = !peak;
@@ -1404,37 +1419,53 @@ async function runPeak(job, t0) {
   await pause();
   if (job !== S.job) return;
   const P1 = buildProblem({ nCtrl: SUND.seedCtrl, degree: SUND.seedDeg }), seed = solve(P1);
-  const goal = CASE.goal, capMm = goal === "dv" ? CASE.capMm : 0, cap = capMm / UA_MM_S2, C1 = P1.toC(seed.iterates[seed.iterates.length - 1].x);
-  const prob = buildSundman(P1, C1, CASE.pCtrl, CASE.pDeg, goal, cap);
-  let shown = performance.now(), x0 = prob.x0, capIters = 0;
+  const C1 = P1.toC(seed.iterates[seed.iterates.length - 1].x);
+  let shown = performance.now();
   const progress = async text => {
-    if (job === S.job && performance.now() - shown > 50) { $("iterLabel").textContent = text; await pause(); shown = performance.now(); }
+    if (job === S.job && performance.now() - shown > 50) { $("iterLabel").textContent = text[0].toUpperCase() + text.slice(1); await pause(); shown = performance.now(); }
     return job === S.job;
   };
-  if (cap > 0 && prob.hull(x0).peak2 > 0.7 * cap * cap) {
-    // The seed is not safely under the cap: lower the peak first, until the hull bound is well inside it
-    const pre = buildSundman(P1, C1, CASE.pCtrl, CASE.pDeg, "peak");
-    let inside = null;
-    const first = await interiorPoint(pre, pre.x0, async its => {
+  /** One Sundman solve; null when the job was abandoned. */
+  const stage = async (goal, capMm, tag) => {
+    const cap = capMm / UA_MM_S2, prob = buildSundman(P1, C1, CASE.pCtrl, CASE.pDeg, goal, cap);
+    let x0 = prob.x0, capIters = 0;
+    if (cap > 0 && prob.hull(x0).peak2 > 0.7 * cap * cap) {
+      // The seed is not safely under the cap: lower the peak first, until the hull bound is well inside it
+      const pre = buildSundman(P1, C1, CASE.pCtrl, CASE.pDeg, "peak");
+      let inside = null;
+      const first = await interiorPoint(pre, pre.x0, async its => {
+        const cur = its[its.length - 1];
+        if (pre.hull(cur.x).peak2 < 0.7 * cap * cap) { inside = cur.x; return false; }
+        return progress(`${tag}lowering the peak under the cap, iteration ${its.length - 1}: bound ${(pre.peakOf(cur.x) * UA_MM_S2).toFixed(4)} mm/s²`);
+      });
+      if (job !== S.job) return null;
+      const lastX = first.iterates[first.iterates.length - 1].x, floorMm = Math.sqrt(pre.hull(lastX).peak2) * UA_MM_S2;
+      if (!inside && !(floorMm < 0.999 * capMm)) throw new Error(`the cap ${capMm} mm/s² is below what this spline can certify, about ${floorMm.toFixed(4)} mm/s²`);
+      x0 = (inside || lastX).slice(0, prob.nx); capIters = first.iterates.length - 1;
+    }
+    const sol = await interiorPoint(prob, x0, its => {
       const cur = its[its.length - 1];
-      if (pre.hull(cur.x).peak2 < 0.7 * cap * cap) { inside = cur.x; return false; }
-      return progress(`Lowering the peak under the cap, iteration ${its.length - 1}: bound ${(pre.peakOf(cur.x) * UA_MM_S2).toFixed(4)} mm/s²`);
+      return progress(`${tag}interior point, iteration ${its.length - 1}: ` + (goal === "dv" ? `ΔV ${(cur.f * prob.fref * UV_KM_S).toFixed(4)} km/s` : `bound ${(prob.peakOf(cur.x) * UA_MM_S2).toFixed(4)} mm/s²`));
     });
-    if (job !== S.job) return;
-    const lastX = first.iterates[first.iterates.length - 1].x, floorMm = Math.sqrt(pre.hull(lastX).peak2) * UA_MM_S2;
-    if (!inside && !(floorMm < 0.999 * capMm)) throw new Error(`the cap ${capMm} mm/s² is below what this spline can certify, about ${floorMm.toFixed(4)} mm/s²`);
-    x0 = (inside || lastX).slice(0, prob.nx); capIters = first.iterates.length - 1;
+    if (job !== S.job) return null;
+    const quad = quadrature(prob.spline, 32);
+    sol.mode = "peak"; sol.goal = goal; sol.capMm = capMm; sol.capIters = capIters; sol.seedIters = seed.iterates.length - 1; sol.dep = P1.dep; sol.arr = P1.arr;
+    sol.iterates.forEach(it => { it.dvRef = sundDeltaV(prob, it.x, quad); it.hull = prob.hull(it.x); it.bound = Math.sqrt(it.hull.peak2) * UA_MM_S2; });
+    return { prob, sol };
+  };
+  const both = CASE.goal === "both", main = await stage(both ? "peak" : CASE.goal, CASE.goal === "dv" ? CASE.capMm : 0, both ? "Minimum peak: " : "");
+  if (!main) return;
+  let cmp = null;
+  if (both) { // the minimum Delta V solution on the same splines, shown over the minimum-peak one
+    const o = await stage("dv", CASE.capMm, "Minimum ΔV: ");
+    if (!o) return;
+    const fin = o.sol.iterates[o.sol.iterates.length - 1], profile = sundProfile(o.prob, fin.x);
+    cmp = { profile, dv: fin.dvRef, bound: fin.bound, peak: Math.max(...profile.map(p => p.un)), iters: o.sol.iterates.length - 1, status: o.sol.status, capMm: CASE.capMm };
   }
-  const sol = await interiorPoint(prob, x0, its => {
-    const cur = its[its.length - 1];
-    return progress(`Interior point, iteration ${its.length - 1}: ` + (goal === "dv" ? `ΔV ${(cur.f * prob.fref * UV_KM_S).toFixed(4)} km/s` : `bound ${(prob.peakOf(cur.x) * UA_MM_S2).toFixed(4)} mm/s²`));
-  });
-  if (job !== S.job) return;
-  const ms = performance.now() - t0, quad = quadrature(prob.spline, 32);
-  sol.mode = "peak"; sol.goal = goal; sol.capMm = capMm; sol.capIters = capIters; sol.seedIters = seed.iterates.length - 1; sol.dep = P1.dep; sol.arr = P1.arr;
-  S.P = prob; S.sol = sol;
+  const { prob, sol } = main, goal = sol.goal, capMm = sol.capMm, capIters = sol.capIters;
+  const ms = performance.now() - t0;
+  S.P = prob; S.sol = sol; S.cmp = cmp;
   S.profiles = sol.iterates.map(it => sundProfile(prob, it.x));
-  sol.iterates.forEach(it => { it.dvRef = sundDeltaV(prob, it.x, quad); it.hull = prob.hull(it.x); it.bound = Math.sqrt(it.hull.peak2) * UA_MM_S2; });
   refreshGeometry();
 
   const last = sol.iterates.length - 1, final = sol.iterates[last], res = endpointResidual(P1, S.profiles[last]);
@@ -1442,9 +1473,13 @@ async function runPeak(job, t0) {
   tile("tUmax", (goal === "dv" && !capMm ? Math.max(...S.profiles[last].map(p => p.un)) : final.bound).toFixed(4), "mm/s²");
   $("lUmax").textContent = goal === "dv" && !capMm ? "Peak thrust acceleration" : "Certified peak thrust";
   tile("tIter", last, sol.status === "Converged" ? `after ${sol.seedIters} for the seed` + (capIters ? ` and ${capIters} to get under the cap` : "") : "not converged");
-  S.note = sol.status === "Converged" ? "" : " · " + sol.status.toLowerCase();
+  S.note = (sol.status === "Converged" ? "" : " · " + sol.status.toLowerCase()) + (cmp && cmp.status !== "Converged" ? " · minimum ΔV: " + cmp.status.toLowerCase() : "");
   tile("tTime", ms < 10 ? ms.toFixed(1) : ms.toFixed(0), "ms");
   tile("tRes", res.toExponential(1), "canonical");
+  if (cmp) {
+    const sub = (id, text) => { $(id).innerHTML += `<div class="cmp"><b>min ΔV</b> ${text}</div>`; };
+    sub("tDv", cmp.dv.toFixed(4) + " km/s"); sub("tUmax", cmp.bound.toFixed(4) + " mm/s²"); sub("tIter", cmp.iters + (cmp.status === "Converged" ? " iterations" : " iterations, not converged"));
+  }
   $("btnSolve").disabled = false;
   $("iterSlider").max = last; $("iterSlider").disabled = false; $("btnPlay").disabled = false; $("btnAnim").disabled = false;
   setIter(last);
@@ -1484,7 +1519,8 @@ function setIter(k) {
   const it = S.sol.iterates[k];
   const what = S.sol.goal === "dv" ? `ΔV ${it.dvRef.toFixed(4)} km/s, hull bound ${it.bound.toFixed(3)} mm/s²`
     : S.sol.mode === "peak" ? `bound ${it.bound.toFixed(4)} mm/s², ΔV ${it.dvRef.toFixed(3)} km/s` : `ΔV ${it.dvRef.toFixed(4)} km/s`;
-  $("iterLabel").textContent = `${k === 0 ? "Seed" : "Iteration " + k} of ${S.sol.iterates.length - 1}: ${what}${S.note}`;
+  const versus = S.cmp ? ` · minimum ΔV: ${S.cmp.dv.toFixed(3)} km/s, bound ${S.cmp.bound.toFixed(4)} mm/s²` : "";
+  $("iterLabel").textContent = `${k === 0 ? "Seed" : "Iteration " + k} of ${S.sol.iterates.length - 1}: ${what}${versus}${S.note}`;
   drawTrajectory(); drawControl(); drawCertificate(); drawConvergence(); drawTables();
 }
 
@@ -1564,7 +1600,10 @@ function drawTrajectory() {
     const t = S.anim.t, fi = t / CASE.tofDays * (pf.length - 1), i0 = Math.min(pf.length - 2, Math.floor(fi)), fr = fi - i0;
     const a = pf[i0], b = pf[i0 + 1], now = {};
     for (const key of ["x", "y", "z", "ur", "ut", "uz"]) now[key] = a[key] + (b[key] - a[key]) * fr;
-    const craft = xyz(now);
+    const craft = xyz(now), cp = S.cmp ? S.cmp.profile : null;
+    const craft2 = cp ? ["x", "y", "z"].map(key => cp[i0][key] + (cp[i0 + 1][key] - cp[i0][key]) * fr) : null;
+    if (cp) h += line(cp.map(xyz), `stroke="var(--cmp)" stroke-width="1.5" stroke-opacity="0.3"`) +
+      line(cp.slice(0, i0 + 1).map(xyz).concat([craft2]), `stroke="var(--cmp)" stroke-width="2.4" stroke-linejoin="round"`);
     const dep = orbitState("dep", CASE.depDay + t).r, arr = orbitState("arr", CASE.depDay + t).r;
     h += line(pf.map(xyz), `stroke="var(--series-1)" stroke-width="1.5" stroke-opacity="0.3"`);
     h += thrustLines(i0);
@@ -1574,12 +1613,14 @@ function drawTrajectory() {
     h += sun;
     h += dot(dep, `r="6" fill="var(--text-secondary)" stroke="var(--surface-1)" stroke-width="2"`) + label(dep, bodyName("dep"));
     h += dot(arr, `r="6" fill="var(--series-2)" stroke="var(--surface-1)" stroke-width="2"`) + label(arr, bodyName("arr"));
-    h += dot(craft, `r="5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"`) + label(craft, "Spacecraft");
+    h += dot(craft, `r="5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"`) + label(craft, cp ? "Min peak" : "Spacecraft");
+    if (cp) h += dot(craft2, `r="5" fill="var(--cmp)" stroke="var(--surface-1)" stroke-width="2"`) + (q => `<text class="strong" x="${(q[0] + 9).toFixed(2)}" y="${(q[1] + 17).toFixed(2)}">Min ΔV</text>`)(proj(craft2));
     h += `<text class="strong" x="14" y="22">Day ${t.toFixed(0)} of ${CASE.tofDays}</text>`;
   } else {
     if (solved) {
       if ($("chkSeed").checked && S.iter > 0) h += line(S.profiles[0].map(xyz), `stroke="var(--text-secondary)" stroke-width="1.3" stroke-dasharray="5 4"`);
       h += thrustLines(pf.length - 1);
+      if (S.cmp) h += line(S.cmp.profile.map(xyz), `stroke="var(--cmp)" stroke-width="2" stroke-linejoin="round"`);
       h += line(pf.map(xyz), `stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round"`);
       if ($("chkPoly").checked && S.sol.mode === "dv") {
         const cp = S.P.toC(S.sol.iterates[S.iter].x).map(c => [c[0] * Math.cos(c[1]), c[0] * Math.sin(c[1]), c[2]]);
@@ -1642,8 +1683,11 @@ function drawControl() {
   S.ctrlMark = null;
   if (!S.sol) return emptyChart(svg, W, H);
   const pf = S.profiles[S.iter], T = CASE.tofDays, bound = S.sol.mode === "peak" && (S.sol.goal !== "dv" || S.sol.capMm) ? S.sol.iterates[S.iter].bound : null;
+  // with a comparison, only the two thrust norms
+  const series = S.cmp ? [{ key: "un", name: "‖u‖ min peak", color: "var(--series-1)", width: 2.2, pf }, { key: "un", name: "‖u‖ min ΔV", color: "var(--cmp)", width: 2.2, pf: S.cmp.profile }]
+                       : SERIES.map(s => ({ ...s, pf }));
   let lo = Infinity, hi = bound === null ? -Infinity : bound * 1.12;   // room for the label of the bound
-  for (const p of pf) for (const s of SERIES) { lo = Math.min(lo, p[s.key]); hi = Math.max(hi, p[s.key]); }
+  for (const s of series) for (const p of s.pf) { lo = Math.min(lo, p[s.key]); hi = Math.max(hi, p[s.key]); }
   const ax = niceTicks(Math.min(lo, 0), hi, 5);
   const sx = v => m.l + v / T * (W - m.l - m.r), sy = v => m.t + (ax.hi - v) / (ax.hi - ax.lo) * (H - m.t - m.b);
   let h = "";
@@ -1652,25 +1696,26 @@ function drawControl() {
   h += `<text x="${(m.l + W - m.r) / 2}" y="${H - 3}" text-anchor="middle">Days since departure</text>`;
   if (bound !== null) h += `<line x1="${m.l}" x2="${W - m.r}" y1="${sy(bound)}" y2="${sy(bound)}" stroke="var(--text-secondary)" stroke-dasharray="5 4"/>` +
     `<text class="strong" x="${W - m.r - 4}" y="${sy(bound) - 6}" text-anchor="end">Certified bound ${bound.toFixed(4)}</text>`;
-  for (const s of [...SERIES].reverse()) h += `<path d="${path(pf.map(p => [p.t, p[s.key]]), sx, sy)}" fill="none" stroke="${s.color}" stroke-width="${s.width}" stroke-linejoin="round"/>`;
+  for (const s of [...series].reverse()) h += `<path d="${path(s.pf.map(p => [p.t, p[s.key]]), sx, sy)}" fill="none" stroke="${s.color}" stroke-width="${s.width}" stroke-linejoin="round"/>`;
   h += `<g id="ctrlHover" visibility="hidden"><line id="ctrlCross" y1="${m.t}" y2="${H - m.b}" stroke="var(--context)"/>` +
-       SERIES.map((s, i) => `<circle id="ctrlDot${i}" r="4" fill="${s.color}" stroke="var(--surface-1)" stroke-width="2"/>`).join("") + `</g>`;
+       series.map((s, i) => `<circle id="ctrlDot${i}" r="4" fill="${s.color}" stroke="var(--surface-1)" stroke-width="2"/>`).join("") + `</g>`;
   h += `<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent" id="ctrlHit"/>`;
   svg.innerHTML = h;
   const hit = $("ctrlHit"), grp = $("ctrlHover");
   S.ctrlMark = i => { // moves the time marker to sample i; used by the animation
-    const p = pf[Math.max(0, Math.min(pf.length - 1, i))];
+    i = Math.max(0, Math.min(pf.length - 1, i));
+    const p = pf[i];
     grp.setAttribute("visibility", "visible");
     $("ctrlCross").setAttribute("x1", sx(p.t)); $("ctrlCross").setAttribute("x2", sx(p.t));
-    SERIES.forEach((s, k) => { $("ctrlDot" + k).setAttribute("cx", sx(p.t)); $("ctrlDot" + k).setAttribute("cy", sy(p[s.key])); });
+    series.forEach((sr, k) => { $("ctrlDot" + k).setAttribute("cx", sx(p.t)); $("ctrlDot" + k).setAttribute("cy", sy(sr.pf[i][sr.key])); });
   };
   hit.onmousemove = evt => {
     const [px] = svgPoint(svg, evt);
     const i = Math.max(0, Math.min(pf.length - 1, Math.round((px - m.l) / (W - m.l - m.r) * (pf.length - 1)))), p = pf[i];
     grp.setAttribute("visibility", "visible");
     $("ctrlCross").setAttribute("x1", sx(p.t)); $("ctrlCross").setAttribute("x2", sx(p.t));
-    SERIES.forEach((s, k) => { $("ctrlDot" + k).setAttribute("cx", sx(p.t)); $("ctrlDot" + k).setAttribute("cy", sy(p[s.key])); });
-    showTip(evt, `<b>Day ${p.t.toFixed(0)}</b>` + SERIES.map(s => `<div class="row"><i style="background:${s.color}"></i><span>${s.name}</span><span>${p[s.key].toFixed(4)}</span></div>`).join(""));
+    series.forEach((sr, k) => { $("ctrlDot" + k).setAttribute("cx", sx(p.t)); $("ctrlDot" + k).setAttribute("cy", sy(sr.pf[i][sr.key])); });
+    showTip(evt, `<b>Day ${p.t.toFixed(0)}</b>` + series.map(sr => `<div class="row"><i style="background:${sr.color}"></i><span>${sr.name}</span><span>${sr.pf[i][sr.key].toFixed(4)}</span></div>`).join(""));
   };
   hit.onmouseleave = () => { if (!S.anim) grp.setAttribute("visibility", "hidden"); hideTip(); };
 }
